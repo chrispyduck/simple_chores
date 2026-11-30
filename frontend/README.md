@@ -86,6 +86,21 @@ dedicated backend API beyond the integration's existing services:
   subclasses the chore card's editor, swapping the entity picker for an
   assignee picker. Ships in the same bundle (see
   [src/simple-chores-chore-list-card.ts](src/simple-chores-chore-list-card.ts)).
+- A `simple-chores-active-chore-card` (`type: custom:simple-chores-active-chore-card`,
+  `assignee: <username>`) showing the one chore currently driving that
+  assignee's timer, rendered by a real `simple-chores-chore-card` with all
+  of that card's options. Candidates are the assignee's Active chores
+  linked to `timer_entity` when one is set, otherwise any Active chore with
+  a timer (a linked helper or a built-in `timer_minutes` one). When several
+  qualify - starting a second chore on a shared helper leaves the first
+  still linked - the one with the latest `timer_started_at` (see
+  SERVICES.md) wins. Without a `timer_entity` configured, the chore card is
+  given the chore's own linked helper, so pause / resume / stop still drive
+  it. Shows "No active chore" while nothing qualifies. Its GUI editor
+  ([src/simple-chores-active-chore-card-editor.ts](src/simple-chores-active-chore-card-editor.ts))
+  is the chore list card's editor without the list-only options. Ships in
+  the same bundle (see
+  [src/simple-chores-active-chore-card.ts](src/simple-chores-active-chore-card.ts)).
 
 ## Building
 

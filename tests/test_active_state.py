@@ -543,3 +543,65 @@ class TestLinkedTimerHelper:
         sensor.start_activity(timer_entity="timer.dishes")
         sensor.start_activity()
         assert sensor.timer_entity == "timer.dishes"
+
+
+class TestTimerStartedAt:
+    """timer_started_at marks which Active chore last started its timer."""
+
+    def test_unset_without_timer(self, hass) -> None:
+        """Starting a chore with no timer leaves timer_started_at unset."""
+        sensor = _make_sensor(hass)
+        sensor.start_activity()
+        assert sensor.timer_started_at is None
+        assert sensor.extra_state_attributes["timer_started_at"] is None
+
+    @pytest.mark.parametrize(
+        "kwargs", [{"timer_minutes": 5}, {"timer_entity": "timer.dishes"}]
+    )
+    def test_set_when_timer_started_or_linked(self, hass, kwargs) -> None:
+        """A built-in timer or a linked helper both stamp timer_started_at."""
+        sensor = _make_sensor(hass)
+        sensor.start_activity(**kwargs)
+        assert sensor.timer_started_at is not None
+        assert (
+            sensor.extra_state_attributes["timer_started_at"]
+            == sensor.timer_started_at.isoformat()
+        )
+
+    def test_restarting_timer_moves_it_forward(self, hass) -> None:
+        """Re-starting an Active chore's timer updates it; a bare re-mark doesn't."""
+        sensor = _make_sensor(hass)
+        sensor.start_activity(timer_entity="timer.dishes")
+        first = sensor.timer_started_at
+        assert first is not None
+
+        sensor.start_activity()
+        assert sensor.timer_started_at == first
+
+        sensor._timer_started_at = first - timedelta(minutes=1)
+        sensor.start_activity(timer_entity="timer.dishes")
+        assert sensor.timer_started_at > first - timedelta(minutes=1)
+        assert sensor.active_since is not None
+
+    def test_cleared_when_chore_leaves_active(self, hass) -> None:
+        """Leaving Active clears timer_started_at."""
+        sensor = _make_sensor(hass)
+        sensor.start_activity(timer_minutes=5)
+        sensor.set_state(ChoreState.PENDING.value)
+        assert sensor.timer_started_at is None
+
+    @pytest.mark.asyncio
+    async def test_restored_after_restart(self, hass) -> None:
+        """timer_started_at survives a restore of an Active chore."""
+        sensor = _make_sensor(hass)
+        last_state = MagicMock()
+        last_state.state = ChoreState.ACTIVE.value
+        last_state.attributes = {
+            "timer_entity": "timer.dishes",
+            "timer_started_at": "2026-01-01T10:00:00+00:00",
+        }
+        sensor.async_get_last_state = AsyncMock(return_value=last_state)
+
+        await sensor.async_added_to_hass()
+
+        assert sensor.timer_started_at == datetime(2026, 1, 1, 10, tzinfo=UTC)

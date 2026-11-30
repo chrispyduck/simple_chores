@@ -676,6 +676,11 @@ class ChoreSensor(RestoreEntity, SensorEntity):
         # if the UI that started it linked one. Cancelling that helper moves
         # the chore back to Pending (see services.async_setup_timer_listener).
         self._timer_entity: str | None = None
+        # When this chore last (re)started or (re)linked a timer - a built-in
+        # one (timer_minutes) or a helper (timer_entity). Several Active
+        # chores can be linked to the same helper; the one with the latest
+        # timer_started_at is the chore currently driving it.
+        self._timer_started_at: datetime | None = None
 
     async def async_added_to_hass(self) -> None:
         """Restore previous state when entity is added to hass."""
@@ -700,6 +705,9 @@ class ChoreSensor(RestoreEntity, SensorEntity):
                 timer_entity = last_state.attributes.get("timer_entity")
                 if isinstance(timer_entity, str) and timer_entity:
                     self._timer_entity = timer_entity
+                self._timer_started_at = _parse_datetime(
+                    last_state.attributes.get("timer_started_at")
+                )
             LOGGER.debug(
                 "Restored state for %s: %s",
                 self.entity_id,
@@ -765,6 +773,9 @@ class ChoreSensor(RestoreEntity, SensorEntity):
                 else None
             ),
             "timer_entity": self._timer_entity,
+            "timer_started_at": (
+                self._timer_started_at.isoformat() if self._timer_started_at else None
+            ),
         }
 
     @property
@@ -786,6 +797,11 @@ class ChoreSensor(RestoreEntity, SensorEntity):
     def timer_entity(self) -> str | None:
         """The HA timer helper linked to this Active chore, if any."""
         return self._timer_entity
+
+    @property
+    def timer_started_at(self) -> datetime | None:
+        """When this Active chore last (re)started or linked a timer, if ever."""
+        return self._timer_started_at
 
     def pause_timer(self) -> bool:
         """
@@ -847,11 +863,14 @@ class ChoreSensor(RestoreEntity, SensorEntity):
             self._timer_ends_at = None
             self._timer_paused_remaining = None
             self._timer_entity = None
+            self._timer_started_at = None
         if timer_entity:
             self._timer_entity = timer_entity
         if timer_minutes:
             self._timer_ends_at = now + timedelta(minutes=timer_minutes)
             self._timer_paused_remaining = None
+        if timer_entity or timer_minutes:
+            self._timer_started_at = now
 
     def get_state(self) -> str:
         """
@@ -879,6 +898,7 @@ class ChoreSensor(RestoreEntity, SensorEntity):
         self._timer_ends_at = None
         self._timer_paused_remaining = None
         self._timer_entity = None
+        self._timer_started_at = None
 
     def update_chore_config(self, chore: ChoreConfig) -> None:
         """

@@ -59,8 +59,12 @@ Service actions have been implemented to allow external automation and scripts t
 
 While Active, the chore sensor exposes `active_since` and `timer_ends_at`
 (ISO-8601, or `null`), plus `timer_paused_remaining` (seconds, or `null`)
-while the timer is paused, and `timer_entity` (the linked helper, or
-`null`). All clear as soon as the chore leaves Active.
+while the timer is paused, `timer_entity` (the linked helper, or
+`null`), and `timer_started_at` (ISO-8601, or `null`): when a
+`timer_minutes` or `timer_entity` call last (re)started the chore's timer.
+When several Active chores are linked to the same helper, the one with the
+latest `timer_started_at` is the one currently driving it. All clear as soon
+as the chore leaves Active.
 
 ### pause_timer, resume_timer
 
