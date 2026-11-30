@@ -176,7 +176,7 @@ The panel's source lives in [frontend/](frontend/); see
 
 ## Dashboard Cards
 
-The integration also registers three custom Lovelace cards, loaded
+The integration also registers four custom Lovelace cards, loaded
 automatically on every dashboard (no resource to add by hand). Each one has
 a GUI editor in the "Add Card" dialog, and none of them needs admin access:
 
@@ -192,6 +192,11 @@ a GUI editor in the "Add Card" dialog, and none of them needs admin access:
   options. Completed chores fade out after `hide_completed_after` seconds
   (default 30), and Not Requested chores are hidden unless
   `show_not_requested: true`.
+* `custom:simple-chores-active-chore-card` - the chore currently driving one
+  assignee's timer (`assignee: <username>`, optionally `timer_entity:
+  timer.<helper>`), drawn as a chore card with the same options. If several
+  Active chores share the timer, only the one that started it most recently
+  is shown; with none, it shows "No active chore".
 
 See [frontend/README.md](frontend/README.md) for every card option and tap
 action.

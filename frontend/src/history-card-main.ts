@@ -4,3 +4,4 @@
 import "./simple-chores-history-card";
 import "./simple-chores-chore-card";
 import "./simple-chores-chore-list-card";
+import "./simple-chores-active-chore-card";
