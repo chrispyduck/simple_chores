@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const q = globalThis, V = q.ShadowRoot && (q.ShadyCSS === void 0 || q.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Y = Symbol(), se = /* @__PURE__ */ new WeakMap();
+const W = globalThis, J = W.ShadowRoot && (W.ShadyCSS === void 0 || W.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Q = Symbol(), ae = /* @__PURE__ */ new WeakMap();
 let _e = class {
-  constructor(e, s, o) {
-    if (this._$cssResult$ = !0, o !== Y) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
-    this.cssText = e, this.t = s;
+  constructor(e, i, o) {
+    if (this._$cssResult$ = !0, o !== Q) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    this.cssText = e, this.t = i;
   }
   get styleSheet() {
     let e = this.o;
-    const s = this.t;
-    if (V && e === void 0) {
-      const o = s !== void 0 && s.length === 1;
-      o && (e = se.get(s)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), o && se.set(s, e));
+    const i = this.t;
+    if (J && e === void 0) {
+      const o = i !== void 0 && i.length === 1;
+      o && (e = ae.get(i)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), o && ae.set(i, e));
     }
     return e;
   }
@@ -22,33 +22,33 @@ let _e = class {
     return this.cssText;
   }
 };
-const De = (t) => new _e(typeof t == "string" ? t : t + "", void 0, Y), Ee = (t, ...e) => {
-  const s = t.length === 1 ? t[0] : e.reduce((o, i, a) => o + ((r) => {
+const Ne = (t) => new _e(typeof t == "string" ? t : t + "", void 0, Q), ve = (t, ...e) => {
+  const i = t.length === 1 ? t[0] : e.reduce((o, s, a) => o + ((r) => {
     if (r._$cssResult$ === !0) return r.cssText;
     if (typeof r == "number") return r;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(i) + t[a + 1], t[0]);
-  return new _e(s, t, Y);
-}, Se = (t, e) => {
-  if (V) t.adoptedStyleSheets = e.map((s) => s instanceof CSSStyleSheet ? s : s.styleSheet);
-  else for (const s of e) {
-    const o = document.createElement("style"), i = q.litNonce;
-    i !== void 0 && o.setAttribute("nonce", i), o.textContent = s.cssText, t.appendChild(o);
+  })(s) + t[a + 1], t[0]);
+  return new _e(i, t, Q);
+}, Pe = (t, e) => {
+  if (J) t.adoptedStyleSheets = e.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
+  else for (const i of e) {
+    const o = document.createElement("style"), s = W.litNonce;
+    s !== void 0 && o.setAttribute("nonce", s), o.textContent = i.cssText, t.appendChild(o);
   }
-}, ie = V ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((e) => {
-  let s = "";
-  for (const o of e.cssRules) s += o.cssText;
-  return De(s);
+}, re = J ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((e) => {
+  let i = "";
+  for (const o of e.cssRules) i += o.cssText;
+  return Ne(i);
 })(t) : t;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Ue, defineProperty: Pe, getOwnPropertyDescriptor: Ne, getOwnPropertyNames: Te, getOwnPropertySymbols: Re, getPrototypeOf: ze } = Object, W = globalThis, oe = W.trustedTypes, Fe = oe ? oe.emptyScript : "", Ie = W.reactiveElementPolyfillSupport, R = (t, e) => t, H = { toAttribute(t, e) {
+const { is: ze, defineProperty: Me, getOwnPropertyDescriptor: Re, getOwnPropertyNames: Fe, getOwnPropertySymbols: Oe, getPrototypeOf: je } = Object, K = globalThis, ne = K.trustedTypes, Ie = ne ? ne.emptyScript : "", qe = K.reactiveElementPolyfillSupport, O = (t, e) => t, B = { toAttribute(t, e) {
   switch (e) {
     case Boolean:
-      t = t ? Fe : null;
+      t = t ? Ie : null;
       break;
     case Object:
     case Array:
@@ -56,85 +56,85 @@ const { is: Ue, defineProperty: Pe, getOwnPropertyDescriptor: Ne, getOwnProperty
   }
   return t;
 }, fromAttribute(t, e) {
-  let s = t;
+  let i = t;
   switch (e) {
     case Boolean:
-      s = t !== null;
+      i = t !== null;
       break;
     case Number:
-      s = t === null ? null : Number(t);
+      i = t === null ? null : Number(t);
       break;
     case Object:
     case Array:
       try {
-        s = JSON.parse(t);
+        i = JSON.parse(t);
       } catch {
-        s = null;
+        i = null;
       }
   }
-  return s;
-} }, X = (t, e) => !Ue(t, e), ae = { attribute: !0, type: String, converter: H, reflect: !1, useDefault: !1, hasChanged: X };
-Symbol.metadata ??= Symbol("metadata"), W.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let A = class extends HTMLElement {
+  return i;
+} }, ee = (t, e) => !ze(t, e), le = { attribute: !0, type: String, converter: B, reflect: !1, useDefault: !1, hasChanged: ee };
+Symbol.metadata ??= Symbol("metadata"), K.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+let D = class extends HTMLElement {
   static addInitializer(e) {
     this._$Ei(), (this.l ??= []).push(e);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, s = ae) {
-    if (s.state && (s.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((s = Object.create(s)).wrapped = !0), this.elementProperties.set(e, s), !s.noAccessor) {
-      const o = Symbol(), i = this.getPropertyDescriptor(e, o, s);
-      i !== void 0 && Pe(this.prototype, e, i);
+  static createProperty(e, i = le) {
+    if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(e, i), !i.noAccessor) {
+      const o = Symbol(), s = this.getPropertyDescriptor(e, o, i);
+      s !== void 0 && Me(this.prototype, e, s);
     }
   }
-  static getPropertyDescriptor(e, s, o) {
-    const { get: i, set: a } = Ne(this.prototype, e) ?? { get() {
-      return this[s];
+  static getPropertyDescriptor(e, i, o) {
+    const { get: s, set: a } = Re(this.prototype, e) ?? { get() {
+      return this[i];
     }, set(r) {
-      this[s] = r;
+      this[i] = r;
     } };
-    return { get: i, set(r) {
-      const l = i?.call(this);
+    return { get: s, set(r) {
+      const l = s?.call(this);
       a?.call(this, r), this.requestUpdate(e, l, o);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? ae;
+    return this.elementProperties.get(e) ?? le;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(R("elementProperties"))) return;
-    const e = ze(this);
+    if (this.hasOwnProperty(O("elementProperties"))) return;
+    const e = je(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(R("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(R("properties"))) {
-      const s = this.properties, o = [...Te(s), ...Re(s)];
-      for (const i of o) this.createProperty(i, s[i]);
+    if (this.hasOwnProperty(O("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(O("properties"))) {
+      const i = this.properties, o = [...Fe(i), ...Oe(i)];
+      for (const s of o) this.createProperty(s, i[s]);
     }
     const e = this[Symbol.metadata];
     if (e !== null) {
-      const s = litPropertyMetadata.get(e);
-      if (s !== void 0) for (const [o, i] of s) this.elementProperties.set(o, i);
+      const i = litPropertyMetadata.get(e);
+      if (i !== void 0) for (const [o, s] of i) this.elementProperties.set(o, s);
     }
     this._$Eh = /* @__PURE__ */ new Map();
-    for (const [s, o] of this.elementProperties) {
-      const i = this._$Eu(s, o);
-      i !== void 0 && this._$Eh.set(i, s);
+    for (const [i, o] of this.elementProperties) {
+      const s = this._$Eu(i, o);
+      s !== void 0 && this._$Eh.set(s, i);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
   static finalizeStyles(e) {
-    const s = [];
+    const i = [];
     if (Array.isArray(e)) {
       const o = new Set(e.flat(1 / 0).reverse());
-      for (const i of o) s.unshift(ie(i));
-    } else e !== void 0 && s.push(ie(e));
-    return s;
+      for (const s of o) i.unshift(re(s));
+    } else e !== void 0 && i.push(re(e));
+    return i;
   }
-  static _$Eu(e, s) {
-    const o = s.attribute;
+  static _$Eu(e, i) {
+    const o = i.attribute;
     return o === !1 ? void 0 : typeof o == "string" ? o : typeof e == "string" ? e.toLowerCase() : void 0;
   }
   constructor() {
@@ -150,13 +150,13 @@ let A = class extends HTMLElement {
     this._$EO?.delete(e);
   }
   _$E_() {
-    const e = /* @__PURE__ */ new Map(), s = this.constructor.elementProperties;
-    for (const o of s.keys()) this.hasOwnProperty(o) && (e.set(o, this[o]), delete this[o]);
+    const e = /* @__PURE__ */ new Map(), i = this.constructor.elementProperties;
+    for (const o of i.keys()) this.hasOwnProperty(o) && (e.set(o, this[o]), delete this[o]);
     e.size > 0 && (this._$Ep = e);
   }
   createRenderRoot() {
     const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Se(e, this.constructor.elementStyles), e;
+    return Pe(e, this.constructor.elementStyles), e;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((e) => e.hostConnected?.());
@@ -166,42 +166,42 @@ let A = class extends HTMLElement {
   disconnectedCallback() {
     this._$EO?.forEach((e) => e.hostDisconnected?.());
   }
-  attributeChangedCallback(e, s, o) {
+  attributeChangedCallback(e, i, o) {
     this._$AK(e, o);
   }
-  _$ET(e, s) {
-    const o = this.constructor.elementProperties.get(e), i = this.constructor._$Eu(e, o);
-    if (i !== void 0 && o.reflect === !0) {
-      const a = (o.converter?.toAttribute !== void 0 ? o.converter : H).toAttribute(s, o.type);
-      this._$Em = e, a == null ? this.removeAttribute(i) : this.setAttribute(i, a), this._$Em = null;
+  _$ET(e, i) {
+    const o = this.constructor.elementProperties.get(e), s = this.constructor._$Eu(e, o);
+    if (s !== void 0 && o.reflect === !0) {
+      const a = (o.converter?.toAttribute !== void 0 ? o.converter : B).toAttribute(i, o.type);
+      this._$Em = e, a == null ? this.removeAttribute(s) : this.setAttribute(s, a), this._$Em = null;
     }
   }
-  _$AK(e, s) {
-    const o = this.constructor, i = o._$Eh.get(e);
-    if (i !== void 0 && this._$Em !== i) {
-      const a = o.getPropertyOptions(i), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : H;
-      this._$Em = i;
-      const l = r.fromAttribute(s, a.type);
-      this[i] = l ?? this._$Ej?.get(i) ?? l, this._$Em = null;
+  _$AK(e, i) {
+    const o = this.constructor, s = o._$Eh.get(e);
+    if (s !== void 0 && this._$Em !== s) {
+      const a = o.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : B;
+      this._$Em = s;
+      const l = r.fromAttribute(i, a.type);
+      this[s] = l ?? this._$Ej?.get(s) ?? l, this._$Em = null;
     }
   }
-  requestUpdate(e, s, o, i = !1, a) {
+  requestUpdate(e, i, o, s = !1, a) {
     if (e !== void 0) {
       const r = this.constructor;
-      if (i === !1 && (a = this[e]), o ??= r.getPropertyOptions(e), !((o.hasChanged ?? X)(a, s) || o.useDefault && o.reflect && a === this._$Ej?.get(e) && !this.hasAttribute(r._$Eu(e, o)))) return;
-      this.C(e, s, o);
+      if (s === !1 && (a = this[e]), o ??= r.getPropertyOptions(e), !((o.hasChanged ?? ee)(a, i) || o.useDefault && o.reflect && a === this._$Ej?.get(e) && !this.hasAttribute(r._$Eu(e, o)))) return;
+      this.C(e, i, o);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(e, s, { useDefault: o, reflect: i, wrapped: a }, r) {
-    o && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, r ?? s ?? this[e]), a !== !0 || r !== void 0) || (this._$AL.has(e) || (this.hasUpdated || o || (s = void 0), this._$AL.set(e, s)), i === !0 && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
+  C(e, i, { useDefault: o, reflect: s, wrapped: a }, r) {
+    o && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, r ?? i ?? this[e]), a !== !0 || r !== void 0) || (this._$AL.has(e) || (this.hasUpdated || o || (i = void 0), this._$AL.set(e, i)), s === !0 && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
   }
   async _$EP() {
     this.isUpdatePending = !0;
     try {
       await this._$ES;
-    } catch (s) {
-      Promise.reject(s);
+    } catch (i) {
+      Promise.reject(i);
     }
     const e = this.scheduleUpdate();
     return e != null && await e, !this.isUpdatePending;
@@ -213,28 +213,28 @@ let A = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
-        for (const [i, a] of this._$Ep) this[i] = a;
+        for (const [s, a] of this._$Ep) this[s] = a;
         this._$Ep = void 0;
       }
       const o = this.constructor.elementProperties;
-      if (o.size > 0) for (const [i, a] of o) {
-        const { wrapped: r } = a, l = this[i];
-        r !== !0 || this._$AL.has(i) || l === void 0 || this.C(i, void 0, a, l);
+      if (o.size > 0) for (const [s, a] of o) {
+        const { wrapped: r } = a, l = this[s];
+        r !== !0 || this._$AL.has(s) || l === void 0 || this.C(s, void 0, a, l);
       }
     }
     let e = !1;
-    const s = this._$AL;
+    const i = this._$AL;
     try {
-      e = this.shouldUpdate(s), e ? (this.willUpdate(s), this._$EO?.forEach((o) => o.hostUpdate?.()), this.update(s)) : this._$EM();
+      e = this.shouldUpdate(i), e ? (this.willUpdate(i), this._$EO?.forEach((o) => o.hostUpdate?.()), this.update(i)) : this._$EM();
     } catch (o) {
       throw e = !1, this._$EM(), o;
     }
-    e && this._$AE(s);
+    e && this._$AE(i);
   }
   willUpdate(e) {
   }
   _$AE(e) {
-    this._$EO?.forEach((s) => s.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
+    this._$EO?.forEach((i) => i.hostUpdated?.()), this.hasUpdated || (this.hasUpdated = !0, this.firstUpdated(e)), this.updated(e);
   }
   _$EM() {
     this._$AL = /* @__PURE__ */ new Map(), this.isUpdatePending = !1;
@@ -249,84 +249,84 @@ let A = class extends HTMLElement {
     return !0;
   }
   update(e) {
-    this._$Eq &&= this._$Eq.forEach((s) => this._$ET(s, this[s])), this._$EM();
+    this._$Eq &&= this._$Eq.forEach((i) => this._$ET(i, this[i])), this._$EM();
   }
   updated(e) {
   }
   firstUpdated(e) {
   }
 };
-A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[R("elementProperties")] = /* @__PURE__ */ new Map(), A[R("finalized")] = /* @__PURE__ */ new Map(), Ie?.({ ReactiveElement: A }), (W.reactiveElementVersions ??= []).push("2.1.2");
+D.elementStyles = [], D.shadowRootOptions = { mode: "open" }, D[O("elementProperties")] = /* @__PURE__ */ new Map(), D[O("finalized")] = /* @__PURE__ */ new Map(), qe?.({ ReactiveElement: D }), (K.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Z = globalThis, re = (t) => t, L = Z.trustedTypes, ne = L ? L.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, ye = "$lit$", v = `lit$${Math.random().toFixed(9).slice(2)}$`, fe = "?" + v, Me = `<${fe}>`, k = document, F = () => k.createComment(""), I = (t) => t === null || typeof t != "object" && typeof t != "function", J = Array.isArray, je = (t) => J(t) || typeof t?.[Symbol.iterator] == "function", G = `[ 	
-\f\r]`, N = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, le = /-->/g, ce = />/g, $ = RegExp(`>|${G}(?:([^\\s"'>=/]+)(${G}*=${G}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), de = /'/g, pe = /"/g, ve = /^(?:script|style|textarea|title)$/i, Oe = (t) => (e, ...s) => ({ _$litType$: t, strings: e, values: s }), n = Oe(1), U = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), ue = /* @__PURE__ */ new WeakMap(), w = k.createTreeWalker(k, 129);
-function $e(t, e) {
-  if (!J(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return ne !== void 0 ? ne.createHTML(e) : e;
+const te = globalThis, ce = (t) => t, Y = te.trustedTypes, de = Y ? Y.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, xe = "$lit$", $ = `lit$${Math.random().toFixed(9).slice(2)}$`, $e = "?" + $, He = `<${$e}>`, A = document, j = () => A.createComment(""), I = (t) => t === null || typeof t != "object" && typeof t != "function", ie = Array.isArray, Le = (t) => ie(t) || typeof t?.[Symbol.iterator] == "function", V = `[ 	
+\f\r]`, R = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, pe = /-->/g, he = />/g, k = RegExp(`>|${V}(?:([^\\s"'>=/]+)(${V}*=${V}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ue = /'/g, ge = /"/g, ke = /^(?:script|style|textarea|title)$/i, We = (t) => (e, ...i) => ({ _$litType$: t, strings: e, values: i }), n = We(1), P = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), me = /* @__PURE__ */ new WeakMap(), C = A.createTreeWalker(A, 129);
+function we(t, e) {
+  if (!ie(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return de !== void 0 ? de.createHTML(e) : e;
 }
-const qe = (t, e) => {
-  const s = t.length - 1, o = [];
-  let i, a = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", r = N;
-  for (let l = 0; l < s; l++) {
+const Be = (t, e) => {
+  const i = t.length - 1, o = [];
+  let s, a = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", r = R;
+  for (let l = 0; l < i; l++) {
     const d = t[l];
-    let b, _, g = -1, y = 0;
-    for (; y < d.length && (r.lastIndex = y, _ = r.exec(d), _ !== null); ) y = r.lastIndex, r === N ? _[1] === "!--" ? r = le : _[1] !== void 0 ? r = ce : _[2] !== void 0 ? (ve.test(_[2]) && (i = RegExp("</" + _[2], "g")), r = $) : _[3] !== void 0 && (r = $) : r === $ ? _[0] === ">" ? (r = i ?? N, g = -1) : _[1] === void 0 ? g = -2 : (g = r.lastIndex - _[2].length, b = _[1], r = _[3] === void 0 ? $ : _[3] === '"' ? pe : de) : r === pe || r === de ? r = $ : r === le || r === ce ? r = N : (r = $, i = void 0);
-    const f = r === $ && t[l + 1].startsWith("/>") ? " " : "";
-    a += r === N ? d + Me : g >= 0 ? (o.push(b), d.slice(0, g) + ye + d.slice(g) + v + f) : d + v + (g === -2 ? l : f);
+    let f, b, g = -1, v = 0;
+    for (; v < d.length && (r.lastIndex = v, b = r.exec(d), b !== null); ) v = r.lastIndex, r === R ? b[1] === "!--" ? r = pe : b[1] !== void 0 ? r = he : b[2] !== void 0 ? (ke.test(b[2]) && (s = RegExp("</" + b[2], "g")), r = k) : b[3] !== void 0 && (r = k) : r === k ? b[0] === ">" ? (r = s ?? R, g = -1) : b[1] === void 0 ? g = -2 : (g = r.lastIndex - b[2].length, f = b[1], r = b[3] === void 0 ? k : b[3] === '"' ? ge : ue) : r === ge || r === ue ? r = k : r === pe || r === he ? r = R : (r = k, s = void 0);
+    const x = r === k && t[l + 1].startsWith("/>") ? " " : "";
+    a += r === R ? d + He : g >= 0 ? (o.push(f), d.slice(0, g) + xe + d.slice(g) + $ + x) : d + $ + (g === -2 ? l : x);
   }
-  return [$e(t, a + (t[s] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), o];
+  return [we(t, a + (t[i] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), o];
 };
-class M {
-  constructor({ strings: e, _$litType$: s }, o) {
-    let i;
+class q {
+  constructor({ strings: e, _$litType$: i }, o) {
+    let s;
     this.parts = [];
     let a = 0, r = 0;
-    const l = e.length - 1, d = this.parts, [b, _] = qe(e, s);
-    if (this.el = M.createElement(b, o), w.currentNode = this.el.content, s === 2 || s === 3) {
+    const l = e.length - 1, d = this.parts, [f, b] = Be(e, i);
+    if (this.el = q.createElement(f, o), C.currentNode = this.el.content, i === 2 || i === 3) {
       const g = this.el.content.firstChild;
       g.replaceWith(...g.childNodes);
     }
-    for (; (i = w.nextNode()) !== null && d.length < l; ) {
-      if (i.nodeType === 1) {
-        if (i.hasAttributes()) for (const g of i.getAttributeNames()) if (g.endsWith(ye)) {
-          const y = _[r++], f = i.getAttribute(g).split(v), O = /([.?@])?(.*)/.exec(y);
-          d.push({ type: 1, index: a, name: O[2], strings: f, ctor: O[1] === "." ? Le : O[1] === "?" ? We : O[1] === "@" ? Be : B }), i.removeAttribute(g);
-        } else g.startsWith(v) && (d.push({ type: 6, index: a }), i.removeAttribute(g));
-        if (ve.test(i.tagName)) {
-          const g = i.textContent.split(v), y = g.length - 1;
-          if (y > 0) {
-            i.textContent = L ? L.emptyScript : "";
-            for (let f = 0; f < y; f++) i.append(g[f], F()), w.nextNode(), d.push({ type: 2, index: ++a });
-            i.append(g[y], F());
+    for (; (s = C.nextNode()) !== null && d.length < l; ) {
+      if (s.nodeType === 1) {
+        if (s.hasAttributes()) for (const g of s.getAttributeNames()) if (g.endsWith(xe)) {
+          const v = b[r++], x = s.getAttribute(g).split($), L = /([.?@])?(.*)/.exec(v);
+          d.push({ type: 1, index: a, name: L[2], strings: x, ctor: L[1] === "." ? Ke : L[1] === "?" ? Ge : L[1] === "@" ? Ve : G }), s.removeAttribute(g);
+        } else g.startsWith($) && (d.push({ type: 6, index: a }), s.removeAttribute(g));
+        if (ke.test(s.tagName)) {
+          const g = s.textContent.split($), v = g.length - 1;
+          if (v > 0) {
+            s.textContent = Y ? Y.emptyScript : "";
+            for (let x = 0; x < v; x++) s.append(g[x], j()), C.nextNode(), d.push({ type: 2, index: ++a });
+            s.append(g[v], j());
           }
         }
-      } else if (i.nodeType === 8) if (i.data === fe) d.push({ type: 2, index: a });
+      } else if (s.nodeType === 8) if (s.data === $e) d.push({ type: 2, index: a });
       else {
         let g = -1;
-        for (; (g = i.data.indexOf(v, g + 1)) !== -1; ) d.push({ type: 7, index: a }), g += v.length - 1;
+        for (; (g = s.data.indexOf($, g + 1)) !== -1; ) d.push({ type: 7, index: a }), g += $.length - 1;
       }
       a++;
     }
   }
-  static createElement(e, s) {
-    const o = k.createElement("template");
+  static createElement(e, i) {
+    const o = A.createElement("template");
     return o.innerHTML = e, o;
   }
 }
-function P(t, e, s = t, o) {
-  if (e === U) return e;
-  let i = o !== void 0 ? s._$Co?.[o] : s._$Cl;
+function z(t, e, i = t, o) {
+  if (e === P) return e;
+  let s = o !== void 0 ? i._$Co?.[o] : i._$Cl;
   const a = I(e) ? void 0 : e._$litDirective$;
-  return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(t), i._$AT(t, s, o)), o !== void 0 ? (s._$Co ??= [])[o] = i : s._$Cl = i), i !== void 0 && (e = P(t, i._$AS(t, e.values), i, o)), e;
+  return s?.constructor !== a && (s?._$AO?.(!1), a === void 0 ? s = void 0 : (s = new a(t), s._$AT(t, i, o)), o !== void 0 ? (i._$Co ??= [])[o] = s : i._$Cl = s), s !== void 0 && (e = z(t, s._$AS(t, e.values), s, o)), e;
 }
-class He {
-  constructor(e, s) {
-    this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = s;
+class Ye {
+  constructor(e, i) {
+    this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = i;
   }
   get parentNode() {
     return this._$AM.parentNode;
@@ -335,34 +335,34 @@ class He {
     return this._$AM._$AU;
   }
   u(e) {
-    const { el: { content: s }, parts: o } = this._$AD, i = (e?.creationScope ?? k).importNode(s, !0);
-    w.currentNode = i;
-    let a = w.nextNode(), r = 0, l = 0, d = o[0];
+    const { el: { content: i }, parts: o } = this._$AD, s = (e?.creationScope ?? A).importNode(i, !0);
+    C.currentNode = s;
+    let a = C.nextNode(), r = 0, l = 0, d = o[0];
     for (; d !== void 0; ) {
       if (r === d.index) {
-        let b;
-        d.type === 2 ? b = new j(a, a.nextSibling, this, e) : d.type === 1 ? b = new d.ctor(a, d.name, d.strings, this, e) : d.type === 6 && (b = new Ge(a, this, e)), this._$AV.push(b), d = o[++l];
+        let f;
+        d.type === 2 ? f = new H(a, a.nextSibling, this, e) : d.type === 1 ? f = new d.ctor(a, d.name, d.strings, this, e) : d.type === 6 && (f = new Xe(a, this, e)), this._$AV.push(f), d = o[++l];
       }
-      r !== d?.index && (a = w.nextNode(), r++);
+      r !== d?.index && (a = C.nextNode(), r++);
     }
-    return w.currentNode = k, i;
+    return C.currentNode = A, s;
   }
   p(e) {
-    let s = 0;
-    for (const o of this._$AV) o !== void 0 && (o.strings !== void 0 ? (o._$AI(e, o, s), s += o.strings.length - 2) : o._$AI(e[s])), s++;
+    let i = 0;
+    for (const o of this._$AV) o !== void 0 && (o.strings !== void 0 ? (o._$AI(e, o, i), i += o.strings.length - 2) : o._$AI(e[i])), i++;
   }
 }
-class j {
+class H {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(e, s, o, i) {
-    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = e, this._$AB = s, this._$AM = o, this.options = i, this._$Cv = i?.isConnected ?? !0;
+  constructor(e, i, o, s) {
+    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = e, this._$AB = i, this._$AM = o, this.options = s, this._$Cv = s?.isConnected ?? !0;
   }
   get parentNode() {
     let e = this._$AA.parentNode;
-    const s = this._$AM;
-    return s !== void 0 && e?.nodeType === 11 && (e = s.parentNode), e;
+    const i = this._$AM;
+    return i !== void 0 && e?.nodeType === 11 && (e = i.parentNode), e;
   }
   get startNode() {
     return this._$AA;
@@ -370,8 +370,8 @@ class j {
   get endNode() {
     return this._$AB;
   }
-  _$AI(e, s = this) {
-    e = P(this, e, s), I(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== U && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : je(e) ? this.k(e) : this._(e);
+  _$AI(e, i = this) {
+    e = z(this, e, i), I(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== P && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Le(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -380,63 +380,63 @@ class j {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== c && I(this._$AH) ? this._$AA.nextSibling.data = e : this.T(k.createTextNode(e)), this._$AH = e;
+    this._$AH !== c && I(this._$AH) ? this._$AA.nextSibling.data = e : this.T(A.createTextNode(e)), this._$AH = e;
   }
   $(e) {
-    const { values: s, _$litType$: o } = e, i = typeof o == "number" ? this._$AC(e) : (o.el === void 0 && (o.el = M.createElement($e(o.h, o.h[0]), this.options)), o);
-    if (this._$AH?._$AD === i) this._$AH.p(s);
+    const { values: i, _$litType$: o } = e, s = typeof o == "number" ? this._$AC(e) : (o.el === void 0 && (o.el = q.createElement(we(o.h, o.h[0]), this.options)), o);
+    if (this._$AH?._$AD === s) this._$AH.p(i);
     else {
-      const a = new He(i, this), r = a.u(this.options);
-      a.p(s), this.T(r), this._$AH = a;
+      const a = new Ye(s, this), r = a.u(this.options);
+      a.p(i), this.T(r), this._$AH = a;
     }
   }
   _$AC(e) {
-    let s = ue.get(e.strings);
-    return s === void 0 && ue.set(e.strings, s = new M(e)), s;
+    let i = me.get(e.strings);
+    return i === void 0 && me.set(e.strings, i = new q(e)), i;
   }
   k(e) {
-    J(this._$AH) || (this._$AH = [], this._$AR());
-    const s = this._$AH;
-    let o, i = 0;
-    for (const a of e) i === s.length ? s.push(o = new j(this.O(F()), this.O(F()), this, this.options)) : o = s[i], o._$AI(a), i++;
-    i < s.length && (this._$AR(o && o._$AB.nextSibling, i), s.length = i);
+    ie(this._$AH) || (this._$AH = [], this._$AR());
+    const i = this._$AH;
+    let o, s = 0;
+    for (const a of e) s === i.length ? i.push(o = new H(this.O(j()), this.O(j()), this, this.options)) : o = i[s], o._$AI(a), s++;
+    s < i.length && (this._$AR(o && o._$AB.nextSibling, s), i.length = s);
   }
-  _$AR(e = this._$AA.nextSibling, s) {
-    for (this._$AP?.(!1, !0, s); e !== this._$AB; ) {
-      const o = re(e).nextSibling;
-      re(e).remove(), e = o;
+  _$AR(e = this._$AA.nextSibling, i) {
+    for (this._$AP?.(!1, !0, i); e !== this._$AB; ) {
+      const o = ce(e).nextSibling;
+      ce(e).remove(), e = o;
     }
   }
   setConnected(e) {
     this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
   }
 }
-class B {
+class G {
   get tagName() {
     return this.element.tagName;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(e, s, o, i, a) {
-    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = e, this.name = s, this._$AM = i, this.options = a, o.length > 2 || o[0] !== "" || o[1] !== "" ? (this._$AH = Array(o.length - 1).fill(new String()), this.strings = o) : this._$AH = c;
+  constructor(e, i, o, s, a) {
+    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = e, this.name = i, this._$AM = s, this.options = a, o.length > 2 || o[0] !== "" || o[1] !== "" ? (this._$AH = Array(o.length - 1).fill(new String()), this.strings = o) : this._$AH = c;
   }
-  _$AI(e, s = this, o, i) {
+  _$AI(e, i = this, o, s) {
     const a = this.strings;
     let r = !1;
-    if (a === void 0) e = P(this, e, s, 0), r = !I(e) || e !== this._$AH && e !== U, r && (this._$AH = e);
+    if (a === void 0) e = z(this, e, i, 0), r = !I(e) || e !== this._$AH && e !== P, r && (this._$AH = e);
     else {
       const l = e;
-      let d, b;
-      for (e = a[0], d = 0; d < a.length - 1; d++) b = P(this, l[o + d], s, d), b === U && (b = this._$AH[d]), r ||= !I(b) || b !== this._$AH[d], b === c ? e = c : e !== c && (e += (b ?? "") + a[d + 1]), this._$AH[d] = b;
+      let d, f;
+      for (e = a[0], d = 0; d < a.length - 1; d++) f = z(this, l[o + d], i, d), f === P && (f = this._$AH[d]), r ||= !I(f) || f !== this._$AH[d], f === c ? e = c : e !== c && (e += (f ?? "") + a[d + 1]), this._$AH[d] = f;
     }
-    r && !i && this.j(e);
+    r && !s && this.j(e);
   }
   j(e) {
     e === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class Le extends B {
+class Ke extends G {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -444,7 +444,7 @@ class Le extends B {
     this.element[this.name] = e === c ? void 0 : e;
   }
 }
-class We extends B {
+class Ge extends G {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -452,48 +452,48 @@ class We extends B {
     this.element.toggleAttribute(this.name, !!e && e !== c);
   }
 }
-class Be extends B {
-  constructor(e, s, o, i, a) {
-    super(e, s, o, i, a), this.type = 5;
+class Ve extends G {
+  constructor(e, i, o, s, a) {
+    super(e, i, o, s, a), this.type = 5;
   }
-  _$AI(e, s = this) {
-    if ((e = P(this, e, s, 0) ?? c) === U) return;
-    const o = this._$AH, i = e === c && o !== c || e.capture !== o.capture || e.once !== o.once || e.passive !== o.passive, a = e !== c && (o === c || i);
-    i && this.element.removeEventListener(this.name, this, o), a && this.element.addEventListener(this.name, this, e), this._$AH = e;
+  _$AI(e, i = this) {
+    if ((e = z(this, e, i, 0) ?? c) === P) return;
+    const o = this._$AH, s = e === c && o !== c || e.capture !== o.capture || e.once !== o.once || e.passive !== o.passive, a = e !== c && (o === c || s);
+    s && this.element.removeEventListener(this.name, this, o), a && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
   handleEvent(e) {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
   }
 }
-class Ge {
-  constructor(e, s, o) {
-    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = s, this.options = o;
+class Xe {
+  constructor(e, i, o) {
+    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = o;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
   _$AI(e) {
-    P(this, e);
+    z(this, e);
   }
 }
-const Ke = Z.litHtmlPolyfillSupport;
-Ke?.(M, j), (Z.litHtmlVersions ??= []).push("3.3.3");
-const Ve = (t, e, s) => {
-  const o = s?.renderBefore ?? e;
-  let i = o._$litPart$;
-  if (i === void 0) {
-    const a = s?.renderBefore ?? null;
-    o._$litPart$ = i = new j(e.insertBefore(F(), a), a, void 0, s ?? {});
+const Ze = te.litHtmlPolyfillSupport;
+Ze?.(q, H), (te.litHtmlVersions ??= []).push("3.3.3");
+const Je = (t, e, i) => {
+  const o = i?.renderBefore ?? e;
+  let s = o._$litPart$;
+  if (s === void 0) {
+    const a = i?.renderBefore ?? null;
+    o._$litPart$ = s = new H(e.insertBefore(j(), a), a, void 0, i ?? {});
   }
-  return i._$AI(t), i;
+  return s._$AI(t), s;
 };
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Q = globalThis;
-class z extends A {
+const se = globalThis;
+class N extends D {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -502,8 +502,8 @@ class z extends A {
     return this.renderOptions.renderBefore ??= e.firstChild, e;
   }
   update(e) {
-    const s = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Ve(s, this.renderRoot, this.renderOptions);
+    const i = this.render();
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Je(i, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -512,23 +512,23 @@ class z extends A {
     super.disconnectedCallback(), this._$Do?.setConnected(!1);
   }
   render() {
-    return U;
+    return P;
   }
 }
-z._$litElement$ = !0, z.finalized = !0, Q.litElementHydrateSupport?.({ LitElement: z });
-const Ye = Q.litElementPolyfillSupport;
-Ye?.({ LitElement: z });
-(Q.litElementVersions ??= []).push("4.2.2");
+N._$litElement$ = !0, N.finalized = !0, se.litElementHydrateSupport?.({ LitElement: N });
+const Qe = se.litElementPolyfillSupport;
+Qe?.({ LitElement: N });
+(se.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Xe = { attribute: !0, type: String, converter: H, reflect: !1, hasChanged: X }, Ze = (t = Xe, e, s) => {
-  const { kind: o, metadata: i } = s;
-  let a = globalThis.litPropertyMetadata.get(i);
-  if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), o === "setter" && ((t = Object.create(t)).wrapped = !0), a.set(s.name, t), o === "accessor") {
-    const { name: r } = s;
+const et = { attribute: !0, type: String, converter: B, reflect: !1, hasChanged: ee }, tt = (t = et, e, i) => {
+  const { kind: o, metadata: s } = i;
+  let a = globalThis.litPropertyMetadata.get(s);
+  if (a === void 0 && globalThis.litPropertyMetadata.set(s, a = /* @__PURE__ */ new Map()), o === "setter" && ((t = Object.create(t)).wrapped = !0), a.set(i.name, t), o === "accessor") {
+    const { name: r } = i;
     return { set(l) {
       const d = e.get.call(this);
       e.set.call(this, l), this.requestUpdate(r, d, t, !0, l);
@@ -537,7 +537,7 @@ const Xe = { attribute: !0, type: String, converter: H, reflect: !1, hasChanged:
     } };
   }
   if (o === "setter") {
-    const { name: r } = s;
+    const { name: r } = i;
     return function(l) {
       const d = this[r];
       e.call(this, l), this.requestUpdate(r, d, t, !0, l);
@@ -545,26 +545,72 @@ const Xe = { attribute: !0, type: String, converter: H, reflect: !1, hasChanged:
   }
   throw Error("Unsupported decorator location: " + o);
 };
-function ee(t) {
-  return (e, s) => typeof s == "object" ? Ze(t, e, s) : ((o, i, a) => {
-    const r = i.hasOwnProperty(a);
-    return i.constructor.createProperty(a, o), r ? Object.getOwnPropertyDescriptor(i, a) : void 0;
-  })(t, e, s);
+function M(t) {
+  return (e, i) => typeof i == "object" ? tt(t, e, i) : ((o, s, a) => {
+    const r = s.hasOwnProperty(a);
+    return s.constructor.createProperty(a, o), r ? Object.getOwnPropertyDescriptor(s, a) : void 0;
+  })(t, e, i);
 }
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-function m(t) {
-  return ee({ ...t, state: !0, attribute: !1 });
+function p(t) {
+  return M({ ...t, state: !0, attribute: !1 });
 }
-function Je(t) {
+function Ce(t) {
   return (e) => {
     customElements.get(t) || customElements.define(t, e);
   };
 }
-const Qe = "sensor.simple_chore_", xe = "sensor.simple_chore_privilege_", we = "sensor.simple_chore_meta_", ke = "sensor.simple_chore_category_", et = "number.simple_chore_meta_", Ce = "sensor.simple_chore_meta_settings", tt = ["daily", "weekly", "manual", "once"], st = ["automatic", "manual"], it = [
+const it = [
+  { id: "1h", label: "1 hour" },
+  { id: "3h", label: "3 hours" },
+  { id: "today", label: "Rest of today" },
+  { id: "1d", label: "24 hours" },
+  { id: "1w", label: "1 week" },
+  { id: "custom", label: "Custom…" }
+];
+function st(t, e, i, o = /* @__PURE__ */ new Date()) {
+  switch (t) {
+    case "1h":
+      return 60;
+    case "3h":
+      return 180;
+    case "1d":
+      return 1440;
+    case "1w":
+      return 10080;
+    case "today": {
+      const s = new Date(o);
+      return s.setHours(24, 0, 0, 0), Math.max(1, Math.ceil((s.getTime() - o.getTime()) / 6e4));
+    }
+    default: {
+      const s = Math.floor(Number(e));
+      return !Number.isFinite(s) || s < 1 ? 0 : s * (i === "days" ? 1440 : 60);
+    }
+  }
+}
+function Ae(t) {
+  try {
+    const e = new Date(t), i = /* @__PURE__ */ new Date(), o = e.toDateString() === i.toDateString(), s = e.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+    return o ? `until ${s}` : `until ${e.toLocaleDateString()} ${s}`;
+  } catch {
+    return "";
+  }
+}
+function ot(t, e, i) {
+  const s = (t.linkedChores.length ? i.filter((a) => t.linkedChores.includes(a.slug)) : i).map((a) => a.assignees.find((r) => r.assignee === e)).filter((a) => !!a && a.state !== "Not Requested");
+  return s.length === 0 ? null : {
+    done: s.filter((a) => a.state === "Complete").length,
+    total: s.length
+  };
+}
+const at = "simple_chores", rt = "sensor.simple_chore_", Ee = "sensor.simple_chore_privilege_", De = "sensor.simple_chore_meta_", Se = "sensor.simple_chore_category_", nt = "number.simple_chore_meta_", Ue = "sensor.simple_chore_meta_settings", lt = ["daily", "weekly", "manual", "once"], ct = [
   "monday",
   "tuesday",
   "wednesday",
@@ -572,34 +618,34 @@ const Qe = "sensor.simple_chore_", xe = "sensor.simple_chore_privilege_", we = "
   "friday",
   "saturday",
   "sunday"
-], D = "mdi:clipboard-list-outline", E = "mdi:star", S = "mdi:tag-outline", te = "";
-function ot() {
+], S = "mdi:clipboard-list-outline", U = "mdi:star", T = "mdi:tag-outline", oe = "";
+function dt() {
   return {
     slug: "",
     name: "",
     description: "",
     frequency: "daily",
-    icon: D,
+    icon: S,
     points: 1,
     pointsByAssignee: {},
-    category: te,
+    category: oe,
     suggestedDuration: "",
     assignees: []
   };
 }
-const Ae = 1440;
-function at(t) {
+const Te = 1440;
+function pt(t) {
   const e = Math.floor(Number(t.trim()));
-  return !Number.isFinite(e) || e <= 0 ? 0 : Math.min(e, Ae);
+  return !Number.isFinite(e) || e <= 0 ? 0 : Math.min(e, Te);
 }
-function he(t) {
-  const e = Math.floor(t / 60), s = t % 60;
-  return e === 0 ? `${s} min` : s === 0 ? `${e} hr` : `${e} hr ${s} min`;
+function fe(t) {
+  const e = Math.floor(t / 60), i = t % 60;
+  return e === 0 ? `${i} min` : i === 0 ? `${e} hr` : `${e} hr ${i} min`;
 }
-function rt(t) {
+function ht(t) {
   const e = {};
-  for (const s of t.assignees)
-    s.points !== t.points && (e[s.assignee] = s.points);
+  for (const i of t.assignees)
+    i.points !== t.points && (e[i.assignee] = i.points);
   return {
     slug: t.slug,
     name: t.name,
@@ -608,36 +654,36 @@ function rt(t) {
     icon: t.icon,
     points: t.points,
     pointsByAssignee: e,
-    category: t.category ?? te,
+    category: t.category ?? oe,
     suggestedDuration: t.suggestedDuration ? String(t.suggestedDuration) : "",
-    assignees: t.assignees.map((s) => s.assignee)
+    assignees: t.assignees.map((i) => i.assignee)
   };
 }
-function nt() {
+function ut() {
   return {
     slug: "",
     name: "",
-    icon: S
+    icon: T
   };
 }
-function lt(t) {
+function gt(t) {
   return {
     slug: t.slug,
     name: t.name,
     icon: t.icon
   };
 }
-function ct() {
+function mt() {
   return {
     slug: "",
     name: "",
-    icon: E,
+    icon: U,
     behavior: "automatic",
     linkedChores: [],
     assignees: []
   };
 }
-function dt(t) {
+function ft(t) {
   return {
     slug: t.slug,
     name: t.name,
@@ -647,152 +693,152 @@ function dt(t) {
     assignees: t.assignees.map((e) => e.assignee)
   };
 }
-function x(t) {
+function w(t) {
   return t.toLowerCase().replace(/\s+/g, "-").replace(/-/g, "_").replace(/[^a-z0-9_]/g, "").replace(/_+/g, "_");
 }
-function pt(t) {
+function bt(t) {
   const e = /* @__PURE__ */ new Map();
-  for (const [s, o] of Object.entries(t)) {
-    if (!s.startsWith(Qe) || s.startsWith(xe) || s.startsWith(we) || s.startsWith(ke)) continue;
-    const i = o.attributes, a = i.chore_slug;
+  for (const [i, o] of Object.entries(t)) {
+    if (!i.startsWith(rt) || i.startsWith(Ee) || i.startsWith(De) || i.startsWith(Se)) continue;
+    const s = o.attributes, a = s.chore_slug;
     if (!a) continue;
     let r = e.get(a);
     r || (r = {
       slug: a,
-      name: i.chore_name ?? a,
-      description: i.description ?? "",
-      frequency: i.frequency ?? "daily",
-      icon: i.icon ?? D,
+      name: s.chore_name ?? a,
+      description: s.description ?? "",
+      frequency: s.frequency ?? "daily",
+      icon: s.icon ?? S,
       // default_points is the chore's shared value; older/unrefreshed
       // sensors may not have it yet, so fall back to this assignee's
       // resolved points rather than leaving the definition unset.
-      points: i.default_points ?? i.points ?? 0,
-      category: i.category ?? null,
-      suggestedDuration: i.suggested_duration || null,
+      points: s.default_points ?? s.points ?? 0,
+      category: s.category ?? null,
+      suggestedDuration: s.suggested_duration || null,
       assignees: []
     }, e.set(a, r)), r.assignees.push({
-      assignee: i.assignee,
-      entityId: s,
+      assignee: s.assignee,
+      entityId: i,
       state: o.state,
-      points: i.points ?? r.points,
-      activeSince: i.active_since ?? null,
-      timerEndsAt: i.timer_ends_at ?? null
+      points: s.points ?? r.points,
+      activeSince: s.active_since ?? null,
+      timerEndsAt: s.timer_ends_at ?? null
     });
   }
-  for (const s of e.values())
-    s.assignees.sort((o, i) => o.assignee.localeCompare(i.assignee));
-  return [...e.values()].sort((s, o) => s.name.localeCompare(o.name));
+  for (const i of e.values())
+    i.assignees.sort((o, s) => o.assignee.localeCompare(s.assignee));
+  return [...e.values()].sort((i, o) => i.name.localeCompare(o.name));
 }
-function ge(t) {
+function Z(t) {
   const e = /* @__PURE__ */ new Map();
-  for (const [s, o] of Object.entries(t)) {
-    if (!s.startsWith(xe)) continue;
-    const i = o.attributes, a = i.privilege_slug;
+  for (const [i, o] of Object.entries(t)) {
+    if (!i.startsWith(Ee)) continue;
+    const s = o.attributes, a = s.privilege_slug;
     if (!a) continue;
     let r = e.get(a);
     r || (r = {
       slug: a,
-      name: i.privilege_name ?? a,
-      icon: i.icon ?? E,
-      behavior: i.behavior ?? "automatic",
-      linkedChores: i.linked_chores ?? [],
+      name: s.privilege_name ?? a,
+      icon: s.icon ?? U,
+      behavior: s.behavior ?? "automatic",
+      linkedChores: s.linked_chores ?? [],
       assignees: []
     }, e.set(a, r)), r.assignees.push({
-      assignee: i.assignee,
-      entityId: s,
+      assignee: s.assignee,
+      entityId: i,
       state: o.state,
-      disableUntil: i.disable_until,
-      disableReason: i.disable_reason
+      disableUntil: s.disable_until,
+      disableReason: s.disable_reason
     });
   }
-  for (const s of e.values())
-    s.assignees.sort((o, i) => o.assignee.localeCompare(i.assignee));
-  return [...e.values()].sort((s, o) => s.name.localeCompare(o.name));
+  for (const i of e.values())
+    i.assignees.sort((o, s) => o.assignee.localeCompare(s.assignee));
+  return [...e.values()].sort((i, o) => i.name.localeCompare(o.name));
 }
-function ut(t) {
+function yt(t) {
   const e = [];
-  for (const [s, o] of Object.entries(t)) {
-    if (!s.startsWith(ke)) continue;
-    const i = o.attributes, a = i.category_slug;
+  for (const [i, o] of Object.entries(t)) {
+    if (!i.startsWith(Se)) continue;
+    const s = o.attributes, a = s.category_slug;
     a && e.push({
       slug: a,
-      name: i.category_name ?? a,
-      icon: i.icon ?? S,
-      entityId: s,
+      name: s.category_name ?? a,
+      icon: s.icon ?? T,
+      entityId: i,
       choreCount: Number(o.state) || 0
     });
   }
-  return e.sort((s, o) => s.name.localeCompare(o.name));
+  return e.sort((i, o) => i.name.localeCompare(o.name));
 }
-const C = {
+const E = {
   autoFinalizeEnabled: !0,
   autoFinalizeDelayMinutes: 60,
   newDayTime: "02:00:00",
   newWeekDay: "monday",
   newWeekTime: "02:00:00"
 };
-function ht(t) {
-  const e = t[Ce];
-  if (!e) return { ...C };
-  const s = e.attributes;
+function _t(t) {
+  const e = t[Ue];
+  if (!e) return { ...E };
+  const i = e.attributes;
   return {
-    autoFinalizeEnabled: s.auto_finalize_enabled ?? C.autoFinalizeEnabled,
-    autoFinalizeDelayMinutes: s.auto_finalize_delay_minutes ?? C.autoFinalizeDelayMinutes,
-    newDayTime: s.new_day_time ?? C.newDayTime,
-    newWeekDay: s.new_week_day ?? C.newWeekDay,
-    newWeekTime: s.new_week_time ?? C.newWeekTime
+    autoFinalizeEnabled: i.auto_finalize_enabled ?? E.autoFinalizeEnabled,
+    autoFinalizeDelayMinutes: i.auto_finalize_delay_minutes ?? E.autoFinalizeDelayMinutes,
+    newDayTime: i.new_day_time ?? E.newDayTime,
+    newWeekDay: i.new_week_day ?? E.newWeekDay,
+    newWeekTime: i.new_week_time ?? E.newWeekTime
   };
 }
-function gt(t) {
+function vt(t) {
   const e = [];
-  for (const [s, o] of Object.entries(t)) {
-    if (!s.startsWith(we) || s === Ce) continue;
-    const i = o.attributes, a = i.assignee;
+  for (const [i, o] of Object.entries(t)) {
+    if (!i.startsWith(De) || i === Ue) continue;
+    const s = o.attributes, a = s.assignee;
     a && e.push({
       assignee: a,
-      entityId: s,
-      totalPoints: i.total_points ?? 0,
-      pointsEarned: i.points_earned ?? 0,
-      pointsMissed: i.points_missed ?? 0,
-      pointsPossible: i.points_possible ?? 0,
-      totalPending: i.total_pending ?? 0,
-      totalActive: i.total_active ?? 0,
-      totalComplete: i.total_complete ?? 0
+      entityId: i,
+      totalPoints: s.total_points ?? 0,
+      pointsEarned: s.points_earned ?? 0,
+      pointsMissed: s.points_missed ?? 0,
+      pointsPossible: s.points_possible ?? 0,
+      totalPending: s.total_pending ?? 0,
+      totalActive: s.total_active ?? 0,
+      totalComplete: s.total_complete ?? 0
     });
   }
-  return e.sort((s, o) => s.assignee.localeCompare(o.assignee));
+  return e.sort((i, o) => i.assignee.localeCompare(o.assignee));
 }
-function mt(t) {
+function xt(t) {
   const e = [];
-  for (const [s, o] of Object.entries(t)) {
-    if (!s.startsWith(et)) continue;
-    const i = o.attributes.assignee;
-    i && e.push({
-      assignee: i,
-      entityId: s,
+  for (const [i, o] of Object.entries(t)) {
+    if (!i.startsWith(nt)) continue;
+    const s = o.attributes.assignee;
+    s && e.push({
+      assignee: s,
+      entityId: i,
       value: Number(o.state) || 0
     });
   }
-  return e.sort((s, o) => s.assignee.localeCompare(o.assignee));
+  return e.sort((i, o) => i.assignee.localeCompare(o.assignee));
 }
-function bt(t, e) {
-  const s = /* @__PURE__ */ new Set();
+function $t(t, e) {
+  const i = /* @__PURE__ */ new Set();
   for (const o of t)
-    for (const i of o.assignees) s.add(i.assignee);
+    for (const s of o.assignees) i.add(s.assignee);
   for (const o of e)
-    for (const i of o.assignees) s.add(i.assignee);
-  return [...s].sort((o, i) => o.localeCompare(i));
+    for (const s of o.assignees) i.add(s.assignee);
+  return [...i].sort((o, s) => o.localeCompare(s));
 }
-function _t(t) {
+function kt(t) {
   const e = {};
-  for (const s of t)
-    s.username && (e[s.username.toLowerCase()] = s.name);
+  for (const i of t)
+    i.username && (e[i.username.toLowerCase()] = i.name);
   return e;
 }
-function yt(t, e) {
+function wt(t, e) {
   return e[t.toLowerCase()] ?? t;
 }
-const ft = [
+const Ct = [
   "completed",
   "uncompleted",
   "reset",
@@ -804,7 +850,7 @@ const ft = [
   "privilege_disabled",
   "privilege_temporarily_disabled"
 ];
-function vt(t) {
+function At(t) {
   return t ? t.map((e) => ({
     id: e.id,
     timestamp: e.timestamp,
@@ -823,7 +869,7 @@ function vt(t) {
     undone: e.undone ?? !1
   })) : [];
 }
-function me(t) {
+function be(t) {
   switch (t) {
     case "completed":
       return "Completed";
@@ -849,31 +895,457 @@ function me(t) {
       return t;
   }
 }
-function be(t) {
+function ye(t) {
   return t === "completed" || t === "privilege_enabled" ? "state-good" : t === "uncompleted" || t === "undone" || t === "privilege_disabled" ? "state-bad" : t === "missed" || t === "adjusted" || t === "privilege_temporarily_disabled" ? "state-warn" : "state-neutral";
 }
-function K(t) {
-  const e = Math.max(0, Math.floor(t)), s = Math.floor(e / 3600), o = Math.floor(e % 3600 / 60), i = e % 60, a = (r) => String(r).padStart(2, "0");
-  return s > 0 ? `${s}:${a(o)}:${a(i)}` : `${o}:${a(i)}`;
+function X(t) {
+  const e = Math.max(0, Math.floor(t)), i = Math.floor(e / 3600), o = Math.floor(e % 3600 / 60), s = e % 60, a = (r) => String(r).padStart(2, "0");
+  return i > 0 ? `${i}:${a(o)}:${a(s)}` : `${o}:${a(s)}`;
 }
-function $t(t, e, s) {
+function Et(t, e, i) {
   const o = e ? Date.parse(e) : NaN;
   if (!Number.isNaN(o)) {
-    const a = (o - s) / 1e3;
-    return a > 0 ? { label: `${K(Math.ceil(a))} left`, overdue: !1 } : { label: `${K(-a)} over`, overdue: !0 };
+    const a = (o - i) / 1e3;
+    return a > 0 ? { label: `${X(Math.ceil(a))} left`, overdue: !1 } : { label: `${X(-a)} over`, overdue: !0 };
   }
-  const i = t ? Date.parse(t) : NaN;
-  return Number.isNaN(i) ? null : { label: `${K((s - i) / 1e3)} elapsed`, overdue: !1 };
+  const s = t ? Date.parse(t) : NaN;
+  return Number.isNaN(s) ? null : { label: `${X((i - s) / 1e3)} elapsed`, overdue: !1 };
 }
-var xt = Object.defineProperty, wt = Object.getOwnPropertyDescriptor, h = (t, e, s, o) => {
-  for (var i = o > 1 ? void 0 : o ? wt(e, s) : e, a = t.length - 1, r; a >= 0; a--)
-    (r = t[a]) && (i = (o ? r(e, s, i) : r(i)) || i);
-  return o && i && xt(e, s, i), i;
+var Dt = Object.defineProperty, St = Object.getOwnPropertyDescriptor, _ = (t, e, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? St(e, i) : e, a = t.length - 1, r; a >= 0; a--)
+    (r = t[a]) && (s = (o ? r(e, i, s) : r(s)) || s);
+  return o && s && Dt(e, i, s), s;
 };
-const u = "simple_chores", T = "__uncategorized__";
-let p = class extends z {
+let y = class extends N {
   constructor() {
-    super(...arguments), this.narrow = !1, this._tab = "chores", this._dialog = null, this._busy = !1, this._error = null, this._bulkUser = "", this._categoryFilter = "", this._choreSort = "name", this._userDisplayNames = {}, this._settingsDraft = null, this._resetPointsDialog = null, this._undoDialog = null, this._startDialog = null, this._now = Date.now(), this._hasActiveChore = !1, this._userAdjustInput = {}, this._userAdjustReasonInput = {}, this._disableReasonInput = {}, this._untilFlash = {}, this._lastDisableUntil = {}, this._historyEntries = null, this._historyLoading = !1, this._historyUserFilter = "", this._historyCategoryFilter = "", this._historyChoreFilter = "", this._historyActionFilter = [], this._loadedUserDisplayNames = !1, this._openResetPointsDialog = (t) => {
+    super(...arguments), this.assignee = "", this.slug = "", this._preset = "1h", this._customAmount = "2", this._customUnit = "hours", this._reason = "", this._busy = !1, this._error = null, this._onKeydown = (t) => {
+      t.key === "Escape" && this._close();
+    }, this._close = () => {
+      this.dispatchEvent(new CustomEvent("closed", { bubbles: !0, composed: !0 }));
+    };
+  }
+  connectedCallback() {
+    super.connectedCallback(), window.addEventListener("keydown", this._onKeydown);
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback(), window.removeEventListener("keydown", this._onKeydown);
+  }
+  _lookup() {
+    const t = this.assignee.toLowerCase();
+    for (const e of Z(this.hass.states)) {
+      if (e.slug !== this.slug) continue;
+      const i = e.assignees.find((o) => o.assignee.toLowerCase() === t);
+      if (i) return { privilege: e, status: i };
+    }
+    return null;
+  }
+  async _call(t, e) {
+    this._busy = !0, this._error = null;
+    try {
+      return await this.hass.callService(at, t, e), !0;
+    } catch (i) {
+      return this._error = i instanceof Error ? i.message : String(i), !1;
+    } finally {
+      this._busy = !1;
+    }
+  }
+  async _block(t) {
+    const e = st(this._preset, this._customAmount, this._customUnit);
+    if (e < 1) {
+      this._error = "Enter how long to block it for.";
+      return;
+    }
+    const i = this._reason.trim();
+    await this._call("temporarily_disable_privilege", {
+      user: t,
+      privilege_slug: this.slug,
+      duration: e,
+      ...i ? { reason: i } : {}
+    }) && this._close();
+  }
+  _adjust(t, e) {
+    return this._call("adjust_temporary_disable", {
+      user: t,
+      privilege_slug: this.slug,
+      adjustment: e
+    });
+  }
+  async _done(t, e) {
+    const i = this._reasonEdit?.trim();
+    i !== void 0 && i !== (e ?? "") && !await this._call("adjust_temporary_disable", {
+      user: t,
+      privilege_slug: this.slug,
+      adjustment: 0,
+      reason: i
+    }) || this._close();
+  }
+  async _unblock(t) {
+    await this._call("clear_temporary_disable", {
+      user: t,
+      privilege_slug: this.slug
+    }) && this._close();
+  }
+  render() {
+    if (!this.hass) return c;
+    const t = this._lookup();
+    if (!t) return c;
+    const { privilege: e, status: i } = t, o = i.state === "Temporarily Disabled";
+    return n`
+      <div class="overlay" @click=${(s) => s.target === s.currentTarget && this._close()}>
+        <div class="dialog" role="dialog" aria-modal="true">
+          <div class="header">
+            <h2>${o ? `${e.name} is blocked` : `Block ${e.name}`}</h2>
+            <button class="icon" title="Close" @click=${this._close}>
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+          <div class="body">
+            ${o ? this._renderEdit(i) : this._renderNew(i)}
+            ${this._error ? n`<div class="error" role="alert">${this._error}</div>` : c}
+          </div>
+          <div class="footer">
+            ${o ? n`
+                  <button
+                    class="unblock"
+                    ?disabled=${this._busy}
+                    @click=${() => this._unblock(i.assignee)}
+                  >
+                    <ha-icon icon="mdi:lock-open-variant-outline"></ha-icon>Unblock now
+                  </button>
+                  <span class="spacer"></span>
+                  <button
+                    class="primary"
+                    ?disabled=${this._busy}
+                    @click=${() => this._done(i.assignee, i.disableReason)}
+                  >
+                    Done
+                  </button>
+                ` : n`
+                  <span class="spacer"></span>
+                  <button @click=${this._close}>Cancel</button>
+                  <button
+                    class="danger"
+                    ?disabled=${this._busy}
+                    @click=${() => this._block(i.assignee)}
+                  >
+                    Block
+                  </button>
+                `}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  _renderNew(t) {
+    return n`
+      <p class="hint">
+        ${t.assignee} won't be able to use this until the block ends, even
+        if they finish their chores. You can unblock at any time.
+      </p>
+      <div class="presets">
+        ${it.map(
+      (e) => n`
+            <button
+              class="preset ${this._preset === e.id ? "selected" : ""}"
+              aria-pressed=${this._preset === e.id ? "true" : "false"}
+              @click=${() => this._preset = e.id}
+            >
+              ${e.label}
+            </button>
+          `
+    )}
+      </div>
+      ${this._preset === "custom" ? n`<div class="custom">
+            <input
+              type="number"
+              min="1"
+              aria-label="How long"
+              .value=${this._customAmount}
+              @input=${(e) => this._customAmount = e.target.value}
+            />
+            <select
+              aria-label="Unit"
+              @change=${(e) => this._customUnit = e.target.value}
+            >
+              <option value="hours" ?selected=${this._customUnit === "hours"}>hours</option>
+              <option value="days" ?selected=${this._customUnit === "days"}>days</option>
+            </select>
+          </div>` : c}
+      <label>
+        Reason <span class="optional">(optional)</span>
+        <input
+          type="text"
+          .value=${this._reason}
+          @input=${(e) => this._reason = e.target.value}
+        />
+      </label>
+    `;
+  }
+  _renderEdit(t) {
+    const e = (i, o) => n`
+      <button
+        class="preset"
+        ?disabled=${this._busy}
+        @click=${() => this._adjust(t.assignee, o)}
+      >
+        ${i}
+      </button>
+    `;
+    return n`
+      <div class="until">
+        <ha-icon icon="mdi:cancel"></ha-icon>
+        <span
+          >Blocked${t.disableUntil ? ` ${Ae(t.disableUntil)}` : ""}${t.disableReason ? `: ${t.disableReason}` : ""}</span
+        >
+      </div>
+      <div class="group-label">Change the time</div>
+      <div class="adjust">
+        ${e("− 1 hour", -60)} ${e("+ 1 hour", 60)} ${e("− 1 day", -1440)}
+        ${e("+ 1 day", 1440)}
+      </div>
+      <label>
+        Reason <span class="optional">(optional)</span>
+        <input
+          type="text"
+          .value=${this._reasonEdit ?? t.disableReason ?? ""}
+          @input=${(i) => this._reasonEdit = i.target.value}
+        />
+      </label>
+    `;
+  }
+};
+y.styles = ve`
+    :host {
+      --hover-bg: color-mix(in srgb, var(--primary-text-color, #000) 16%, transparent);
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.5);
+      font-family: var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif);
+    }
+    .dialog {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #212121);
+      border-radius: 14px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 12px 0 20px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+    }
+    .body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 10px 20px 16px;
+      overflow-y: auto;
+    }
+    .footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px 18px;
+    }
+    .spacer {
+      flex: 1;
+    }
+    .hint {
+      margin: 0;
+      font-size: 13px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .error {
+      color: var(--error-color, #db4437);
+      font-size: 13px;
+    }
+    /* A larger version of the status pill shown on the card's rows. */
+    .until {
+      display: flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px 8px 12px;
+      border-radius: 999px;
+      font-size: 15px;
+      background: rgba(219, 68, 55, 0.12);
+      color: var(--error-color, #db4437);
+      font-weight: 500;
+    }
+    .group-label {
+      margin-bottom: -6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--secondary-text-color, #727272);
+    }
+    .presets,
+    .adjust {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .adjust {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .optional {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      font: inherit;
+      font-size: 14px;
+      color: var(--primary-text-color, #212121);
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--divider-color, #e0e0e0);
+      border-radius: 8px;
+      padding: 8px 10px;
+      box-sizing: border-box;
+    }
+    .custom {
+      display: flex;
+      gap: 8px;
+    }
+    .custom input {
+      width: 90px;
+    }
+    button {
+      font: inherit;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 14px;
+      border: 1px solid var(--divider-color, #e0e0e0);
+      border-radius: 8px;
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #212121);
+      cursor: pointer;
+    }
+    button ha-icon {
+      --mdc-icon-size: 18px;
+    }
+    button:hover:not(:disabled) {
+      background: var(--hover-bg);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button.icon {
+      border: none;
+      background: none;
+      padding: 6px;
+      min-height: 0;
+      border-radius: 50%;
+      color: var(--secondary-text-color, #727272);
+    }
+    button.preset.selected {
+      border-color: var(--primary-color, #03a9f4);
+      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.14);
+      color: var(--primary-color, #03a9f4);
+      font-weight: 500;
+    }
+    button.primary {
+      background: var(--primary-color, #03a9f4);
+      border-color: var(--primary-color, #03a9f4);
+      color: #fff;
+    }
+    button.danger {
+      background: var(--error-color, #db4437);
+      border-color: var(--error-color, #db4437);
+      color: #fff;
+    }
+    button.unblock {
+      border-color: var(--primary-color, #03a9f4);
+      color: var(--primary-color, #03a9f4);
+    }
+  `;
+_([
+  M({ attribute: !1 })
+], y.prototype, "hass", 2);
+_([
+  M()
+], y.prototype, "assignee", 2);
+_([
+  M()
+], y.prototype, "slug", 2);
+_([
+  p()
+], y.prototype, "_preset", 2);
+_([
+  p()
+], y.prototype, "_customAmount", 2);
+_([
+  p()
+], y.prototype, "_customUnit", 2);
+_([
+  p()
+], y.prototype, "_reason", 2);
+_([
+  p()
+], y.prototype, "_reasonEdit", 2);
+_([
+  p()
+], y.prototype, "_busy", 2);
+_([
+  p()
+], y.prototype, "_error", 2);
+y = _([
+  Ce("simple-chores-privilege-block-dialog")
+], y);
+var Ut = Object.defineProperty, Tt = Object.getOwnPropertyDescriptor, u = (t, e, i, o) => {
+  for (var s = o > 1 ? void 0 : o ? Tt(e, i) : e, a = t.length - 1, r; a >= 0; a--)
+    (r = t[a]) && (s = (o ? r(e, i, s) : r(s)) || s);
+  return o && s && Ut(e, i, s), s;
+};
+const m = "simple_chores", F = "__uncategorized__", Nt = {
+  "Not Requested": "Not needed",
+  Pending: "To do",
+  Active: "In progress",
+  Complete: "Done"
+}, Pt = {
+  chores: "mdi:broom",
+  privileges: "mdi:star-circle-outline",
+  categories: "mdi:shape-outline",
+  users: "mdi:account-multiple-outline",
+  history: "mdi:history",
+  settings: "mdi:cog-outline"
+};
+let h = class extends N {
+  constructor() {
+    super(...arguments), this.narrow = !1, this._tab = "chores", this._dialog = null, this._busy = !1, this._error = null, this._bulkUser = "", this._categoryFilter = "", this._choreSort = "name", this._userDisplayNames = {}, this._settingsDraft = null, this._resetPointsDialog = null, this._undoDialog = null, this._startDialog = null, this._now = Date.now(), this._hasActiveChore = !1, this._userAdjustInput = {}, this._userAdjustReasonInput = {}, this._untilFlash = {}, this._lastDisableUntil = {}, this._historyEntries = null, this._historyLoading = !1, this._historyUserFilter = "", this._historyCategoryFilter = "", this._historyChoreFilter = "", this._historyActionFilter = [], this._loadedUserDisplayNames = !1, this._openMenu = null, this._toast = null, this._showAdvanced = !1, this._linkedMode = "all", this._closeMenu = () => {
+      this._openMenu = null;
+    }, this._openResetPointsDialog = (t) => {
       this._error = null, this._resetPointsDialog = {
         user: t.length === 1 ? t[0] : "",
         resetTotal: !1
@@ -900,19 +1372,19 @@ let p = class extends z {
     }, this._closeDialog = () => {
       this._dialog = null;
     }, this._openCreateChore = () => {
-      this._error = null, this._dialog = { kind: "chore", draft: ot() };
+      this._error = null, this._dialog = { kind: "chore", draft: dt() };
     }, this._openCreatePrivilege = () => {
-      this._error = null, this._dialog = { kind: "privilege", draft: ct() };
+      this._error = null, this._linkedMode = "all", this._dialog = { kind: "privilege", draft: mt() };
     }, this._openCreateCategory = () => {
-      this._error = null, this._dialog = { kind: "category", draft: nt() };
+      this._error = null, this._dialog = { kind: "category", draft: ut() };
     };
   }
   updated(t) {
-    t.has("hass") && !this.hass?.user?.is_admin && (this._error = "You must be an administrator to manage chores and privileges."), this.hass && !this._loadedUserDisplayNames && (this._loadedUserDisplayNames = !0, this._loadUserDisplayNames());
+    this._blockModal && this.hass && (this._blockModal.hass = this.hass), t.has("hass") && !this.hass?.user?.is_admin && (this._error = "You must be an administrator to manage chores and privileges."), this.hass && !this._loadedUserDisplayNames && (this._loadedUserDisplayNames = !0, this._loadUserDisplayNames());
   }
   willUpdate(t) {
-    t.has("hass") && this.hass && (this._detectUntilChanges(), this._hasActiveChore = Object.entries(this.hass.states).some(
-      ([e, s]) => e.startsWith("sensor.simple_chore_") && s.state === "Active"
+    t.has("_dialog") && !this._dialog && (this._showAdvanced = !1), t.has("hass") && this.hass && (this._detectUntilChanges(), this._hasActiveChore = Object.entries(this.hass.states).some(
+      ([e, i]) => e.startsWith("sensor.simple_chore_") && i.state === "Active"
     ));
   }
   connectedCallback() {
@@ -921,7 +1393,7 @@ let p = class extends z {
     }, 1e3);
   }
   disconnectedCallback() {
-    super.disconnectedCallback(), window.clearInterval(this._clockInterval), this._clockInterval = void 0;
+    super.disconnectedCallback(), this._closeBlockModal(), window.clearInterval(this._clockInterval), this._clockInterval = void 0;
   }
   /**
    * Compare each privilege assignee's `disableUntil` against what we last
@@ -930,20 +1402,20 @@ let p = class extends z {
    * updating - easy to miss otherwise since it's just text in a chip.
    */
   _detectUntilChanges() {
-    const t = ge(this.hass.states);
+    const t = Z(this.hass.states);
     let e = null;
-    for (const s of t)
-      for (const o of s.assignees) {
-        const i = this._disableReasonKey(s.slug, o.assignee), a = this._lastDisableUntil[i];
-        a !== void 0 && a !== o.disableUntil && (e = e ?? {}, e[i] = !0, this._scheduleUntilFlashClear(i)), this._lastDisableUntil[i] = o.disableUntil;
+    for (const i of t)
+      for (const o of i.assignees) {
+        const s = this._disableReasonKey(i.slug, o.assignee), a = this._lastDisableUntil[s];
+        a !== void 0 && a !== o.disableUntil && (e = e ?? {}, e[s] = !0, this._scheduleUntilFlashClear(s)), this._lastDisableUntil[s] = o.disableUntil;
       }
     e && (this._untilFlash = { ...this._untilFlash, ...e });
   }
   _scheduleUntilFlashClear(t) {
     setTimeout(() => {
       if (!this._untilFlash[t]) return;
-      const { [t]: e, ...s } = this._untilFlash;
-      this._untilFlash = s;
+      const { [t]: e, ...i } = this._untilFlash;
+      this._untilFlash = i;
     }, 900);
   }
   /**
@@ -957,17 +1429,17 @@ let p = class extends z {
       const t = await this.hass.callWS({
         type: "config/auth/list"
       });
-      this._userDisplayNames = _t(t);
+      this._userDisplayNames = kt(t);
     } catch (t) {
       console.warn("simple-chores-panel: failed to load user display names", t);
     }
   }
   _displayName(t) {
-    return yt(t, this._userDisplayNames);
+    return wt(t, this._userDisplayNames);
   }
   render() {
     if (!this.hass) return c;
-    const t = pt(this.hass.states), e = ge(this.hass.states), s = ut(this.hass.states), o = ht(this.hass.states), i = gt(this.hass.states), a = mt(this.hass.states), r = bt(t, e);
+    const t = bt(this.hass.states), e = Z(this.hass.states), i = yt(this.hass.states), o = _t(this.hass.states), s = vt(this.hass.states), a = xt(this.hass.states), r = $t(t, e);
     return n`
       <div class="toolbar">
         <ha-icon icon="mdi:clipboard-check-outline"></ha-icon>
@@ -986,101 +1458,139 @@ let p = class extends z {
             ` : c}
 
         <div class="tabs">
-          <button
-            class="tab ${this._tab === "chores" ? "active" : ""}"
-            @click=${() => this._tab = "chores"}
-          >
-            Chores
-          </button>
-          <button
-            class="tab ${this._tab === "privileges" ? "active" : ""}"
-            @click=${() => this._tab = "privileges"}
-          >
-            Privileges
-          </button>
-          <button
-            class="tab ${this._tab === "categories" ? "active" : ""}"
-            @click=${() => this._tab = "categories"}
-          >
-            Categories
-          </button>
-          <button
-            class="tab ${this._tab === "users" ? "active" : ""}"
-            @click=${() => this._tab = "users"}
-          >
-            Users
-          </button>
-          <button
-            class="tab ${this._tab === "history" ? "active" : ""}"
-            @click=${this._openHistoryTab}
-          >
-            History
-          </button>
-          <button
-            class="tab ${this._tab === "settings" ? "active" : ""}"
-            @click=${() => this._tab = "settings"}
-          >
-            Settings
-          </button>
+          ${[
+      ["chores", "Chores"],
+      ["privileges", "Privileges"],
+      ["categories", "Categories"],
+      ["users", "Users"],
+      ["history", "History"],
+      ["settings", "Settings"]
+    ].map(
+      ([l, d]) => n`
+              <button
+                class="tab ${this._tab === l ? "active" : ""}"
+                @click=${() => l === "history" ? this._openHistoryTab() : this._selectTab(l)}
+              >
+                <ha-icon icon=${Pt[l]}></ha-icon>
+                ${d}
+              </button>
+            `
+    )}
         </div>
 
-        ${this._tab === "chores" ? this._renderChoresTab(t, s, r) : this._tab === "privileges" ? this._renderPrivilegesTab(e, t, r) : this._tab === "categories" ? this._renderCategoriesTab(s, r) : this._tab === "users" ? this._renderUsersTab(r, i, a) : this._tab === "history" ? this._renderHistoryTab(t, s, r) : this._renderSettingsTab(o, r)}
+        ${this._tab === "chores" ? this._renderChoresTab(t, i, r) : this._tab === "privileges" ? this._renderPrivilegesTab(e, t, r) : this._tab === "categories" ? this._renderCategoriesTab(i, r) : this._tab === "users" ? this._renderUsersTab(r, s, a) : this._tab === "history" ? this._renderHistoryTab(t, i, r) : this._renderSettingsTab(o, r)}
       </div>
 
-      ${this._dialog ? this._renderDialog(t, s, r) : c}
+      ${this._dialog ? this._renderDialog(t, i, r) : c}
       ${this._resetPointsDialog ? this._renderResetPointsDialog(r) : c}
       ${this._undoDialog ? this._renderUndoDialog() : c}
       ${this._startDialog ? this._renderStartDialog() : c}
+      ${this._toast ? n`<div class="toast" role="status">${this._toast}</div>` : c}
+      ${this._openMenu ? n`<div class="menu-backdrop" @click=${this._closeMenu}></div>` : c}
     `;
   }
+  _selectTab(t) {
+    this._tab = t, this._openMenu = null;
+  }
+  _toggleMenu(t) {
+    this._openMenu = this._openMenu === t ? null : t;
+  }
+  /** Show a short confirmation at the bottom of the panel. */
+  _notify(t) {
+    this._toast = t, window.clearTimeout(this._toastTimer), this._toastTimer = window.setTimeout(() => {
+      this._toast = null;
+    }, 2500);
+  }
   // --- Chores tab ----------------------------------------------------
-  _renderChoresTab(t, e, s) {
+  _renderChoresTab(t, e, i) {
     const o = t.filter((r) => {
       if (this._categoryFilter) {
-        if (this._categoryFilter === T) {
+        if (this._categoryFilter === F) {
           if (r.category) return !1;
         } else if (r.category !== this._categoryFilter)
           return !1;
       }
       return !(this._bulkUser && !r.assignees.some((l) => l.assignee === this._bulkUser));
-    }), i = this._sortChores(o, e), a = this._categoryFilter && this._categoryFilter !== T;
+    }), s = this._sortChores(o, e), a = this._categoryFilter && this._categoryFilter !== F;
     return n`
       <div class="actions-row">
         <button class="primary" @click=${this._openCreateChore}>
           <ha-icon icon="mdi:plus"></ha-icon> New chore
         </button>
+        <div class="spacer"></div>
+        <div class="menu-wrap">
+          <button
+            title="Reset or roll over chores for everyone (or just the person picked below)"
+            @click=${() => this._toggleMenu("day")}
+          >
+            <ha-icon icon="mdi:calendar-refresh-outline"></ha-icon> Day actions
+            <ha-icon icon="mdi:menu-down"></ha-icon>
+          </button>
+          ${this._openMenu === "day" ? n`
+                <div class="menu menu-right" role="menu">
+                  <button class="menu-item" @click=${() => this._resetCompleted(t)}>
+                    <ha-icon icon="mdi:broom"></ha-icon>
+                    <span>
+                      Clear completed chores
+                      <small>Put every done chore back to "not needed"</small>
+                    </span>
+                  </button>
+                  <button class="menu-item" @click=${() => this._startNewDay()}>
+                    <ha-icon icon="mdi:weather-sunset-up"></ha-icon>
+                    <span>
+                      Start a new day
+                      <small>Score today's chores, then reset them</small>
+                    </span>
+                  </button>
+                  ${a ? n`
+                        <button
+                          class="menu-item"
+                          @click=${() => this._categoryAction(
+      this._categoryFilter,
+      "finalize_by_category"
+    )}
+                        >
+                          <ha-icon icon="mdi:flag-checkered"></ha-icon>
+                          <span>
+                            Finish up this category
+                            <small>
+                              Clear done chores in the chosen category; chores
+                              still to do count as missed
+                            </small>
+                          </span>
+                        </button>
+                      ` : c}
+                </div>
+              ` : c}
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <ha-icon icon="mdi:filter-variant"></ha-icon>
+        ${this._renderBulkUserPicker(i)}
         ${this._renderCategoryFilterPicker(e)}
         ${this._renderChoreSortPicker()}
-        ${a ? n`
-              <button
-                title="Reset completed manual chores in this category to not requested, and count pending ones as missed"
-                @click=${() => this._categoryAction(this._categoryFilter, "finalize_by_category")}
-              >
-                Finalize by category
-              </button>
-            ` : c}
-        <div class="spacer"></div>
-        ${this._renderBulkUserPicker(s)}
-        <button @click=${() => this._resetCompleted()}>Reset completed</button>
-        <button @click=${() => this._startNewDay()}>Start new day</button>
       </div>
 
       ${this._renderPointsSummary(o)}
       ${this._renderDurationSummary(o)}
 
-      ${i.length === 0 ? n`<p class="empty">
+      ${s.length === 0 ? n`<p class="empty">
             ${t.length === 0 ? "No chores yet. Create one to get started." : "No chores match the current filters."}
+            ${t.length === 0 ? n`<br /><button class="primary" @click=${this._openCreateChore}>
+                  <ha-icon icon="mdi:plus"></ha-icon> Add your first chore
+                </button>` : c}
           </p>` : n`<div class="card-grid">
-            ${i.map((r) => this._renderChoreCard(r, e))}
+            ${s.map((r) => this._renderChoreCard(r, e))}
           </div>`}
     `;
   }
   _renderChoreSortPicker() {
     const t = [
-      { value: "name", label: "Sort: Name" },
-      { value: "points", label: "Sort: Points (high to low)" },
-      { value: "frequency", label: "Sort: Frequency" },
-      { value: "category", label: "Sort: Category" }
+      { value: "name", label: "Sort by name" },
+      { value: "points", label: "Sort by points (most first)" },
+      { value: "frequency", label: "Sort by how often" },
+      { value: "category", label: "Sort by category" }
     ];
     return n`
       <select
@@ -1094,26 +1604,26 @@ let p = class extends z {
     `;
   }
   _sortChores(t, e) {
-    const s = [...t], o = (i) => i ? e.find((a) => a.slug === i)?.name ?? i : "";
+    const i = [...t], o = (s) => s ? e.find((a) => a.slug === s)?.name ?? s : "";
     switch (this._choreSort) {
       case "points":
-        s.sort((i, a) => a.points - i.points || i.name.localeCompare(a.name));
+        i.sort((s, a) => a.points - s.points || s.name.localeCompare(a.name));
         break;
       case "frequency":
-        s.sort(
-          (i, a) => i.frequency.localeCompare(a.frequency) || i.name.localeCompare(a.name)
+        i.sort(
+          (s, a) => s.frequency.localeCompare(a.frequency) || s.name.localeCompare(a.name)
         );
         break;
       case "category":
-        s.sort(
-          (i, a) => o(i.category).localeCompare(o(a.category)) || i.name.localeCompare(a.name)
+        i.sort(
+          (s, a) => o(s.category).localeCompare(o(a.category)) || s.name.localeCompare(a.name)
         );
         break;
       case "name":
       default:
-        s.sort((i, a) => i.name.localeCompare(a.name));
+        i.sort((s, a) => s.name.localeCompare(a.name));
     }
-    return s;
+    return i;
   }
   /**
    * A "points possible" line summing each displayed assignee's points
@@ -1124,19 +1634,19 @@ let p = class extends z {
   _renderPointsSummary(t) {
     const e = /* @__PURE__ */ new Map();
     for (const o of t)
-      for (const i of o.assignees)
-        this._bulkUser && i.assignee !== this._bulkUser || e.set(i.assignee, (e.get(i.assignee) ?? 0) + i.points);
+      for (const s of o.assignees)
+        this._bulkUser && s.assignee !== this._bulkUser || e.set(s.assignee, (e.get(s.assignee) ?? 0) + s.points);
     if (e.size === 0) return c;
-    const s = [...e.entries()].sort((o, i) => o[0].localeCompare(i[0]));
+    const i = [...e.entries()].sort((o, s) => o[0].localeCompare(s[0]));
     return n`
       <div class="points-summary">
         <ha-icon icon="mdi:star-outline"></ha-icon>
         <span>Points possible:</span>
-        ${s.map(
-      ([o, i], a) => n`
+        ${i.map(
+      ([o, s], a) => n`
             ${a > 0 ? n`<span class="points-summary-sep">·</span>` : c}
             <span
-              ><strong>${this._displayName(o)}</strong> ${i}</span
+              ><strong>${this._displayName(o)}</strong> ${s}</span
             >
           `
     )}
@@ -1153,23 +1663,23 @@ let p = class extends z {
     const e = /* @__PURE__ */ new Map();
     for (const o of t)
       if (o.suggestedDuration)
-        for (const i of o.assignees)
-          this._bulkUser && i.assignee !== this._bulkUser || e.set(
-            i.assignee,
-            (e.get(i.assignee) ?? 0) + o.suggestedDuration
+        for (const s of o.assignees)
+          this._bulkUser && s.assignee !== this._bulkUser || e.set(
+            s.assignee,
+            (e.get(s.assignee) ?? 0) + o.suggestedDuration
           );
     if (e.size === 0) return c;
-    const s = [...e.entries()].sort((o, i) => o[0].localeCompare(i[0]));
+    const i = [...e.entries()].sort((o, s) => o[0].localeCompare(s[0]));
     return n`
       <div class="points-summary duration-summary">
         <ha-icon icon="mdi:timer-outline"></ha-icon>
         <span>Time estimated:</span>
-        ${s.map(
-      ([o, i], a) => n`
+        ${i.map(
+      ([o, s], a) => n`
             ${a > 0 ? n`<span class="points-summary-sep">·</span>` : c}
             <span
-              ><strong>${this._displayName(o)}</strong> ${he(
-        i
+              ><strong>${this._displayName(o)}</strong> ${fe(
+        s
       )}</span
             >
           `
@@ -1186,7 +1696,7 @@ let p = class extends z {
         @change=${(e) => this._categoryFilter = e.target.value}
       >
         <option value="">All categories</option>
-        <option value=${T}>Uncategorized</option>
+        <option value=${F}>Uncategorized</option>
         ${t.map(
       (e) => n`<option value=${e.slug}>${e.name}</option>`
     )}
@@ -1201,7 +1711,7 @@ let p = class extends z {
         .value=${this._bulkUser}
         @change=${(e) => this._bulkUser = e.target.value}
       >
-        <option value="">All assignees</option>
+        <option value="">Everyone</option>
         ${t.map(
       (e) => n`<option value=${e}>${this._displayName(e)}</option>`
     )}
@@ -1209,19 +1719,13 @@ let p = class extends z {
     `;
   }
   _renderChoreCard(t, e) {
-    const s = t.assignees.some((a) => a.points !== t.points), o = `${t.points} point${t.points === 1 ? "" : "s"}${s ? " (default)" : ""}`, i = t.category ? e.find((a) => a.slug === t.category)?.name ?? t.category : null;
+    const i = t.assignees.some((a) => a.points !== t.points), o = `${t.points} pt${t.points === 1 ? "" : "s"}${i ? " (default)" : ""}`, s = t.category ? e.find((a) => a.slug === t.category)?.name ?? t.category : null;
     return n`
       <div class="card">
         <div class="card-header">
-          <ha-icon .icon=${t.icon || D}></ha-icon>
+          <ha-icon .icon=${t.icon || S}></ha-icon>
           <div class="card-title">
             <div class="name">${t.name}</div>
-            <div class="meta">
-              ${t.frequency} · ${o}
-              ${i ? n` · ${i}` : c}
-              ${t.suggestedDuration ? n` · ~${he(t.suggestedDuration)}` : c}
-              ${t.description ? n` · ${t.description}` : c}
-            </div>
           </div>
           <div class="card-actions">
             <button
@@ -1240,72 +1744,105 @@ let p = class extends z {
             </button>
           </div>
         </div>
+        <div class="card-details">
+            <div class="meta-chips">
+              <span class="meta-chip" title="How often">
+                <ha-icon icon="mdi:repeat"></ha-icon>${t.frequency}
+              </span>
+              <span class="meta-chip" title="Points">
+                <ha-icon icon="mdi:star-outline"></ha-icon>${o}
+              </span>
+              ${s ? n`<span class="meta-chip" title="Category">
+                    <ha-icon icon="mdi:shape-outline"></ha-icon>${s}
+                  </span>` : c}
+              ${t.suggestedDuration ? n`<span class="meta-chip" title="Typical time">
+                    <ha-icon icon="mdi:clock-outline"></ha-icon>~${fe(
+      t.suggestedDuration
+    )}
+                  </span>` : c}
+            </div>
+            ${t.description ? n`<div class="description">${t.description}</div>` : c}
+        </div>
         <div class="assignee-list">
-          ${t.assignees.filter((a) => !this._bulkUser || a.assignee === this._bulkUser).map(
-      (a) => n`
-                <div class="assignee-row ${a.state === "Active" ? "active-row" : ""}">
-                  <span class="assignee-name">${this._displayName(a.assignee)}</span>
-                  ${a.points !== t.points ? n`<span class="points-override-badge" title="Point override"
-                        >${a.points}pt</span
-                      >` : c}
-                  <span class="state-chip ${this._choreStateClass(a.state)}"
-                    >${a.state}</span
-                  >
-                  ${a.state === "Active" ? this._renderActivityClock(a) : c}
-                  <div class="row-actions">
+          ${t.assignees.filter((a) => !this._bulkUser || a.assignee === this._bulkUser).map((a) => this._renderChoreAssigneeRow(t, a))}
+        </div>
+      </div>
+    `;
+  }
+  /**
+   * One person's row on a chore card: their status, one obvious next-step
+   * button for the current state, and a "more" menu for everything else.
+   */
+  _renderChoreAssigneeRow(t, e) {
+    const i = `${t.slug}:${e.assignee}`, o = e.assignee, s = () => this._markChore(t.slug, o, "mark_pending"), a = () => this._markChore(t.slug, o, "mark_complete"), r = () => this._markChore(t.slug, o, "mark_not_requested"), l = e.state === "Not Requested" ? { label: "Request", icon: "mdi:plus-circle-outline", run: s } : e.state === "Complete" ? {
+      label: "Clear now",
+      icon: "mdi:flag-checkered",
+      run: () => this._finalizeOne(t.slug, o),
+      title: "Finish up and reset it now, instead of waiting for auto-clear"
+    } : { label: "Mark done", icon: "mdi:check-circle-outline", run: a };
+    return n`
+      <div class="assignee-row ${e.state === "Active" ? "active-row" : ""}">
+        <span class="assignee-name">${this._displayName(e.assignee)}</span>
+        ${e.points !== t.points ? n`<span class="points-override-badge" title="Custom points for this person"
+              >${e.points}pt</span
+            >` : c}
+        <span class="state-chip ${this._choreStateClass(e.state)}"
+          >${Nt[e.state] ?? e.state}</span
+        >
+        ${e.state === "Active" ? this._renderActivityClock(e) : c}
+        <div class="row-actions">
+          <button
+            class="action-chip primary-action"
+            title=${l.title ?? l.label}
+            @click=${l.run}
+          >
+            <ha-icon icon=${l.icon}></ha-icon>
+            <span>${l.label}</span>
+          </button>
+          <div class="menu-wrap">
+            <button
+              class="icon-button"
+              title="More actions"
+              aria-haspopup="menu"
+              @click=${() => this._toggleMenu(i)}
+            >
+              <ha-icon icon="mdi:dots-vertical"></ha-icon>
+            </button>
+            ${this._openMenu === i ? n`
+                  <div class="menu menu-right" role="menu">
                     <button
-                      class="icon-button"
-                      title="Request"
-                      ?disabled=${a.state === "Pending"}
-                      @click=${() => this._markChore(t.slug, a.assignee, "mark_pending")}
-                    >
-                      <ha-icon icon="mdi:plus-circle-outline"></ha-icon>
-                    </button>
-                    <button
-                      class="icon-button"
-                      title=${a.state === "Active" ? "Restart timer" : "Start (mark active)"}
-                      @click=${() => this._openStartDialog(t, a.assignee)}
+                      class="menu-item"
+                      @click=${() => {
+      this._closeMenu(), this._openStartDialog(t, e.assignee);
+    }}
                     >
                       <ha-icon icon="mdi:timer-play-outline"></ha-icon>
+                      <span>${e.state === "Active" ? "Restart timer" : "Start with a timer"}</span>
                     </button>
-                    <button
-                      class="icon-button"
-                      title="Complete"
-                      ?disabled=${a.state === "Complete"}
-                      @click=${() => this._markChore(t.slug, a.assignee, "mark_complete")}
-                    >
-                      <ha-icon icon="mdi:check-circle-outline"></ha-icon>
-                    </button>
-                    <button
-                      class="icon-button"
-                      title="Clear"
-                      ?disabled=${a.state === "Not Requested"}
-                      @click=${() => this._markChore(
-        t.slug,
-        a.assignee,
-        "mark_not_requested"
-      )}
-                    >
-                      <ha-icon icon="mdi:close-circle-outline"></ha-icon>
-                    </button>
-                    <button
-                      class="icon-button"
-                      title="Finalize now (instead of waiting for auto-finalize)"
-                      ?disabled=${a.state !== "Complete"}
-                      @click=${() => this._finalizeOne(t.slug, a.assignee)}
-                    >
-                      <ha-icon icon="mdi:flag-checkered"></ha-icon>
-                    </button>
+                    ${e.state !== "Pending" && l.label !== "Request" ? n`<button class="menu-item" @click=${() => (this._closeMenu(), s())}>
+                          <ha-icon icon="mdi:plus-circle-outline"></ha-icon>
+                          <span>Request it</span>
+                        </button>` : c}
+                    ${e.state !== "Complete" && l.label !== "Mark done" ? n`<button class="menu-item" @click=${() => (this._closeMenu(), a())}>
+                          <ha-icon icon="mdi:check-circle-outline"></ha-icon>
+                          <span>Mark done</span>
+                        </button>` : c}
+                    ${e.state !== "Not Requested" ? n`<button class="menu-item" @click=${() => (this._closeMenu(), r())}>
+                          <ha-icon icon="mdi:close-circle-outline"></ha-icon>
+                          <span>
+                            Not needed today
+                            <small>Take it off their list</small>
+                          </span>
+                        </button>` : c}
                   </div>
-                </div>
-              `
-    )}
+                ` : c}
+          </div>
         </div>
       </div>
     `;
   }
   _renderActivityClock(t) {
-    const e = $t(t.activeSince, t.timerEndsAt, this._now);
+    const e = Et(t.activeSince, t.timerEndsAt, this._now);
     return e ? n`<span
       class="activity-clock ${e.overdue ? "overdue" : ""}"
       title=${t.activeSince ? `Started ${new Date(t.activeSince).toLocaleTimeString()}` : ""}
@@ -1317,33 +1854,39 @@ let p = class extends z {
     return t === "Active" ? "state-active" : t === "Complete" ? "state-good" : t === "Pending" ? "state-warn" : "state-neutral";
   }
   // --- Privileges tab --------------------------------------------------
-  _renderPrivilegesTab(t, e, s) {
+  _renderPrivilegesTab(t, e, i) {
     return n`
       <div class="actions-row">
         <button class="primary" @click=${this._openCreatePrivilege}>
           <ha-icon icon="mdi:plus"></ha-icon> New privilege
         </button>
+        <span class="hint">
+          Privileges are rewards, like screen time, that people earn by doing
+          their chores.
+        </span>
       </div>
 
-      ${t.length === 0 ? n`<p class="empty">No privileges yet. Create one to get started.</p>` : n`<div class="card-grid">
-            ${t.map((o) => this._renderPrivilegeCard(o, e, s))}
+      ${t.length === 0 ? n`<p class="empty">
+            No privileges yet. Create one to get started.<br />
+            <button class="primary" @click=${this._openCreatePrivilege}>
+              <ha-icon icon="mdi:plus"></ha-icon> Add your first privilege
+            </button>
+          </p>` : n`<div class="card-grid">
+            ${t.map((o) => this._renderPrivilegeCard(o, e, i))}
           </div>`}
     `;
   }
-  _renderPrivilegeCard(t, e, s) {
-    const o = t.linkedChores.map(
-      (i) => e.find((a) => a.slug === i)?.name ?? i
-    );
+  _renderPrivilegeCard(t, e, i) {
+    const o = t.linkedChores.map((s) => ({
+      slug: s,
+      name: e.find((a) => a.slug === s)?.name ?? s
+    }));
     return n`
       <div class="card">
         <div class="card-header">
-          <ha-icon .icon=${t.icon || E}></ha-icon>
+          <ha-icon .icon=${t.icon || U}></ha-icon>
           <div class="card-title">
             <div class="name">${t.name}</div>
-            <div class="meta">
-              ${t.behavior}
-              ${o.length ? n` · linked: ${o.join(", ")}` : n` · linked: all requested chores`}
-            </div>
           </div>
           <div class="card-actions">
             <button
@@ -1362,156 +1905,88 @@ let p = class extends z {
             </button>
           </div>
         </div>
+        <div class="card-details">
+            <div class="description">
+              ${t.behavior === "manual" ? "You turn this on and off yourself." : o.length ? "Earned by finishing:" : "Earned by finishing every chore that's been requested."}
+            </div>
+            ${t.behavior === "automatic" && o.length ? n`<div class="meta-chips">
+                  ${o.map(
+      (s) => n`<span class="meta-chip">${s.name}</span>`
+    )}
+                </div>` : c}
+        </div>
         <div class="assignee-list">
-          ${t.assignees.map((i) => {
-      const a = i.state === "Temporarily Disabled", r = this._disableReasonKey(t.slug, i.assignee);
-      return n`
-              <div class="assignee-row privilege-row">
-                <div class="assignee-main">
-                  <span class="assignee-name">${this._displayName(i.assignee)}</span>
-                  <span class="state-chip ${this._privilegeStateClass(i.state)}">
-                    ${i.state}${a && i.disableUntil ? n`<span
-                          class="until-date ${this._untilFlash[r] ? "until-flash" : ""}"
-                        >
-                          (${this._formatUntil(i.disableUntil)})</span
-                        >` : c}
-                  </span>
-                  ${t.behavior === "manual" ? n`
-                        <div class="row-actions">
-                          <button
-                            class="action-chip"
-                            title="Enable"
-                            ?disabled=${i.state === "Enabled"}
-                            @click=${() => this._call(u, "enable_privilege", {
-        user: i.assignee,
-        privilege_slug: t.slug
-      })}
-                          >
-                            <ha-icon icon="mdi:check-circle-outline"></ha-icon>
-                            <span>Enable</span>
-                          </button>
-                          <button
-                            class="action-chip"
-                            title="Disable"
-                            ?disabled=${i.state === "Disabled"}
-                            @click=${() => this._call(u, "disable_privilege", {
-        user: i.assignee,
-        privilege_slug: t.slug
-      })}
-                          >
-                            <ha-icon icon="mdi:close-circle-outline"></ha-icon>
-                            <span>Disable</span>
-                          </button>
-                        </div>
-                      ` : c}
-                </div>
-                <div class="block-steppers">
-                  <span class="block-steppers-label">Temporary block</span>
-                  <input
-                    type="text"
-                    class="disable-reason-input"
-                    placeholder="Reason (optional)"
-                    .value=${this._disableReasonInput[r] ?? i.disableReason ?? ""}
-                    @input=${(l) => {
-        this._disableReasonInput = {
-          ...this._disableReasonInput,
-          [r]: l.target.value
-        };
-      }}
-                    @keydown=${(l) => {
-        l.key === "Enter" && l.target.blur();
-      }}
-                    @blur=${() => {
-        a && this._saveDisableReason(
-          t.slug,
-          i.assignee,
-          i.disableReason
-        );
-      }}
-                  />
-                  <div class="block-stepper-buttons">
-                    ${this._renderBlockStepper(
-        "1h",
-        a,
-        () => this._adjustTemporaryDisable(t.slug, i.assignee, -60),
-        () => this._addTemporaryDisable(
-          t.slug,
-          i.assignee,
-          a,
-          60,
-          r
-        )
-      )}
-                    ${this._renderBlockStepper(
-        "1d",
-        a,
-        () => this._adjustTemporaryDisable(
-          t.slug,
-          i.assignee,
-          -1440
-        ),
-        () => this._addTemporaryDisable(
-          t.slug,
-          i.assignee,
-          a,
-          1440,
-          r
-        )
-      )}
-                    <button
-                      class="action-chip"
-                      title="Clear the block now"
-                      ?disabled=${!a}
-                      @click=${() => this._clearTemporaryDisable(t.slug, i.assignee)}
-                    >
-                      <ha-icon icon="mdi:backspace-outline"></ha-icon>
-                      <span>Clear</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            `;
-    })}
+          ${t.assignees.map(
+      (s) => this._renderPrivilegeRow(t, s, e)
+    )}
         </div>
       </div>
     `;
   }
-  /**
-   * A single stepper for adjusting a privilege's temporary block by a fixed
-   * unit (e.g. "1h" or "1d") - a minus button, the unit, and a plus button
-   * inside one bordered pill, matching how Home Assistant renders its own
-   * number/counter steppers.
-   */
-  _renderBlockStepper(t, e, s, o) {
+  _renderPrivilegeRow(t, e, i) {
+    const o = e.state === "Temporarily Disabled", s = this._disableReasonKey(t.slug, e.assignee), a = t.behavior === "manual", r = e.state === "Disabled" && !a ? ot(t, e.assignee, i) : null, l = o ? n`<ha-icon icon="mdi:cancel"></ha-icon>Blocked${e.disableUntil ? n` <span
+              class="until-date ${this._untilFlash[s] ? "until-flash" : ""}"
+              >${Ae(e.disableUntil)}</span
+            >` : c}${e.disableReason ? n`: ${e.disableReason}` : c}` : e.state === "Enabled" ? n`<ha-icon icon="mdi:check-circle-outline"></ha-icon>Allowed` : a ? n`<ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>Turned off` : n`<ha-icon icon="mdi:progress-clock"></ha-icon>Not earned yet`;
     return n`
-      <div class="stepper">
-        <button
-          title="Shorten the block by ${t}"
-          ?disabled=${!e}
-          @click=${s}
-        >
-          <ha-icon icon="mdi:minus"></ha-icon>
-        </button>
-        <span class="stepper-unit">${t}</span>
-        <button title="Extend the block by ${t}" @click=${o}>
-          <ha-icon icon="mdi:plus"></ha-icon>
-        </button>
+      <div class="assignee-row privilege-row">
+        <div class="assignee-main">
+          <span class="assignee-name">${this._displayName(e.assignee)}</span>
+          <span class="state-chip with-icon ${this._privilegeStateClass(e.state)}"
+            >${l}</span
+          >
+          ${r ? n`<span class="progress-text"
+                >${r.done} of ${r.total} chore${r.total === 1 ? "" : "s"} done</span
+              >` : c}
+          <div class="row-actions">
+            ${a && !o ? n`<button
+                  class="action-chip"
+                  @click=${() => this._setManualPrivilege(t, e.assignee, e.state !== "Enabled")}
+                >
+                  <ha-icon
+                    icon=${e.state === "Enabled" ? "mdi:toggle-switch-off-outline" : "mdi:toggle-switch"}
+                  ></ha-icon>
+                  <span>${e.state === "Enabled" ? "Turn off" : "Turn on"}</span>
+                </button>` : c}
+            ${o ? n`<button
+                  class="action-chip primary-action"
+                  title="Change the end time or reason, or unblock"
+                  @click=${() => this._openBlockModal(t, e.assignee)}
+                >
+                  <ha-icon icon="mdi:pencil-outline"></ha-icon>
+                  <span>Edit block</span>
+                </button>` : n`<button
+                  class="action-chip"
+                  title="Block this privilege for a while"
+                  @click=${() => this._openBlockModal(t, e.assignee)}
+                >
+                  <ha-icon icon="mdi:cancel"></ha-icon>
+                  <span>Block…</span>
+                </button>`}
+          </div>
+        </div>
       </div>
     `;
   }
+  async _setManualPrivilege(t, e, i) {
+    await this._call(
+      m,
+      i ? "enable_privilege" : "disable_privilege",
+      { user: e, privilege_slug: t.slug }
+    ) && this._notify(i ? "Turned on ✓" : "Turned off ✓");
+  }
+  _openBlockModal(t, e) {
+    this._error = null, this._closeBlockModal();
+    const i = document.createElement(
+      "simple-chores-privilege-block-dialog"
+    );
+    i.assignee = e, i.slug = t.slug, i.hass = this.hass, i.addEventListener("closed", () => this._closeBlockModal()), document.body.appendChild(i), this._blockModal = i;
+  }
+  _closeBlockModal() {
+    this._blockModal?.remove(), this._blockModal = void 0;
+  }
   _privilegeStateClass(t) {
     return t === "Enabled" ? "state-good" : t === "Temporarily Disabled" ? "state-bad" : "state-warn";
-  }
-  _formatUntil(t) {
-    try {
-      const e = new Date(t), s = /* @__PURE__ */ new Date(), o = e.toDateString() === s.toDateString(), i = e.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-      return o ? `until ${i}` : `until ${e.toLocaleDateString()} ${i}`;
-    } catch {
-      return "";
-    }
   }
   // --- Categories tab --------------------------------------------------
   _renderCategoriesTab(t, e) {
@@ -1525,9 +2000,13 @@ let p = class extends z {
       </div>
 
       ${t.length === 0 ? n`<p class="empty">
-            No categories yet. Create one, then assign it to chores.
+            No categories yet. Categories group chores (like Kitchen or
+            Bedroom) so you can filter and manage them together.<br />
+            <button class="primary" @click=${this._openCreateCategory}>
+              <ha-icon icon="mdi:plus"></ha-icon> Add your first category
+            </button>
           </p>` : n`<div class="card-grid">
-            ${t.map((s) => this._renderCategoryCard(s))}
+            ${t.map((i) => this._renderCategoryCard(i))}
           </div>`}
     `;
   }
@@ -1536,7 +2015,7 @@ let p = class extends z {
     return n`
       <div class="card">
         <div class="card-header">
-          <ha-icon .icon=${t.icon || S}></ha-icon>
+          <ha-icon .icon=${t.icon || T}></ha-icon>
           <div class="card-title">
             <div class="name">${t.name}</div>
             <div class="meta">${e}</div>
@@ -1561,7 +2040,7 @@ let p = class extends z {
         <div class="row-actions category-actions">
           <button
             class="action-chip"
-            title="Mark every chore in this category pending"
+            title="Request every chore in this category"
             @click=${() => this._categoryAction(t.slug, "mark_pending_by_category")}
           >
             <ha-icon icon="mdi:plus-circle-outline"></ha-icon>
@@ -1569,23 +2048,23 @@ let p = class extends z {
           </button>
           <button
             class="action-chip"
-            title="Mark every chore in this category complete"
+            title="Mark every chore in this category as done"
             @click=${() => this._categoryAction(t.slug, "mark_complete_by_category")}
           >
             <ha-icon icon="mdi:check-circle-outline"></ha-icon>
-            <span>Complete</span>
+            <span>Mark done</span>
           </button>
           <button
             class="action-chip"
-            title="Mark every chore in this category not requested"
+            title="Take every chore in this category off the list"
             @click=${() => this._categoryAction(t.slug, "mark_not_requested_by_category")}
           >
             <ha-icon icon="mdi:close-circle-outline"></ha-icon>
-            <span>Clear</span>
+            <span>Not needed</span>
           </button>
           <button
             class="action-chip"
-            title="Reset completed manual chores in this category to not requested, and count pending ones as missed"
+            title="Clear done chores in this category; chores still to do count as missed"
             @click=${() => this._categoryAction(t.slug, "finalize_by_category")}
           >
             <ha-icon icon="mdi:flag-checkered"></ha-icon>
@@ -1604,104 +2083,103 @@ let p = class extends z {
       newWeekDay: t.newWeekDay,
       newWeekTime: t.newWeekTime
     });
-    const s = this._settingsDraft;
+    const i = this._settingsDraft, o = i.autoFinalizeEnabled !== t.autoFinalizeEnabled || i.autoFinalizeDelayMinutes !== t.autoFinalizeDelayMinutes || i.newDayTime !== t.newDayTime || i.newWeekDay !== t.newWeekDay || i.newWeekTime !== t.newWeekTime;
     return n`
       <div class="settings-section">
-        <h3>Auto-finalize</h3>
+        <h3>Tidy up finished chores</h3>
         <p class="hint">
-          A chore left Complete is automatically reset to Not Requested after
-          the delay below, so completed chores don't keep piling up on the
-          Chores tab and dashboards throughout the day. Points were already
-          awarded when the chore was completed, so this never changes them.
+          Once a chore is marked done, clear it from the list after a short
+          wait. Points are already awarded, so this never changes them.
         </p>
 
         <label class="checkbox-item settings-toggle">
           <input
             type="checkbox"
-            .checked=${s.autoFinalizeEnabled}
-            @change=${(o) => {
-      s.autoFinalizeEnabled = o.target.checked, this.requestUpdate();
+            .checked=${i.autoFinalizeEnabled}
+            @change=${(s) => {
+      i.autoFinalizeEnabled = s.target.checked, this.requestUpdate();
     }}
           />
-          Enable auto-finalize
+          Clear finished chores automatically
         </label>
 
         <label>
-          Delay (minutes)
+          Wait this many minutes first
           <input
             type="number"
             min="1"
-            ?disabled=${!s.autoFinalizeEnabled}
-            .value=${String(s.autoFinalizeDelayMinutes)}
-            @input=${(o) => {
-      s.autoFinalizeDelayMinutes = Number(o.target.value) || 1, this.requestUpdate();
+            ?disabled=${!i.autoFinalizeEnabled}
+            .value=${String(i.autoFinalizeDelayMinutes)}
+            @input=${(s) => {
+      i.autoFinalizeDelayMinutes = Number(s.target.value) || 1, this.requestUpdate();
     }}
           />
         </label>
       </div>
 
       <div class="settings-section">
-        <h3>Chore reset schedule</h3>
+        <h3>When does a new day start?</h3>
         <p class="hint">
-          Completed daily chores automatically reset to Pending at the time
-          below, starting a new day. Weekly chores work the same way, but
-          only reset on the chosen day of the week.
+          Daily chores come back at this time. Weekly chores come back at
+          the start of the chosen day.
         </p>
 
         <label>
-          New day start time
+          New day starts at
           <input
             type="time"
             step="1"
-            .value=${s.newDayTime}
-            @input=${(o) => {
-      s.newDayTime = o.target.value, this.requestUpdate();
+            .value=${i.newDayTime}
+            @input=${(s) => {
+      i.newDayTime = s.target.value, this.requestUpdate();
     }}
           />
         </label>
 
         <label>
-          New week day
+          Week starts on
           <select
-            .value=${s.newWeekDay}
-            @change=${(o) => {
-      s.newWeekDay = o.target.value, this.requestUpdate();
+            .value=${i.newWeekDay}
+            @change=${(s) => {
+      i.newWeekDay = s.target.value, this.requestUpdate();
     }}
           >
-            ${it.map(
-      (o) => n`<option value=${o} ?selected=${o === s.newWeekDay}>
-                ${o[0].toUpperCase()}${o.slice(1)}
+            ${ct.map(
+      (s) => n`<option value=${s} ?selected=${s === i.newWeekDay}>
+                ${s[0].toUpperCase()}${s.slice(1)}
               </option>`
     )}
           </select>
         </label>
 
         <label>
-          New week start time
+          Week starts at
           <input
             type="time"
             step="1"
-            .value=${s.newWeekTime}
-            @input=${(o) => {
-      s.newWeekTime = o.target.value, this.requestUpdate();
+            .value=${i.newWeekTime}
+            @input=${(s) => {
+      i.newWeekTime = s.target.value, this.requestUpdate();
     }}
           />
         </label>
 
-        <div class="actions-row">
-          <button
-            class="primary"
-            ?disabled=${this._busy}
-            @click=${() => this._saveSettings()}
-          >
-            Save
-          </button>
-          <button @click=${() => this._settingsDraft = null}>Reset</button>
-        </div>
       </div>
 
+      ${o ? n`<div class="save-bar" role="status">
+            <span>You have unsaved changes</span>
+            <button @click=${() => this._settingsDraft = null}>Discard</button>
+            <button
+              class="primary"
+              ?disabled=${this._busy}
+              @click=${() => this._saveSettings()}
+            >
+              Save changes
+            </button>
+          </div>` : c}
+
       <div class="danger-zone">
-        <h3>Danger zone</h3>
+        <h3>Danger zone: these can't be undone</h3>
         <div class="danger-zone-row">
           <div class="danger-zone-text">
             <div class="danger-zone-title">Reset points</div>
@@ -1734,13 +2212,13 @@ let p = class extends z {
   async _saveSettings() {
     const t = this._settingsDraft;
     if (!t) return;
-    await this._call(u, "update_settings", {
+    await this._call(m, "update_settings", {
       auto_finalize_enabled: t.autoFinalizeEnabled,
       auto_finalize_delay_minutes: t.autoFinalizeDelayMinutes,
       new_day_time: t.newDayTime,
       new_week_day: t.newWeekDay,
       new_week_time: t.newWeekTime
-    }) && (this._settingsDraft = null);
+    }) && (this._settingsDraft = null, this._notify("Settings saved ✓"));
   }
   _renderResetPointsDialog(t) {
     const e = this._resetPointsDialog;
@@ -1764,13 +2242,13 @@ let p = class extends z {
               Assignee
               <select
                 .value=${e.user}
-                @change=${(s) => {
-      e.user = s.target.value, this.requestUpdate();
+                @change=${(i) => {
+      e.user = i.target.value, this.requestUpdate();
     }}
               >
                 <option value="">All users</option>
                 ${t.map(
-      (s) => n`<option value=${s}>${this._displayName(s)}</option>`
+      (i) => n`<option value=${i}>${this._displayName(i)}</option>`
     )}
               </select>
             </label>
@@ -1778,8 +2256,8 @@ let p = class extends z {
               <input
                 type="checkbox"
                 .checked=${e.resetTotal}
-                @change=${(s) => {
-      e.resetTotal = s.target.checked, this.requestUpdate();
+                @change=${(i) => {
+      e.resetTotal = i.target.checked, this.requestUpdate();
     }}
               />
               Also reset lifetime total points
@@ -1802,26 +2280,26 @@ let p = class extends z {
   async _confirmResetPoints() {
     const t = this._resetPointsDialog;
     if (!t) return;
-    await this._call(u, "reset_points", {
+    await this._call(m, "reset_points", {
       ...t.user ? { user: t.user } : {},
       reset_total: t.resetTotal
     }) && (this._resetPointsDialog = null);
   }
   // --- Users tab -----------------------------------------------------
-  _renderUsersTab(t, e, s) {
-    const o = new Map(e.map((a) => [a.assignee, a])), i = new Map(s.map((a) => [a.assignee, a]));
+  _renderUsersTab(t, e, i) {
+    const o = new Map(e.map((a) => [a.assignee, a])), s = new Map(i.map((a) => [a.assignee, a]));
     return n`
       ${t.length === 0 ? n`<p class="empty">
             No assignees yet. Add one to a chore or privilege to get started.
           </p>` : n`<div class="card-grid">
             ${t.map(
-      (a) => this._renderUserCard(a, o.get(a), i.get(a))
+      (a) => this._renderUserCard(a, o.get(a), s.get(a))
     )}
           </div>`}
     `;
   }
-  _renderUserCard(t, e, s) {
-    const o = e?.totalPoints ?? 0, i = e?.pointsEarned ?? 0, a = e?.pointsMissed ?? 0, r = e?.pointsPossible ?? 0;
+  _renderUserCard(t, e, i) {
+    const o = e?.totalPoints ?? 0, s = e?.pointsEarned ?? 0, a = e?.pointsMissed ?? 0, r = e?.pointsPossible ?? 0;
     return n`
       <div class="card">
         <div class="user-card-header">
@@ -1836,7 +2314,7 @@ let p = class extends z {
         </div>
         <div class="points-stats">
           <div class="points-stat">
-            <span class="points-stat-value">${i}</span>
+            <span class="points-stat-value">${s}</span>
             <span class="points-stat-label">earned today</span>
           </div>
           <div class="points-stat">
@@ -1848,16 +2326,16 @@ let p = class extends z {
             <span class="points-stat-label">possible today</span>
           </div>
         </div>
-        ${s ? n`
+        ${i ? n`
               <div class="user-goal-row">
                 <span class="user-goal-label">Point goal</span>
                 <input
                   type="number"
                   min="0"
                   class="user-goal-input"
-                  .value=${String(s.value)}
+                  .value=${String(i.value)}
                   @change=${(l) => this._setPointGoal(
-      s.entityId,
+      i.entityId,
       l.target.value
     )}
                 />
@@ -1897,19 +2375,19 @@ let p = class extends z {
   }
   /** Save an edited point goal via the standard `number.set_value` service. */
   async _setPointGoal(t, e) {
-    const s = Math.max(0, Math.round(Number(e) || 0));
-    await this._call("number", "set_value", { entity_id: t, value: s });
+    const i = Math.max(0, Math.round(Number(e) || 0));
+    await this._call("number", "set_value", { entity_id: t, value: i });
   }
   async _applyPointsAdjustment(t) {
-    const e = this._userAdjustInput[t], s = Number(e);
-    if (!e || Number.isNaN(s) || s === 0) {
+    const e = this._userAdjustInput[t], i = Number(e);
+    if (!e || Number.isNaN(i) || i === 0) {
       this._error = "Enter a non-zero point adjustment first.";
       return;
     }
     const o = this._userAdjustReasonInput[t]?.trim();
-    await this._call(u, "adjust_points", {
+    await this._call(m, "adjust_points", {
       user: t,
-      adjustment: s,
+      adjustment: i,
       ...o ? { reason: o } : {}
     }) && (this._userAdjustInput = { ...this._userAdjustInput, [t]: "" }, this._userAdjustReasonInput = { ...this._userAdjustReasonInput, [t]: "" });
   }
@@ -1926,12 +2404,12 @@ let p = class extends z {
     try {
       const t = await this.hass.callWS({
         type: "call_service",
-        domain: u,
+        domain: m,
         service: "get_history",
         service_data: {},
         return_response: !0
       });
-      this._historyEntries = vt(t?.response?.entries);
+      this._historyEntries = At(t?.response?.entries);
     } catch (t) {
       this._error = t instanceof Error ? t.message : String(t);
     } finally {
@@ -1941,14 +2419,14 @@ let p = class extends z {
   async _clearHistory() {
     if (!confirm("Permanently delete every chore history entry? This cannot be undone."))
       return;
-    await this._call(u, "reset_history", {}) && (this._historyEntries = []);
+    await this._call(m, "reset_history", {}) && (this._historyEntries = []);
   }
-  _renderHistoryTab(t, e, s) {
+  _renderHistoryTab(t, e, i) {
     const o = this._historyEntries ?? [], a = [...o.filter((l) => {
       if (this._historyUserFilter && l.assignee !== this._historyUserFilter)
         return !1;
       if (this._historyCategoryFilter) {
-        if (this._historyCategoryFilter === T) {
+        if (this._historyCategoryFilter === F) {
           if (l.category) return !1;
         } else if (l.category !== this._historyCategoryFilter)
           return !1;
@@ -1964,7 +2442,7 @@ let p = class extends z {
           @change=${(l) => this._historyUserFilter = l.target.value}
         >
           <option value="">All assignees</option>
-          ${s.map(
+          ${i.map(
       (l) => n`<option value=${l}>${this._displayName(l)}</option>`
     )}
         </select>
@@ -1975,7 +2453,7 @@ let p = class extends z {
           @change=${(l) => this._historyCategoryFilter = l.target.value}
         >
           <option value="">All categories</option>
-          <option value=${T}>Uncategorized</option>
+          <option value=${F}>Uncategorized</option>
           ${e.map((l) => n`<option value=${l.slug}>${l.name}</option>`)}
         </select>
         <select
@@ -1992,16 +2470,16 @@ let p = class extends z {
           role="group"
           aria-label="Filter history by event type"
         >
-          ${ft.map((l) => {
+          ${Ct.map((l) => {
       const d = this._historyActionFilter.includes(l);
       return n`
               <button
                 type="button"
-                class="chip-toggle ${be(l)} ${d ? "selected" : ""}"
+                class="chip-toggle ${ye(l)} ${d ? "selected" : ""}"
                 aria-pressed=${d}
                 @click=${() => this._toggleHistoryActionFilter(l)}
               >
-                ${me(l)}
+                ${be(l)}
               </button>
             `;
     })}
@@ -2031,7 +2509,7 @@ let p = class extends z {
     `;
   }
   _renderHistoryRow(t, e) {
-    const s = t.category ? e.find((r) => r.slug === t.category)?.name ?? t.category : null, o = t.pointsDelta > 0 ? "points-positive" : t.pointsDelta < 0 ? "points-negative" : "", i = t.pointsDelta > 0 ? `+${t.pointsDelta}` : t.pointsDelta, a = t.action === "completed" && !t.undone && !!this.hass.user?.is_admin;
+    const i = t.category ? e.find((r) => r.slug === t.category)?.name ?? t.category : null, o = t.pointsDelta > 0 ? "points-positive" : t.pointsDelta < 0 ? "points-negative" : "", s = t.pointsDelta > 0 ? `+${t.pointsDelta}` : t.pointsDelta, a = t.action === "completed" && !t.undone && !!this.hass.user?.is_admin;
     return n`
       <div class="history-row ${t.undone ? "history-row-undone" : ""}">
         <div class="history-cell history-time">
@@ -2039,7 +2517,7 @@ let p = class extends z {
         </div>
         <div class="history-cell history-chore">
           <div class="name">${t.choreName}</div>
-          ${s ? n`<div class="meta">${s}</div>` : c}
+          ${i ? n`<div class="meta">${i}</div>` : c}
           ${t.reason ? n`<div class="meta">"${t.reason}"</div>` : c}
           ${t.penalty ? n`<div class="meta points-negative">Penalty: -${t.penalty}</div>` : c}
         </div>
@@ -2047,13 +2525,13 @@ let p = class extends z {
           ${this._displayName(t.assignee)}
         </div>
         <div class="history-cell history-action">
-          <span class="state-chip ${be(t.action)}">
-            ${me(t.action)}
+          <span class="state-chip ${ye(t.action)}">
+            ${be(t.action)}
           </span>
         </div>
         <div class="history-cell history-earned" title="Points balance after this entry">
           ${t.pointsTotal}
-          ${t.pointsDelta !== 0 ? n`<div class="meta ${o}">${i}</div>` : c}
+          ${t.pointsDelta !== 0 ? n`<div class="meta ${o}">${s}</div>` : c}
         </div>
         <div
           class="history-cell history-missed"
@@ -2094,8 +2572,8 @@ let p = class extends z {
     return n`
       <div
         class="overlay"
-        @click=${(s) => {
-      s.target === s.currentTarget && e();
+        @click=${(i) => {
+      i.target === i.currentTarget && e();
     }}
       >
         <div class="dialog" role="dialog" aria-modal="true">
@@ -2118,11 +2596,11 @@ let p = class extends z {
                 max="1440"
                 placeholder="No timer"
                 .value=${t.timerMinutes}
-                @input=${(s) => {
-      t.timerMinutes = s.target.value, this.requestUpdate();
+                @input=${(i) => {
+      t.timerMinutes = i.target.value, this.requestUpdate();
     }}
-                @keydown=${(s) => {
-      s.key === "Enter" && this._confirmStart();
+                @keydown=${(i) => {
+      i.key === "Enter" && this._confirmStart();
     }}
               />
             </label>
@@ -2140,11 +2618,11 @@ let p = class extends z {
   async _confirmStart() {
     const t = this._startDialog;
     if (!t) return;
-    const e = Math.floor(Number(t.timerMinutes)), s = {
+    const e = Math.floor(Number(t.timerMinutes)), i = {
       chore_slug: t.slug,
       user: t.assignee
     };
-    t.timerMinutes.trim() && e > 0 && (s.timer_minutes = Math.min(e, 1440)), await this._call(u, "mark_active", s) && (this._startDialog = null);
+    t.timerMinutes.trim() && e > 0 && (i.timer_minutes = Math.min(e, 1440)), await this._call(m, "mark_active", i) && (this._startDialog = null);
   }
   _renderUndoDialog() {
     const t = this._undoDialog;
@@ -2170,8 +2648,8 @@ let p = class extends z {
                 type="text"
                 placeholder="Why is this being undone?"
                 .value=${t.reason}
-                @input=${(s) => {
-      t.reason = s.target.value, this.requestUpdate();
+                @input=${(i) => {
+      t.reason = i.target.value, this.requestUpdate();
     }}
               />
             </label>
@@ -2181,10 +2659,10 @@ let p = class extends z {
                 type="number"
                 min="0"
                 .value=${String(t.penalty)}
-                @input=${(s) => {
+                @input=${(i) => {
       t.penalty = Math.max(
         0,
-        Number(s.target.value) || 0
+        Number(i.target.value) || 0
       ), this.requestUpdate();
     }}
               />
@@ -2203,7 +2681,7 @@ let p = class extends z {
   async _confirmUndo() {
     const t = this._undoDialog;
     if (!t) return;
-    await this._call(u, "undo_completion", {
+    await this._call(m, "undo_completion", {
       entry_id: t.entryId,
       penalty: t.penalty,
       ...t.reason.trim() ? { reason: t.reason.trim() } : {}
@@ -2217,20 +2695,20 @@ let p = class extends z {
     return Number.isNaN(e.getTime()) ? t : e.toLocaleString();
   }
   // --- Dialog ------------------------------------------------------------
-  _renderDialog(t, e, s) {
+  _renderDialog(t, e, i) {
     if (!this._dialog) return c;
-    const o = this._dialog.kind, i = this._dialog.original ? "Edit" : "New", a = o === "chore" ? "chore" : o === "privilege" ? "privilege" : "category";
+    const o = this._dialog.kind, s = this._dialog.original ? "Edit" : "New", a = o === "chore" ? "chore" : o === "privilege" ? "privilege" : "category";
     return n`
       <div class="overlay" @click=${this._onOverlayClick}>
         <div class="dialog" role="dialog" aria-modal="true">
           <div class="dialog-header">
-            <h2>${i} ${a}</h2>
+            <h2>${s} ${a}</h2>
             <button class="icon-button" @click=${this._closeDialog}>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </div>
           <div class="dialog-body">
-            ${o === "chore" ? this._renderChoreForm(e, s) : o === "privilege" ? this._renderPrivilegeForm(t, s) : this._renderCategoryForm()}
+            ${o === "chore" ? this._renderChoreForm(e, i) : o === "privilege" ? this._renderPrivilegeForm(t, i) : this._renderCategoryForm()}
           </div>
           <div class="dialog-footer">
             <button @click=${this._closeDialog}>Cancel</button>
@@ -2247,106 +2725,117 @@ let p = class extends z {
     `;
   }
   _renderChoreForm(t, e) {
-    const s = this._dialog.draft, o = !!this._dialog.original, i = x(s.slug || s.name), a = o && i && i !== this._dialog.original;
+    const i = this._dialog.draft, o = !!this._dialog.original, s = w(i.slug || i.name), a = o && s && s !== this._dialog.original, r = {
+      daily: "Comes back every day",
+      weekly: "Comes back once a week",
+      manual: "Only when someone requests it",
+      once: "One time only, then it's removed"
+    };
     return n`
-      <label>
-        Name
-        <input
-          type="text"
-          .value=${s.name}
-          @input=${(r) => {
-      s.name = r.target.value, this.requestUpdate();
-    }}
-        />
-      </label>
-
-      <label>
-        Slug
-        <input
-          type="text"
-          .value=${s.slug}
-          placeholder=${i || "auto-generated from name"}
-          @input=${(r) => {
-      s.slug = r.target.value, this.requestUpdate();
-    }}
-        />
-        ${a ? n`<span class="hint">Will be renamed to "${i}"</span>` : o ? c : n`<span class="hint">Will be saved as "${i}"</span>`}
-      </label>
-
-      <label>
-        Description
-        <input
-          type="text"
-          .value=${s.description}
-          @input=${(r) => {
-      s.description = r.target.value, this.requestUpdate();
-    }}
-        />
-      </label>
-
-      <div class="form-row">
+      <div class="form-section">
+        <h4>The basics</h4>
         <label>
-          Frequency
+          Name
+          <input
+            type="text"
+            placeholder="e.g. Unload the dishwasher"
+            .value=${i.name}
+            @input=${(l) => {
+      i.name = l.target.value, this.requestUpdate();
+    }}
+          />
+        </label>
+
+        <label>
+          Notes <span class="optional">(optional)</span>
+          <input
+            type="text"
+            .value=${i.description}
+            @input=${(l) => {
+      i.description = l.target.value, this.requestUpdate();
+    }}
+          />
+        </label>
+
+        <label>
+          Category
           <select
-            .value=${s.frequency}
-            @change=${(r) => {
-      s.frequency = r.target.value, this.requestUpdate();
+            .value=${i.category}
+            @change=${(l) => {
+      i.category = l.target.value, this.requestUpdate();
     }}
           >
-            ${tt.map(
-      (r) => n`<option value=${r}>${r}</option>`
+            <option value=${oe} ?selected=${!i.category}>
+              No category
+            </option>
+            ${t.map(
+      (l) => n`<option value=${l.slug} ?selected=${l.slug === i.category}>
+                  ${l.name}
+                </option>`
     )}
           </select>
         </label>
 
+        ${this._renderIconField(i.icon, S, (l) => {
+      i.icon = l, this.requestUpdate();
+    })}
+      </div>
+
+      <div class="form-section">
+        <h4>When &amp; how much</h4>
+        <div class="form-row">
+          <label>
+            Repeats
+            <select
+              .value=${i.frequency}
+              @change=${(l) => {
+      i.frequency = l.target.value, this.requestUpdate();
+    }}
+            >
+              ${lt.map(
+      (l) => n`<option value=${l} ?selected=${l === i.frequency}>
+                    ${l[0].toUpperCase()}${l.slice(1)}
+                  </option>`
+    )}
+            </select>
+          </label>
+
+          <label>
+            Points earned
+            <input
+              type="number"
+              min="0"
+              .value=${String(i.points)}
+              @input=${(l) => {
+      i.points = Number(l.target.value) || 0, this.requestUpdate();
+    }}
+            />
+          </label>
+        </div>
+        <span class="hint">${r[i.frequency]}</span>
+
         <label>
-          Points
+          Typical time in minutes <span class="optional">(optional)</span>
           <input
             type="number"
-            min="0"
-            .value=${String(s.points)}
-            @input=${(r) => {
-      s.points = Number(r.target.value) || 0, this.requestUpdate();
+            min="1"
+            max=${String(Te)}
+            placeholder="e.g. 15"
+            .value=${i.suggestedDuration}
+            @input=${(l) => {
+      i.suggestedDuration = l.target.value, this.requestUpdate();
     }}
           />
         </label>
       </div>
 
-      <label>
-        Suggested duration (minutes, optional)
-        <input
-          type="number"
-          min="1"
-          max=${String(Ae)}
-          placeholder="None"
-          .value=${s.suggestedDuration}
-          @input=${(r) => {
-      s.suggestedDuration = r.target.value, this.requestUpdate();
-    }}
-        />
-      </label>
+      <div class="form-section">
+        <h4>Who does it</h4>
+        ${this._renderAssigneeEditor(i, e)}
+        ${this._renderPointsByAssigneeEditor(i)}
+      </div>
 
-      <label>
-        Category
-        <select
-          .value=${s.category}
-          @change=${(r) => {
-      s.category = r.target.value, this.requestUpdate();
-    }}
-        >
-          <option value=${te}>Uncategorized</option>
-          ${t.map(
-      (r) => n`<option value=${r.slug}>${r.name}</option>`
-    )}
-        </select>
-      </label>
-
-      ${this._renderIconField(s.icon, D, (r) => {
-      s.icon = r, this.requestUpdate();
-    })}
-
-      ${this._renderAssigneeEditor(s, e)}
-      ${this._renderPointsByAssigneeEditor(s)}
+      ${this._renderAdvanced(i, o, s, a)}
     `;
   }
   /**
@@ -2356,146 +2845,202 @@ let p = class extends z {
    * for that assignee (see ChoreDraft.pointsByAssignee).
    */
   _renderPointsByAssigneeEditor(t) {
-    return t.assignees.length === 0 ? c : n`
-      <label>
-        Points per assignee
+    if (t.assignees.length === 0) return c;
+    const e = Object.keys(t.pointsByAssignee).length;
+    return n`
+      <details class="points-details" ?open=${e > 0}>
+        <summary>Give different people different points</summary>
         <span class="hint"
-          >Leave matching the default above to use it; change a value to
-          reward that assignee differently for this chore.</span
+          >Each person earns the points above unless you change their
+          number here.</span
         >
         <div class="points-override-list">
-          ${t.assignees.map((e) => {
-      const s = t.pointsByAssignee[e] ?? t.points;
+          ${t.assignees.map((i) => {
+      const o = t.pointsByAssignee[i] ?? t.points;
       return n`
               <div class="points-override-row">
-                <span class="points-override-name">${this._displayName(e)}</span>
+                <span class="points-override-name">${this._displayName(i)}</span>
                 <input
                   type="number"
                   min="0"
                   class="points-override-input"
-                  .value=${String(s)}
-                  @input=${(o) => {
-        const i = Number(o.target.value) || 0, a = { ...t.pointsByAssignee };
-        i === t.points ? delete a[e] : a[e] = i, t.pointsByAssignee = a, this.requestUpdate();
+                  .value=${String(o)}
+                  @input=${(s) => {
+        const a = Number(s.target.value) || 0, r = { ...t.pointsByAssignee };
+        a === t.points ? delete r[i] : r[i] = a, t.pointsByAssignee = r, this.requestUpdate();
       }}
                 />
               </div>
             `;
     })}
         </div>
-      </label>
+      </details>
     `;
   }
   _renderPrivilegeForm(t, e) {
-    const s = this._dialog.draft, o = !!this._dialog.original, i = x(s.slug || s.name), a = o && i && i !== this._dialog.original;
+    const i = this._dialog.draft, o = !!this._dialog.original, s = w(i.slug || i.name), a = o && s && s !== this._dialog.original;
     return n`
       <label>
         Name
         <input
           type="text"
-          .value=${s.name}
+          .value=${i.name}
           @input=${(r) => {
-      s.name = r.target.value, this.requestUpdate();
+      i.name = r.target.value, this.requestUpdate();
     }}
         />
       </label>
 
-      <label>
-        Slug
-        <input
-          type="text"
-          .value=${s.slug}
-          placeholder=${i || "auto-generated from name"}
-          @input=${(r) => {
-      s.slug = r.target.value, this.requestUpdate();
+      <div class="form-section">
+        <h4>How is it earned?</h4>
+        <div class="radio-group">
+          <label class="radio-item">
+            <input
+              type="radio"
+              name="privilege-behavior"
+              .checked=${i.behavior === "automatic"}
+              @change=${() => {
+      i.behavior = "automatic", this.requestUpdate();
     }}
-        />
-        ${a ? n`<span class="hint">Will be renamed to "${i}"</span>` : o ? c : n`<span class="hint">Will be saved as "${i}"</span>`}
-      </label>
+            />
+            <span>
+              <strong>Automatically</strong>
+              <small>Allowed once the chores below are done</small>
+            </span>
+          </label>
+          <label class="radio-item">
+            <input
+              type="radio"
+              name="privilege-behavior"
+              .checked=${i.behavior === "manual"}
+              @change=${() => {
+      i.behavior = "manual", this.requestUpdate();
+    }}
+            />
+            <span>
+              <strong>Manually</strong>
+              <small>You turn it on and off yourself</small>
+            </span>
+          </label>
+        </div>
 
-      <label>
-        Behavior
-        <select
-          .value=${s.behavior}
-          @change=${(r) => {
-      s.behavior = r.target.value, this.requestUpdate();
-    }}
-        >
-          ${st.map(
-      (r) => n`<option value=${r}>${r}</option>`
+        ${i.behavior === "automatic" ? n`
+              <div class="radio-group">
+                <label class="radio-item">
+                  <input
+                    type="radio"
+                    name="privilege-linked"
+                    .checked=${this._linkedMode === "all"}
+                    @change=${() => this._linkedMode = "all"}
+                  />
+                  <span>
+                    <strong>All requested chores</strong>
+                    <small>Whatever is on their list that day</small>
+                  </span>
+                </label>
+                <label class="radio-item">
+                  <input
+                    type="radio"
+                    name="privilege-linked"
+                    .checked=${this._linkedMode === "specific"}
+                    @change=${() => this._linkedMode = "specific"}
+                  />
+                  <span>
+                    <strong>Only certain chores</strong>
+                    <small>Pick which ones below</small>
+                  </span>
+                </label>
+              </div>
+              ${this._linkedMode === "specific" ? n`<div class="checkbox-list">
+                    ${t.length === 0 ? n`<span class="hint">No chores defined yet.</span>` : t.map(
+      (r) => n`
+                            <label class="checkbox-item">
+                              <input
+                                type="checkbox"
+                                .checked=${i.linkedChores.includes(r.slug)}
+                                @change=${(l) => {
+        const d = l.target.checked;
+        i.linkedChores = d ? [...i.linkedChores, r.slug] : i.linkedChores.filter((f) => f !== r.slug), this.requestUpdate();
+      }}
+                              />
+                              ${r.name}
+                            </label>
+                          `
     )}
-        </select>
-        <span class="hint"
-          >Automatic privileges turn on when their linked chores are
-          complete. Manual ones are only toggled by an admin.</span
-        >
-      </label>
+                  </div>` : c}
+            ` : c}
+      </div>
 
-      ${this._renderIconField(s.icon, E, (r) => {
-      s.icon = r, this.requestUpdate();
+      ${this._renderIconField(i.icon, U, (r) => {
+      i.icon = r, this.requestUpdate();
     })}
 
-      <label>
-        Linked chores
-        <span class="hint"
-          >Leave all unchecked to require every requested chore to be
-          complete instead of a specific list.</span
-        >
-        <div class="checkbox-list">
-          ${t.length === 0 ? n`<span class="hint">No chores defined yet.</span>` : t.map(
-      (r) => n`
-                  <label class="checkbox-item">
-                    <input
-                      type="checkbox"
-                      .checked=${s.linkedChores.includes(r.slug)}
-                      @change=${(l) => {
-        const d = l.target.checked;
-        s.linkedChores = d ? [...s.linkedChores, r.slug] : s.linkedChores.filter((b) => b !== r.slug), this.requestUpdate();
-      }}
-                    />
-                    ${r.name}
-                  </label>
-                `
-    )}
-        </div>
-      </label>
-
-      ${this._renderAssigneeEditor(s, e)}
+      ${this._renderAssigneeEditor(i, e)}
+      ${this._renderAdvanced(i, o, s, a)}
     `;
   }
   _renderCategoryForm() {
-    const t = this._dialog.draft, e = !!this._dialog.original, s = x(t.slug || t.name), o = e && s && s !== this._dialog.original;
+    const t = this._dialog.draft, e = !!this._dialog.original, i = w(t.slug || t.name), o = e && i && i !== this._dialog.original;
     return n`
       <label>
         Name
         <input
           type="text"
           .value=${t.name}
-          @input=${(i) => {
-      t.name = i.target.value, this.requestUpdate();
+          @input=${(s) => {
+      t.name = s.target.value, this.requestUpdate();
     }}
         />
       </label>
 
-      <label>
-        Slug
-        <input
-          type="text"
-          .value=${t.slug}
-          placeholder=${s || "auto-generated from name"}
-          @input=${(i) => {
-      t.slug = i.target.value, this.requestUpdate();
-    }}
-        />
-        ${o ? n`<span class="hint">Will be renamed to "${s}"</span>` : e ? c : n`<span class="hint">Will be saved as "${s}"</span>`}
-      </label>
+      ${this._renderAdvanced(t, e, i, o)}
 
-      ${this._renderIconField(t.icon, S, (i) => {
-      t.icon = i, this.requestUpdate();
+      ${this._renderIconField(t.icon, T, (s) => {
+      t.icon = s, this.requestUpdate();
     })}
     `;
   }
-  _renderIconField(t, e, s) {
+  /**
+   * Collapsed-by-default "Advanced" section holding the technical ID (slug),
+   * which is auto-generated from the name and rarely needs touching.
+   */
+  _renderAdvanced(t, e, i, o) {
+    return n`
+      <div class="advanced">
+        <button
+          type="button"
+          class="link-button"
+          aria-expanded=${this._showAdvanced ? "true" : "false"}
+          @click=${() => this._showAdvanced = !this._showAdvanced}
+        >
+          <ha-icon
+            icon=${this._showAdvanced ? "mdi:chevron-down" : "mdi:chevron-right"}
+          ></ha-icon>
+          Advanced
+        </button>
+        ${this._showAdvanced ? n`
+              <label>
+                Internal ID
+                <input
+                  type="text"
+                  .value=${t.slug}
+                  placeholder=${i || "made from the name"}
+                  @input=${(s) => {
+      t.slug = s.target.value, this.requestUpdate();
+    }}
+                />
+                ${o ? n`<span class="hint">Will be renamed to "${i}"</span>` : e ? n`<span class="hint">
+                        Used by automations. Changing it renames the entity IDs.
+                      </span>` : n`<span class="hint">
+                        Will be saved as "${i}". It's made from the
+                        name, so you can normally leave this alone.
+                      </span>`}
+              </label>
+            ` : c}
+      </div>
+    `;
+  }
+  _renderIconField(t, e, i) {
     return n`
       <label>
         Icon
@@ -2505,7 +3050,7 @@ let p = class extends z {
             type="text"
             .value=${t}
             placeholder=${e}
-            @input=${(o) => s(o.target.value)}
+            @input=${(o) => i(o.target.value)}
           />
         </div>
       </label>
@@ -2514,16 +3059,16 @@ let p = class extends z {
   _renderAssigneeEditor(t, e) {
     return n`
       <label>
-        Assignees
+        Who is this for?
         <div class="chip-list">
           ${t.assignees.map(
-      (s) => n`
+      (i) => n`
               <span class="chip">
-                ${this._displayName(s)}
+                ${this._displayName(i)}
                 <button
                   class="chip-remove"
                   @click=${() => {
-        t.assignees = t.assignees.filter((o) => o !== s), this.requestUpdate();
+        t.assignees = t.assignees.filter((o) => o !== i), this.requestUpdate();
       }}
                 >
                   ✕
@@ -2534,15 +3079,15 @@ let p = class extends z {
           <input
             type="text"
             list="simple-chores-known-assignees"
-            placeholder="Add assignee, press Enter"
-            @keydown=${(s) => this._onAssigneeKeydown(s, t)}
-            @blur=${(s) => this._commitAssigneeInput(s.target, t)}
+            placeholder="Type a name, press Enter"
+            @keydown=${(i) => this._onAssigneeKeydown(i, t)}
+            @blur=${(i) => this._commitAssigneeInput(i.target, t)}
           />
         </div>
       </label>
       <datalist id="simple-chores-known-assignees">
         ${e.map(
-      (s) => n`<option value=${s} label=${this._displayName(s)}></option>`
+      (i) => n`<option value=${i} label=${this._displayName(i)}></option>`
     )}
       </datalist>
     `;
@@ -2551,28 +3096,28 @@ let p = class extends z {
     t.key !== "Enter" && t.key !== "," || (t.preventDefault(), this._commitAssigneeInput(t.target, e));
   }
   _commitAssigneeInput(t, e) {
-    const s = t.value.trim().replace(/,$/, "");
-    s && !e.assignees.includes(s) && (e.assignees = [...e.assignees, s]), t.value = "", this.requestUpdate();
+    const i = t.value.trim().replace(/,$/, "");
+    i && !e.assignees.includes(i) && (e.assignees = [...e.assignees, i]), t.value = "", this.requestUpdate();
   }
   _openEditChore(t) {
     this._error = null, this._dialog = {
       kind: "chore",
       original: t.slug,
-      draft: rt(t)
+      draft: ht(t)
     };
   }
   _openEditPrivilege(t) {
-    this._error = null, this._dialog = {
+    this._error = null, this._linkedMode = t.linkedChores.length ? "specific" : "all", this._dialog = {
       kind: "privilege",
       original: t.slug,
-      draft: dt(t)
+      draft: ft(t)
     };
   }
   _openEditCategory(t) {
     this._error = null, this._dialog = {
       kind: "category",
       original: t.slug,
-      draft: lt(t)
+      draft: gt(t)
     };
   }
   /**
@@ -2581,142 +3126,94 @@ let p = class extends z {
    * spreading this into the call data is a no-op when nothing changed.
    */
   _renameField(t, e) {
-    const s = x(e);
-    return s && s !== t ? { new_slug: s } : {};
+    const i = w(e);
+    return i && i !== t ? { new_slug: i } : {};
   }
-  async _call(t, e, s) {
+  async _call(t, e, i) {
     this._busy = !0;
     try {
-      return await this.hass.callService(t, e, s), !0;
+      return await this.hass.callService(t, e, i), !0;
     } catch (o) {
       return this._error = o instanceof Error ? o.message : String(o), !1;
     } finally {
       this._busy = !1;
     }
   }
-  _markChore(t, e, s) {
-    return this._call(u, s, { chore_slug: t, user: e });
+  async _markChore(t, e, i) {
+    const o = await this._call(m, i, { chore_slug: t, user: e });
+    return o && this._notify(
+      i === "mark_complete" ? "Marked as done ✓" : i === "mark_pending" ? "Requested ✓" : "Taken off the list ✓"
+    ), o;
   }
   /**
    * Immediately finalize one completed chore for one assignee - the same
    * reset auto-finalize performs after its delay, triggered on demand.
    */
-  _finalizeOne(t, e) {
-    return this._call(u, "finalize_one", { chore_slug: t, user: e });
+  async _finalizeOne(t, e) {
+    const i = await this._call(m, "finalize_one", {
+      chore_slug: t,
+      user: e
+    });
+    return i && this._notify("Cleared ✓"), i;
   }
-  _resetCompleted() {
-    const t = this._bulkUser ? { user: this._bulkUser } : {};
-    return this._call(u, "reset_completed", t);
+  _scopeLabel() {
+    return this._bulkUser ? this._displayName(this._bulkUser) : "everyone";
   }
-  _startNewDay() {
+  async _resetCompleted(t) {
+    this._closeMenu();
+    const e = t.reduce(
+      (o, s) => o + s.assignees.filter(
+        (a) => a.state === "Complete" && (!this._bulkUser || a.assignee === this._bulkUser)
+      ).length,
+      0
+    );
+    if (e === 0) {
+      this._notify("Nothing is marked done right now");
+      return;
+    }
+    if (!confirm(
+      `Clear ${e} completed chore${e === 1 ? "" : "s"} for ${this._scopeLabel()}? They'll go back to "not needed".`
+    ))
+      return;
+    const i = this._bulkUser ? { user: this._bulkUser } : {};
+    await this._call(m, "reset_completed", i) && this._notify("Completed chores cleared ✓");
+  }
+  async _startNewDay() {
+    if (this._closeMenu(), !confirm(
+      `Start a new day for ${this._scopeLabel()}? Chores marked done earn their points and are reset; chores still to do count as missed.`
+    ))
+      return;
     const t = this._bulkUser ? { user: this._bulkUser } : {};
-    return this._call(u, "start_new_day", t);
+    await this._call(m, "start_new_day", t) && this._notify("New day started ✓");
   }
   _categoryAction(t, e) {
-    const s = {
+    this._closeMenu();
+    const i = {
       category_slug: t,
       ...this._bulkUser ? { user: this._bulkUser } : {}
     };
-    return this._call(u, e, s);
+    return this._call(m, e, i).then((o) => (o && this._notify("Done ✓"), o));
   }
   async _deleteChore(t) {
-    const e = t.assignees.map((s) => this._displayName(s.assignee)).join(", ");
+    const e = t.assignees.map((i) => this._displayName(i.assignee)).join(", ");
     confirm(
       `Delete "${t.name}"? This removes it for every assignee (${e}).`
-    ) && await this._call(u, "delete_chore", { slug: t.slug });
+    ) && await this._call(m, "delete_chore", { slug: t.slug });
   }
   async _deletePrivilege(t) {
-    const e = t.assignees.map((s) => this._displayName(s.assignee)).join(", ");
+    const e = t.assignees.map((i) => this._displayName(i.assignee)).join(", ");
     confirm(
       `Delete "${t.name}"? This removes it for every assignee (${e}).`
-    ) && await this._call(u, "delete_privilege", { slug: t.slug });
+    ) && await this._call(m, "delete_privilege", { slug: t.slug });
   }
   async _deleteCategory(t) {
     confirm(
       `Delete "${t.name}"? Chores must be uncategorized or reassigned first.`
-    ) && await this._call(u, "delete_category", { slug: t.slug });
+    ) && await this._call(m, "delete_category", { slug: t.slug });
   }
-  /** Key into `_disableReasonInput` for a given privilege/assignee row. */
+  /** Key identifying one privilege/assignee row (for the "until" flash). */
   _disableReasonKey(t, e) {
     return `${t}:${e}`;
-  }
-  /**
-   * The row's edited-but-not-yet-confirmed-saved reason text, or `undefined`
-   * if the user hasn't touched the field this render (in which case callers
-   * should leave whatever reason is already stored alone).
-   */
-  _pendingReason(t) {
-    if (Object.hasOwn(this._disableReasonInput, t))
-      return this._disableReasonInput[t].trim();
-  }
-  async _addTemporaryDisable(t, e, s, o, i) {
-    const a = this._pendingReason(i);
-    if (await this._call(
-      u,
-      s ? "adjust_temporary_disable" : "temporarily_disable_privilege",
-      {
-        user: e,
-        privilege_slug: t,
-        ...s ? { adjustment: o } : { duration: o },
-        ...a !== void 0 ? { reason: a } : {}
-      }
-    ) && a !== void 0) {
-      const { [i]: l, ...d } = this._disableReasonInput;
-      this._disableReasonInput = d;
-    }
-  }
-  /**
-   * Nudge an in-progress block's end time by `adjustmentMinutes` (negative to
-   * shorten it, positive to extend it), via the existing
-   * `adjust_temporary_disable` service. Only meaningful while the privilege
-   * is already temporarily disabled - callers should disable the triggering
-   * button otherwise, since the service just warns and no-ops. Carries along
-   * any edited-but-unsaved reason, same as extending via `_addTemporaryDisable`.
-   */
-  async _adjustTemporaryDisable(t, e, s) {
-    const o = this._disableReasonKey(t, e), i = this._pendingReason(o);
-    if (await this._call(u, "adjust_temporary_disable", {
-      user: e,
-      privilege_slug: t,
-      adjustment: s,
-      ...i !== void 0 ? { reason: i } : {}
-    }) && i !== void 0) {
-      const { [o]: r, ...l } = this._disableReasonInput;
-      this._disableReasonInput = l;
-    }
-  }
-  /**
-   * Save an edited reason on an already-blocked privilege without changing
-   * its duration, via a zero-minute `adjust_temporary_disable` adjustment.
-   * Fired on blur/Enter so editing the reason text doesn't require also
-   * touching a stepper. No-ops if the field wasn't actually changed.
-   */
-  async _saveDisableReason(t, e, s) {
-    const o = this._disableReasonKey(t, e), i = this._pendingReason(o);
-    if (i === void 0 || i === (s ?? "")) return;
-    if (await this._call(u, "adjust_temporary_disable", {
-      user: e,
-      privilege_slug: t,
-      adjustment: 0,
-      reason: i
-    })) {
-      const { [o]: r, ...l } = this._disableReasonInput;
-      this._disableReasonInput = l;
-    }
-  }
-  /**
-   * End a temporary block immediately, via `clear_temporary_disable`. The
-   * privilege is restored to what it was right before the block (or
-   * recomputed from linked chores, for automatic-behavior privileges).
-   */
-  async _clearTemporaryDisable(t, e) {
-    if (await this._call(u, "clear_temporary_disable", {
-      user: e,
-      privilege_slug: t
-    })) {
-      const o = this._disableReasonKey(t, e), { [o]: i, ...a } = this._disableReasonInput;
-      this._disableReasonInput = a;
-    }
   }
   async _saveChoreDialog() {
     const t = this._dialog, e = t.draft;
@@ -2728,30 +3225,30 @@ let p = class extends z {
       this._error = "At least one assignee is required.";
       return;
     }
-    const s = e.assignees.join(","), o = Object.entries(e.pointsByAssignee).filter(([r]) => e.assignees.includes(r)).map(([r, l]) => `${r}:${l}`).join(","), i = at(e.suggestedDuration);
-    (t.original ? await this._call(u, "update_chore", {
+    const i = e.assignees.join(","), o = Object.entries(e.pointsByAssignee).filter(([r]) => e.assignees.includes(r)).map(([r, l]) => `${r}:${l}`).join(","), s = pt(e.suggestedDuration);
+    (t.original ? await this._call(m, "update_chore", {
       slug: t.original,
       name: e.name,
       description: e.description,
       frequency: e.frequency,
-      assignees: s,
-      icon: e.icon || D,
+      assignees: i,
+      icon: e.icon || S,
       points: e.points,
       points_by_assignee: o,
       category: e.category,
-      suggested_duration: i,
+      suggested_duration: s,
       ...this._renameField(t.original, e.slug || e.name)
-    }) : await this._call(u, "create_chore", {
+    }) : await this._call(m, "create_chore", {
       name: e.name,
-      slug: x(e.slug || e.name),
+      slug: w(e.slug || e.name),
       description: e.description,
       frequency: e.frequency,
-      assignees: s,
-      icon: e.icon || D,
+      assignees: i,
+      icon: e.icon || S,
       points: e.points,
       points_by_assignee: o,
       category: e.category,
-      suggested_duration: i
+      suggested_duration: s
     })) && (this._dialog = null);
   }
   async _saveCategoryDialog() {
@@ -2760,15 +3257,15 @@ let p = class extends z {
       this._error = "Name is required.";
       return;
     }
-    (t.original ? await this._call(u, "update_category", {
+    (t.original ? await this._call(m, "update_category", {
       slug: t.original,
       name: e.name,
-      icon: e.icon || S,
+      icon: e.icon || T,
       ...this._renameField(t.original, e.slug || e.name)
-    }) : await this._call(u, "create_category", {
+    }) : await this._call(m, "create_category", {
       name: e.name,
-      slug: x(e.slug || e.name),
-      icon: e.icon || S
+      slug: w(e.slug || e.name),
+      icon: e.icon || T
     })) && (this._dialog = null);
   }
   async _savePrivilegeDialog() {
@@ -2781,27 +3278,35 @@ let p = class extends z {
       this._error = "At least one assignee is required.";
       return;
     }
-    const s = e.assignees.join(","), o = e.linkedChores.join(",");
-    (t.original ? await this._call(u, "update_privilege", {
+    const i = e.assignees.join(",");
+    if (e.behavior === "automatic" && this._linkedMode === "specific" && e.linkedChores.length === 0) {
+      this._error = 'Pick at least one chore, or choose "All requested chores".';
+      return;
+    }
+    const o = this._linkedMode === "all" ? "" : e.linkedChores.join(",");
+    (t.original ? await this._call(m, "update_privilege", {
       slug: t.original,
       name: e.name,
-      icon: e.icon || E,
+      icon: e.icon || U,
       behavior: e.behavior,
       linked_chores: o,
-      assignees: s,
+      assignees: i,
       ...this._renameField(t.original, e.slug || e.name)
-    }) : await this._call(u, "create_privilege", {
+    }) : await this._call(m, "create_privilege", {
       name: e.name,
-      slug: x(e.slug || e.name),
-      icon: e.icon || E,
+      slug: w(e.slug || e.name),
+      icon: e.icon || U,
       behavior: e.behavior,
       linked_chores: o,
-      assignees: s
+      assignees: i
     })) && (this._dialog = null);
   }
 };
-p.styles = Ee`
+h.styles = ve`
     :host {
+      /* Hover/press tints that stay visible in both light and dark themes. */
+      --hover-bg: color-mix(in srgb, var(--primary-text-color, #000) 16%, transparent);
+      --press-bg: color-mix(in srgb, var(--primary-text-color, #000) 28%, transparent);
       display: block;
       height: 100vh;
       overflow-y: auto;
@@ -2876,15 +3381,30 @@ p.styles = Ee`
       border-bottom: 1px solid var(--divider-color, #e0e0e0);
       margin-bottom: 16px;
     }
+    .tabs {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
     .tab {
       background: none;
       border: none;
       border-bottom: 2px solid transparent;
-      padding: 10px 16px;
+      padding: 8px 14px;
       font-size: 14px;
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+    .tab ha-icon {
+      --mdc-icon-size: 18px;
     }
     .tab.active {
       color: var(--primary-color, #03a9f4);
@@ -2915,7 +3435,8 @@ p.styles = Ee`
       background: var(--card-background-color, #fff);
       color: var(--primary-text-color, #212121);
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 6px 12px;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -2952,17 +3473,22 @@ p.styles = Ee`
       border: none;
       background: none;
       padding: 6px;
+      min-width: 34px;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
       border-radius: 50%;
       display: inline-flex;
       color: var(--secondary-text-color, #727272);
       transition: transform 0.12s ease, background 0.12s ease;
     }
     .icon-button:hover {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--hover-bg);
     }
     .icon-button:active {
       transform: scale(0.88);
-      background: rgba(0, 0, 0, 0.12);
+      background: var(--press-bg);
     }
     .icon-button.danger {
       color: var(--error-color, #db4437);
@@ -2976,7 +3502,8 @@ p.styles = Ee`
       background: var(--card-background-color, #fff);
       color: var(--secondary-text-color, #727272);
       border-radius: 999px;
-      padding: 4px 10px 4px 8px;
+      padding: 3px 10px 3px 7px;
+      min-height: 28px;
       font: inherit;
       font-size: 12px;
       white-space: nowrap;
@@ -2986,11 +3513,11 @@ p.styles = Ee`
       --mdc-icon-size: 16px;
     }
     .action-chip:hover:not(:disabled) {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--hover-bg);
     }
     .action-chip:active:not(:disabled) {
       transform: scale(0.94);
-      background: rgba(0, 0, 0, 0.12);
+      background: var(--press-bg);
     }
     .action-chip:disabled {
       opacity: 0.5;
@@ -3001,6 +3528,246 @@ p.styles = Ee`
       color: var(--secondary-text-color, #727272);
       text-align: center;
       padding: 32px 0;
+      line-height: 2;
+    }
+
+    /* --- filters, menus, toast ---------------------------------------- */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .filter-bar select.user-picker {
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+    .menu-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+    }
+    .menu {
+      position: absolute;
+      top: 100%;
+      z-index: 21;
+      margin-top: 4px;
+      min-width: 220px;
+      max-width: min(320px, 90vw);
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--divider-color, #e0e0e0);
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-right {
+      right: 0;
+    }
+    button.menu-item,
+    .actions-row button.menu-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      border: none;
+      background: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--primary-text-color, #212121);
+    }
+    button.menu-item:hover {
+      background: var(--hover-bg);
+    }
+    .menu-item ha-icon {
+      color: var(--secondary-text-color, #727272);
+      flex-shrink: 0;
+    }
+    .menu-item small {
+      display: block;
+      font-size: 12px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
+      background: var(--primary-text-color, #323232);
+      color: var(--card-background-color, #fff);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      animation: toast-in 0.18s ease;
+    }
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+      }
+    }
+
+    /* --- chore / privilege cards -------------------------------------- */
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      text-transform: capitalize;
+      color: var(--secondary-text-color, #727272);
+      background: var(--secondary-background-color, rgba(0, 0, 0, 0.05));
+      border-radius: 999px;
+      padding: 2px 10px 2px 6px;
+    }
+    .meta-chip ha-icon {
+      --mdc-icon-size: 14px;
+    }
+    .card-title .description,
+    .description {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .action-chip.primary-action {
+      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.1);
+      border-color: var(--primary-color, #03a9f4);
+      color: var(--primary-color, #03a9f4);
+      font-weight: 500;
+    }
+    .state-chip.with-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .state-chip.with-icon ha-icon {
+      --mdc-icon-size: 14px;
+    }
+    .progress-text {
+      font-size: 12px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .assignee-main > .row-actions {
+      margin-left: auto;
+    }
+
+    /* --- forms -------------------------------------------------------- */
+    .form-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--divider-color, #e0e0e0);
+    }
+    .form-section h4 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--primary-color, #03a9f4);
+    }
+    .optional {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    .advanced {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button.link-button {
+      align-self: flex-start;
+      border: none;
+      background: none;
+      padding: 4px 0;
+      color: var(--secondary-text-color, #727272);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    button.link-button ha-icon {
+      --mdc-icon-size: 18px;
+    }
+    .points-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--primary-color, #03a9f4);
+      margin-bottom: 8px;
+    }
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label.radio-item {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--divider-color, #e0e0e0);
+      border-radius: 10px;
+      color: var(--primary-text-color, #212121);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    label.radio-item small {
+      display: block;
+      font-size: 12px;
+      color: var(--secondary-text-color, #727272);
+    }
+    label.radio-item:has(input:checked) {
+      border-color: var(--primary-color, #03a9f4);
+      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.08);
+    }
+
+    .save-bar {
+      position: sticky;
+      bottom: 12px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 420px;
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--primary-color, #03a9f4);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .save-bar span {
+      flex: 1;
+      font-size: 14px;
+    }
+    .save-bar button {
+      border: 1px solid var(--divider-color, #e0e0e0);
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #212121);
+      border-radius: 8px;
+      padding: 8px 14px;
+    }
+    .save-bar button.primary {
+      background: var(--primary-color, #03a9f4);
+      border-color: var(--primary-color, #03a9f4);
+      color: #fff;
     }
 
     .card-grid {
@@ -3039,7 +3806,16 @@ p.styles = Ee`
     }
     .card-actions {
       display: flex;
-      gap: 2px;
+      gap: 0;
+    }
+    .card-header {
+      align-items: center;
+    }
+    .card-details {
+      margin-top: 2px;
+    }
+    .card-details .description {
+      margin-top: 6px;
     }
 
     .assignee-list {
@@ -3105,93 +3881,6 @@ p.styles = Ee`
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-    }
-
-    .block-steppers {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      background: var(--secondary-background-color, rgba(0, 0, 0, 0.03));
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .block-steppers-label {
-      font-size: 12px;
-      color: var(--secondary-text-color, #727272);
-      white-space: nowrap;
-    }
-    .disable-reason-input {
-      flex: 1;
-      min-width: 140px;
-      height: 32px;
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 0 10px;
-      font-size: 13px;
-      background: var(--card-background-color, #fff);
-      color: var(--primary-text-color, #212121);
-    }
-    /*
-     * Steppers + clear button stay together as one unit when wrapping,
-     * instead of each one wrapping independently and scattering across
-     * two ragged lines.
-     */
-    .block-stepper-buttons {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 6px;
-      flex-shrink: 0;
-      margin-left: auto;
-    }
-    .stepper {
-      display: inline-flex;
-      align-items: stretch;
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      overflow: hidden;
-      height: 32px;
-    }
-    .stepper button {
-      border: none;
-      background: var(--card-background-color, #fff);
-      color: var(--primary-text-color, #212121);
-      width: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.1s ease, background 0.12s ease;
-    }
-    .stepper button ha-icon {
-      --mdc-icon-size: 16px;
-    }
-    .stepper button:hover:not(:disabled) {
-      background: rgba(0, 0, 0, 0.06);
-    }
-    .stepper button:active:not(:disabled) {
-      transform: scale(0.85);
-      background: rgba(0, 0, 0, 0.12);
-    }
-    .stepper button:disabled {
-      color: var(--disabled-text-color, #bdbdbd);
-      cursor: default;
-    }
-    .stepper button:disabled:hover {
-      background: none;
-    }
-    .stepper-unit {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 26px;
-      padding: 0 6px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--secondary-text-color, #727272);
-      border-left: 1px solid var(--divider-color, #e0e0e0);
-      border-right: 1px solid var(--divider-color, #e0e0e0);
     }
 
     .state-chip {
@@ -3723,81 +4412,90 @@ p.styles = Ee`
       outline: none;
     }
   `;
-h([
-  ee({ attribute: !1 })
-], p.prototype, "hass", 2);
-h([
-  ee({ type: Boolean })
-], p.prototype, "narrow", 2);
-h([
-  m()
-], p.prototype, "_tab", 2);
-h([
-  m()
-], p.prototype, "_dialog", 2);
-h([
-  m()
-], p.prototype, "_busy", 2);
-h([
-  m()
-], p.prototype, "_error", 2);
-h([
-  m()
-], p.prototype, "_bulkUser", 2);
-h([
-  m()
-], p.prototype, "_categoryFilter", 2);
-h([
-  m()
-], p.prototype, "_choreSort", 2);
-h([
-  m()
-], p.prototype, "_userDisplayNames", 2);
-h([
-  m()
-], p.prototype, "_settingsDraft", 2);
-h([
-  m()
-], p.prototype, "_resetPointsDialog", 2);
-h([
-  m()
-], p.prototype, "_undoDialog", 2);
-h([
-  m()
-], p.prototype, "_startDialog", 2);
-h([
-  m()
-], p.prototype, "_now", 2);
-h([
-  m()
-], p.prototype, "_userAdjustInput", 2);
-h([
-  m()
-], p.prototype, "_userAdjustReasonInput", 2);
-h([
-  m()
-], p.prototype, "_disableReasonInput", 2);
-h([
-  m()
-], p.prototype, "_untilFlash", 2);
-h([
-  m()
-], p.prototype, "_historyEntries", 2);
-h([
-  m()
-], p.prototype, "_historyLoading", 2);
-h([
-  m()
-], p.prototype, "_historyUserFilter", 2);
-h([
-  m()
-], p.prototype, "_historyCategoryFilter", 2);
-h([
-  m()
-], p.prototype, "_historyChoreFilter", 2);
-h([
-  m()
-], p.prototype, "_historyActionFilter", 2);
-p = h([
-  Je("simple-chores-panel")
-], p);
+u([
+  M({ attribute: !1 })
+], h.prototype, "hass", 2);
+u([
+  M({ type: Boolean })
+], h.prototype, "narrow", 2);
+u([
+  p()
+], h.prototype, "_tab", 2);
+u([
+  p()
+], h.prototype, "_dialog", 2);
+u([
+  p()
+], h.prototype, "_busy", 2);
+u([
+  p()
+], h.prototype, "_error", 2);
+u([
+  p()
+], h.prototype, "_bulkUser", 2);
+u([
+  p()
+], h.prototype, "_categoryFilter", 2);
+u([
+  p()
+], h.prototype, "_choreSort", 2);
+u([
+  p()
+], h.prototype, "_userDisplayNames", 2);
+u([
+  p()
+], h.prototype, "_settingsDraft", 2);
+u([
+  p()
+], h.prototype, "_resetPointsDialog", 2);
+u([
+  p()
+], h.prototype, "_undoDialog", 2);
+u([
+  p()
+], h.prototype, "_startDialog", 2);
+u([
+  p()
+], h.prototype, "_now", 2);
+u([
+  p()
+], h.prototype, "_userAdjustInput", 2);
+u([
+  p()
+], h.prototype, "_userAdjustReasonInput", 2);
+u([
+  p()
+], h.prototype, "_untilFlash", 2);
+u([
+  p()
+], h.prototype, "_historyEntries", 2);
+u([
+  p()
+], h.prototype, "_historyLoading", 2);
+u([
+  p()
+], h.prototype, "_historyUserFilter", 2);
+u([
+  p()
+], h.prototype, "_historyCategoryFilter", 2);
+u([
+  p()
+], h.prototype, "_historyChoreFilter", 2);
+u([
+  p()
+], h.prototype, "_historyActionFilter", 2);
+u([
+  p()
+], h.prototype, "_openMenu", 2);
+u([
+  p()
+], h.prototype, "_toast", 2);
+u([
+  p()
+], h.prototype, "_showAdvanced", 2);
+u([
+  p()
+], h.prototype, "_linkedMode", 2);
+h = u([
+  Ce("simple-chores-panel")
+], h);

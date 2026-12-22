@@ -197,6 +197,16 @@ a GUI editor in the "Add Card" dialog, and none of them needs admin access:
   timer.<helper>`), drawn as a chore card with the same options. If several
   Active chores share the timer, only the one that started it most recently
   is shown; with none, it shows "No active chore".
+* `custom:simple-chores-privilege-card` - manage one person's privileges
+  (`assignee: <username>`) right from a dashboard. Each privilege shows
+  whether they're Allowed, Not earned yet (with "2 of 3 chores done") or
+  Blocked until a time. A modal handles blocking (preset durations or a
+  custom one, plus an optional reason) and editing an active block (add or
+  remove time, change the reason, unblock); manual privileges can be
+  switched on and off from the card. Only administrators see those controls;
+  other users see status only. Optional `title` (or `show_title:
+  false` to hide it, e.g. under a regular heading card), and
+  `privileges: [slug, ...]` to show only some of them.
 
 See [frontend/README.md](frontend/README.md) for every card option and tap
 action.
