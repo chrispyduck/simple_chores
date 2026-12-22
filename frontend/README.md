@@ -101,6 +101,17 @@ dedicated backend API beyond the integration's existing services:
   is the chore list card's editor without the list-only options. Ships in
   the same bundle (see
   [src/simple-chores-active-chore-card.ts](src/simple-chores-active-chore-card.ts)).
+- A `simple-chores-privilege-card` (`type: custom:simple-chores-privilege-card`,
+  `assignee: <username>`, optional `title` and `privileges: [slug, ...]`)
+  for managing one person's privileges from a dashboard: the same status,
+  block / unblock, time adjustment and manual on/off actions as the admin
+  panel's Privileges tab, scoped to one assignee and built on the same
+  helpers ([src/privilege-helpers.ts](src/privilege-helpers.ts)). Has a GUI
+  editor ([src/simple-chores-privilege-card-editor.ts](src/simple-chores-privilege-card-editor.ts));
+  `show_title: false` hides the title. Blocking and editing a block use
+  a modal ([src/simple-chores-privilege-block-dialog.ts](src/simple-chores-privilege-block-dialog.ts))
+  appended to `document.body`, so dashboard layouts can't clip it. Ships in the same bundle (see
+  [src/simple-chores-privilege-card.ts](src/simple-chores-privilege-card.ts)).
 
 ## Building
 

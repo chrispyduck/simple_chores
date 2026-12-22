@@ -417,4 +417,251 @@ describe("simple-chores-panel", () => {
 
     expect(callService).toHaveBeenCalledWith("simple_chores", "reset_history", {});
   });
+
+  describe("redesigned admin UI", () => {
+    const choreEntity = (state: string): Record<string, HassEntity> => ({
+      "sensor.simple_chore_alice_dishes": {
+        entity_id: "sensor.simple_chore_alice_dishes",
+        state,
+        attributes: {
+          chore_slug: "dishes",
+          chore_name: "Dishes",
+          assignee: "alice",
+          frequency: "daily",
+          points: 2,
+          default_points: 2,
+        },
+      },
+    });
+    const privilegeEntity = (
+      state: string,
+      extra: Record<string, unknown> = {}
+    ): Record<string, HassEntity> => ({
+      "sensor.simple_chore_privilege_alice_tv": {
+        entity_id: "sensor.simple_chore_privilege_alice_tv",
+        state,
+        attributes: {
+          privilege_slug: "tv",
+          privilege_name: "TV",
+          assignee: "alice",
+          behavior: "automatic",
+          linked_chores: [],
+          ...extra,
+        },
+      },
+    });
+    const q = (el: SimpleChoresPanel, sel: string) =>
+      el.shadowRoot!.querySelector<HTMLElement>(sel);
+    const click = async (el: SimpleChoresPanel, sel: string) => {
+      q(el, sel)!.click();
+      await el.updateComplete;
+    };
+
+    it("shows friendly state wording and one primary action per chore state", async () => {
+      const el = await mountPanel(makeHass({ states: choreEntity("Pending") }));
+      expect(q(el, ".state-chip")?.textContent?.trim()).toBe("To do");
+      expect(q(el, ".primary-action")?.textContent?.trim()).toBe("Mark done");
+    });
+
+    it("marks a chore done from the primary action and confirms with a toast", async () => {
+      const callService = vi.fn().mockResolvedValue(undefined);
+      const el = await mountPanel(
+        makeHass({ states: choreEntity("Pending"), callService })
+      );
+      await click(el, ".primary-action");
+      await new Promise((r) => setTimeout(r, 0));
+      await el.updateComplete;
+
+      expect(callService).toHaveBeenCalledWith("simple_chores", "mark_complete", {
+        chore_slug: "dishes",
+        user: "alice",
+      });
+      expect(q(el, ".toast")?.textContent).toContain("Marked as done");
+    });
+
+    it("keeps secondary chore actions inside a menu that opens on demand", async () => {
+      const el = await mountPanel(makeHass({ states: choreEntity("Pending") }));
+      expect(q(el, ".menu")).toBeNull();
+      await click(el, '.assignee-row button[title="More actions"]');
+      expect(q(el, ".menu")?.textContent).toContain("Not needed today");
+      await click(el, ".menu-backdrop");
+      expect(q(el, ".menu")).toBeNull();
+    });
+
+    it("asks before starting a new day from the Day actions menu", async () => {
+      const callService = vi.fn().mockResolvedValue(undefined);
+      const el = await mountPanel(makeHass({ callService }));
+      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+
+      await click(el, ".actions-row .menu-wrap > button");
+      const items = [...el.shadowRoot!.querySelectorAll<HTMLElement>(".menu-item")];
+      items.find((i) => i.textContent?.includes("Start a new day"))!.click();
+      await el.updateComplete;
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(callService).not.toHaveBeenCalled();
+    });
+
+    it("hides the slug behind Advanced in the chore form", async () => {
+      const el = await mountPanel(makeHass());
+      await click(el, ".actions-row .primary");
+      expect(q(el, ".dialog")?.textContent).not.toContain("Internal ID");
+
+      await click(el, ".dialog .link-button");
+      expect(q(el, ".dialog")?.textContent).toContain("Internal ID");
+    });
+
+    it("shows plain privilege status with chore progress", async () => {
+      const states = {
+        ...choreEntity("Complete"),
+        "sensor.simple_chore_alice_trash": {
+          entity_id: "sensor.simple_chore_alice_trash",
+          state: "Pending",
+          attributes: {
+            chore_slug: "trash",
+            chore_name: "Trash",
+            assignee: "alice",
+            frequency: "daily",
+            points: 1,
+            default_points: 1,
+          },
+        },
+        ...privilegeEntity("Disabled"),
+      };
+      const el = await mountPanel(makeHass({ states }));
+      await click(el, ".tab:nth-child(2)");
+
+      expect(q(el, ".state-chip")?.textContent?.trim()).toBe("Not earned yet");
+      expect(q(el, ".progress-text")?.textContent?.trim()).toBe("1 of 2 chores done");
+    });
+
+    const modal = () =>
+      document.body.querySelector<HTMLElement>("simple-chores-privilege-block-dialog");
+    const modalButton = (text: string) =>
+      [...modal()!.shadowRoot!.querySelectorAll<HTMLElement>("button")].find((b) =>
+        b.textContent?.includes(text)
+      )!;
+    const modalUpdated = () =>
+      (modal() as unknown as { updateComplete: Promise<unknown> }).updateComplete;
+
+    it("blocks a privilege via the shared block modal", async () => {
+      const callService = vi.fn().mockResolvedValue(undefined);
+      const el = await mountPanel(
+        makeHass({ states: privilegeEntity("Enabled"), callService })
+      );
+      await click(el, ".tab:nth-child(2)");
+      expect(q(el, ".state-chip")?.textContent?.trim()).toBe("Allowed");
+
+      await click(el, 'button[title="Block this privilege for a while"]');
+      await modalUpdated();
+      expect(modal()!.shadowRoot!.querySelector("h2")?.textContent).toBe("Block TV");
+
+      modalButton("24 hours").click();
+      await modalUpdated();
+      modalButton("Block").click();
+      await new Promise((r) => setTimeout(r, 0));
+
+      expect(callService).toHaveBeenCalledWith(
+        "simple_chores",
+        "temporarily_disable_privilege",
+        { user: "alice", privilege_slug: "tv", duration: 1440 }
+      );
+      expect(modal()).toBeNull();
+    });
+
+    it("offers a single Edit block button, with the reason in the status, while blocked", async () => {
+      const callService = vi.fn().mockResolvedValue(undefined);
+      const el = await mountPanel(
+        makeHass({
+          states: privilegeEntity("Temporarily Disabled", {
+            disable_until: "2999-01-01T00:00:00+00:00",
+            disable_reason: "Fighting",
+          }),
+          callService,
+        })
+      );
+      await click(el, ".tab:nth-child(2)");
+
+      expect(q(el, ".state-chip")?.textContent?.replace(/\s+/g, " ").trim()).toMatch(
+        /^Blocked until .+: Fighting$/
+      );
+      const rowButtons = [
+        ...el.shadowRoot!.querySelectorAll<HTMLElement>(".privilege-row .row-actions button"),
+      ].map((b) => b.textContent?.trim());
+      expect(rowButtons).toEqual(["Edit block"]);
+
+      await click(el, 'button[title="Change the end time or reason, or unblock"]');
+      await modalUpdated();
+      expect(modal()!.shadowRoot!.querySelector("h2")?.textContent).toBe("TV is blocked");
+
+      modalButton("Unblock now").click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(callService).toHaveBeenCalledWith(
+        "simple_chores",
+        "clear_temporary_disable",
+        { user: "alice", privilege_slug: "tv" }
+      );
+    });
+
+    it("closes the block modal when the panel is removed", async () => {
+      const el = await mountPanel(makeHass({ states: privilegeEntity("Enabled") }));
+      await click(el, ".tab:nth-child(2)");
+      await click(el, 'button[title="Block this privilege for a while"]');
+      expect(modal()).not.toBeNull();
+      el.remove();
+      expect(modal()).toBeNull();
+    });
+
+    it("only shows the chore picker for 'specific chores' and requires a pick", async () => {
+      const callService = vi.fn().mockResolvedValue(undefined);
+      const el = await mountPanel(
+        makeHass({ states: { ...choreEntity("Pending"), ...privilegeEntity("Enabled") }, callService })
+      );
+      await click(el, ".tab:nth-child(2)");
+      await click(el, 'button[title="Edit"]');
+      expect(q(el, ".checkbox-list")).toBeNull();
+
+      const radios = el.shadowRoot!.querySelectorAll<HTMLInputElement>(
+        'input[name="privilege-linked"]'
+      );
+      radios[1].click();
+      radios[1].dispatchEvent(new Event("change"));
+      await el.updateComplete;
+      expect(q(el, ".checkbox-list")).not.toBeNull();
+
+      await click(el, ".dialog-footer .primary");
+      expect(q(el, ".banner.error")?.textContent).toContain("Pick at least one chore");
+      expect(callService).not.toHaveBeenCalled();
+    });
+
+    it("shows a save bar on Settings only once something changes", async () => {
+      const el = await mountPanel(makeHass());
+      await click(el, ".tab:nth-child(6)");
+      expect(q(el, ".save-bar")).toBeNull();
+
+      const toggle = q(el, ".settings-toggle input") as HTMLInputElement;
+      toggle.click();
+      toggle.dispatchEvent(new Event("change"));
+      await el.updateComplete;
+      expect(q(el, ".save-bar")).not.toBeNull();
+    });
+
+    it("preselects an existing chore's category when editing", async () => {
+      const states: Record<string, HassEntity> = {
+        ...choreEntity("Pending"),
+        "sensor.simple_chore_category_kitchen": {
+          entity_id: "sensor.simple_chore_category_kitchen",
+          state: "1",
+          attributes: { category_slug: "kitchen", category_name: "Kitchen" },
+        },
+      };
+      states["sensor.simple_chore_alice_dishes"].attributes.category = "kitchen";
+      const el = await mountPanel(makeHass({ states }));
+      await click(el, 'button[title="Edit"]');
+      const select = [
+        ...el.shadowRoot!.querySelectorAll<HTMLSelectElement>(".dialog select"),
+      ].find((sel) => [...sel.options].some((o) => o.value === "kitchen"));
+      expect(select?.selectedOptions[0].value).toBe("kitchen");
+    });
+  });
 });

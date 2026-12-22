@@ -1,6 +1,10 @@
 import { LitElement, html, css, nothing, PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { customElementOnce } from "./define-once";
+import { formatUntil, privilegeProgress } from "./privilege-helpers";
+// The same block / edit-block modal the dashboard privilege card uses.
+import type { SimpleChoresPrivilegeBlockDialog } from "./simple-chores-privilege-block-dialog";
+import "./simple-chores-privilege-block-dialog";
 
 import {
   CategoryDefinition,
@@ -20,6 +24,7 @@ import {
   HomeAssistant,
   MAX_SUGGESTED_DURATION_MINUTES,
   PointGoalDefinition,
+  PrivilegeAssigneeStatus,
   PrivilegeBehavior,
   PrivilegeDefinition,
   PrivilegeDraft,
@@ -85,6 +90,23 @@ interface ResetPointsDraft {
   resetTotal: boolean;
 }
 
+/** Friendly wording for each chore state. */
+const CHORE_STATE_LABELS: Record<string, string> = {
+  "Not Requested": "Not needed",
+  Pending: "To do",
+  Active: "In progress",
+  Complete: "Done",
+};
+
+const TAB_ICONS: Record<Tab, string> = {
+  chores: "mdi:broom",
+  privileges: "mdi:star-circle-outline",
+  categories: "mdi:shape-outline",
+  users: "mdi:account-multiple-outline",
+  history: "mdi:history",
+  settings: "mdi:cog-outline",
+};
+
 /** Draft backing the Chores tab's "start chore" (mark active) dialog. */
 interface StartChoreDraft {
   slug: string;
@@ -144,8 +166,6 @@ export class SimpleChoresPanel extends LitElement {
   private _clockInterval: number | undefined;
   @state() private _userAdjustInput: Record<string, string> = {};
   @state() private _userAdjustReasonInput: Record<string, string> = {};
-  /** Draft "reason" text per privilege block row, keyed by `${slug}:${assignee}`. */
-  @state() private _disableReasonInput: Record<string, string> = {};
   /**
    * Rows (keyed by `${slug}:${assignee}`) whose temporary-block "until" time
    * just changed server-side, so the date should flash briefly. Populated by
@@ -162,8 +182,20 @@ export class SimpleChoresPanel extends LitElement {
   /** Empty means no event-type filter is applied (all actions shown). */
   @state() private _historyActionFilter: HistoryAction[] = [];
   private _loadedUserDisplayNames = false;
+  /** Key of the open "more actions" menu (a chore row, or "day"), if any. */
+  @state() private _openMenu: string | null = null;
+  /** Brief confirmation message shown at the bottom of the panel. */
+  @state() private _toast: string | null = null;
+  private _toastTimer: number | undefined;
+  /** Whether the create/edit dialog's "Advanced" section is expanded. */
+  @state() private _showAdvanced = false;
+  /** Privilege form: earned by all requested chores, or a specific list. */
+  @state() private _linkedMode: "all" | "specific" = "all";
+  /** The open block / edit-block modal (attached to document.body), if any. */
+  private _blockModal?: SimpleChoresPrivilegeBlockDialog;
 
   protected updated(changed: PropertyValues): void {
+    if (this._blockModal && this.hass) this._blockModal.hass = this.hass;
     if (changed.has("hass") && !this.hass?.user?.is_admin) {
       // The panel is only registered for admins, but guard anyway in case a
       // token is shared or the frontend caches a stale panel list.
@@ -177,6 +209,7 @@ export class SimpleChoresPanel extends LitElement {
   }
 
   protected willUpdate(changed: PropertyValues): void {
+    if (changed.has("_dialog") && !this._dialog) this._showAdvanced = false;
     if (changed.has("hass") && this.hass) {
       this._detectUntilChanges();
       this._hasActiveChore = Object.entries(this.hass.states).some(
@@ -195,6 +228,7 @@ export class SimpleChoresPanel extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._closeBlockModal();
     window.clearInterval(this._clockInterval);
     this._clockInterval = undefined;
   }
@@ -287,42 +321,27 @@ export class SimpleChoresPanel extends LitElement {
           : nothing}
 
         <div class="tabs">
-          <button
-            class="tab ${this._tab === "chores" ? "active" : ""}"
-            @click=${() => (this._tab = "chores")}
-          >
-            Chores
-          </button>
-          <button
-            class="tab ${this._tab === "privileges" ? "active" : ""}"
-            @click=${() => (this._tab = "privileges")}
-          >
-            Privileges
-          </button>
-          <button
-            class="tab ${this._tab === "categories" ? "active" : ""}"
-            @click=${() => (this._tab = "categories")}
-          >
-            Categories
-          </button>
-          <button
-            class="tab ${this._tab === "users" ? "active" : ""}"
-            @click=${() => (this._tab = "users")}
-          >
-            Users
-          </button>
-          <button
-            class="tab ${this._tab === "history" ? "active" : ""}"
-            @click=${this._openHistoryTab}
-          >
-            History
-          </button>
-          <button
-            class="tab ${this._tab === "settings" ? "active" : ""}"
-            @click=${() => (this._tab = "settings")}
-          >
-            Settings
-          </button>
+          ${(
+            [
+              ["chores", "Chores"],
+              ["privileges", "Privileges"],
+              ["categories", "Categories"],
+              ["users", "Users"],
+              ["history", "History"],
+              ["settings", "Settings"],
+            ] as Array<[Tab, string]>
+          ).map(
+            ([id, label]) => html`
+              <button
+                class="tab ${this._tab === id ? "active" : ""}"
+                @click=${() =>
+                  id === "history" ? this._openHistoryTab() : this._selectTab(id)}
+              >
+                <ha-icon icon=${TAB_ICONS[id]}></ha-icon>
+                ${label}
+              </button>
+            `
+          )}
         </div>
 
         ${this._tab === "chores"
@@ -342,7 +361,35 @@ export class SimpleChoresPanel extends LitElement {
       ${this._resetPointsDialog ? this._renderResetPointsDialog(assignees) : nothing}
       ${this._undoDialog ? this._renderUndoDialog() : nothing}
       ${this._startDialog ? this._renderStartDialog() : nothing}
+      ${this._toast
+        ? html`<div class="toast" role="status">${this._toast}</div>`
+        : nothing}
+      ${this._openMenu
+        ? html`<div class="menu-backdrop" @click=${this._closeMenu}></div>`
+        : nothing}
     `;
+  }
+
+  private _selectTab(tab: Tab) {
+    this._tab = tab;
+    this._openMenu = null;
+  }
+
+  private _toggleMenu(key: string) {
+    this._openMenu = this._openMenu === key ? null : key;
+  }
+
+  private _closeMenu = () => {
+    this._openMenu = null;
+  };
+
+  /** Show a short confirmation at the bottom of the panel. */
+  private _notify(message: string) {
+    this._toast = message;
+    window.clearTimeout(this._toastTimer);
+    this._toastTimer = window.setTimeout(() => {
+      this._toast = null;
+    }, 2500);
   }
 
   // --- Chores tab ----------------------------------------------------
@@ -377,23 +424,64 @@ export class SimpleChoresPanel extends LitElement {
         <button class="primary" @click=${this._openCreateChore}>
           <ha-icon icon="mdi:plus"></ha-icon> New chore
         </button>
+        <div class="spacer"></div>
+        <div class="menu-wrap">
+          <button
+            title="Reset or roll over chores for everyone (or just the person picked below)"
+            @click=${() => this._toggleMenu("day")}
+          >
+            <ha-icon icon="mdi:calendar-refresh-outline"></ha-icon> Day actions
+            <ha-icon icon="mdi:menu-down"></ha-icon>
+          </button>
+          ${this._openMenu === "day"
+            ? html`
+                <div class="menu menu-right" role="menu">
+                  <button class="menu-item" @click=${() => this._resetCompleted(chores)}>
+                    <ha-icon icon="mdi:broom"></ha-icon>
+                    <span>
+                      Clear completed chores
+                      <small>Put every done chore back to "not needed"</small>
+                    </span>
+                  </button>
+                  <button class="menu-item" @click=${() => this._startNewDay()}>
+                    <ha-icon icon="mdi:weather-sunset-up"></ha-icon>
+                    <span>
+                      Start a new day
+                      <small>Score today's chores, then reset them</small>
+                    </span>
+                  </button>
+                  ${canFinalizeByCategory
+                    ? html`
+                        <button
+                          class="menu-item"
+                          @click=${() =>
+                            this._categoryAction(
+                              this._categoryFilter,
+                              "finalize_by_category"
+                            )}
+                        >
+                          <ha-icon icon="mdi:flag-checkered"></ha-icon>
+                          <span>
+                            Finish up this category
+                            <small>
+                              Clear done chores in the chosen category; chores
+                              still to do count as missed
+                            </small>
+                          </span>
+                        </button>
+                      `
+                    : nothing}
+                </div>
+              `
+            : nothing}
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <ha-icon icon="mdi:filter-variant"></ha-icon>
+        ${this._renderBulkUserPicker(assignees)}
         ${this._renderCategoryFilterPicker(categories)}
         ${this._renderChoreSortPicker()}
-        ${canFinalizeByCategory
-          ? html`
-              <button
-                title="Reset completed manual chores in this category to not requested, and count pending ones as missed"
-                @click=${() =>
-                  this._categoryAction(this._categoryFilter, "finalize_by_category")}
-              >
-                Finalize by category
-              </button>
-            `
-          : nothing}
-        <div class="spacer"></div>
-        ${this._renderBulkUserPicker(assignees)}
-        <button @click=${() => this._resetCompleted()}>Reset completed</button>
-        <button @click=${() => this._startNewDay()}>Start new day</button>
       </div>
 
       ${this._renderPointsSummary(filtered)}
@@ -404,6 +492,11 @@ export class SimpleChoresPanel extends LitElement {
             ${chores.length === 0
               ? "No chores yet. Create one to get started."
               : "No chores match the current filters."}
+            ${chores.length === 0
+              ? html`<br /><button class="primary" @click=${this._openCreateChore}>
+                  <ha-icon icon="mdi:plus"></ha-icon> Add your first chore
+                </button>`
+              : nothing}
           </p>`
         : html`<div class="card-grid">
             ${sorted.map((chore) => this._renderChoreCard(chore, categories))}
@@ -413,10 +506,10 @@ export class SimpleChoresPanel extends LitElement {
 
   private _renderChoreSortPicker() {
     const options: Array<{ value: ChoreSortKey; label: string }> = [
-      { value: "name", label: "Sort: Name" },
-      { value: "points", label: "Sort: Points (high to low)" },
-      { value: "frequency", label: "Sort: Frequency" },
-      { value: "category", label: "Sort: Category" },
+      { value: "name", label: "Sort by name" },
+      { value: "points", label: "Sort by points (most first)" },
+      { value: "frequency", label: "Sort by how often" },
+      { value: "category", label: "Sort by category" },
     ];
     return html`
       <select
@@ -563,7 +656,7 @@ export class SimpleChoresPanel extends LitElement {
         @change=${(e: Event) =>
           (this._bulkUser = (e.target as HTMLSelectElement).value)}
       >
-        <option value="">All assignees</option>
+        <option value="">Everyone</option>
         ${assignees.map(
           (a) => html`<option value=${a}>${this._displayName(a)}</option>`
         )}
@@ -573,7 +666,7 @@ export class SimpleChoresPanel extends LitElement {
 
   private _renderChoreCard(chore: ChoreDefinition, categories: CategoryDefinition[]) {
     const hasOverrides = chore.assignees.some((a) => a.points !== chore.points);
-    const pointsLabel = `${chore.points} point${chore.points === 1 ? "" : "s"}${hasOverrides ? " (default)" : ""}`;
+    const pointsLabel = `${chore.points} pt${chore.points === 1 ? "" : "s"}${hasOverrides ? " (default)" : ""}`;
     const categoryName = chore.category
       ? (categories.find((c) => c.slug === chore.category)?.name ?? chore.category)
       : null;
@@ -583,14 +676,6 @@ export class SimpleChoresPanel extends LitElement {
           <ha-icon .icon=${chore.icon || DEFAULT_CHORE_ICON}></ha-icon>
           <div class="card-title">
             <div class="name">${chore.name}</div>
-            <div class="meta">
-              ${chore.frequency} · ${pointsLabel}
-              ${categoryName ? html` · ${categoryName}` : nothing}
-              ${chore.suggestedDuration
-                ? html` · ~${formatDuration(chore.suggestedDuration)}`
-                : nothing}
-              ${chore.description ? html` · ${chore.description}` : nothing}
-            </div>
           </div>
           <div class="card-actions">
             <button
@@ -609,73 +694,132 @@ export class SimpleChoresPanel extends LitElement {
             </button>
           </div>
         </div>
+        <div class="card-details">
+            <div class="meta-chips">
+              <span class="meta-chip" title="How often">
+                <ha-icon icon="mdi:repeat"></ha-icon>${chore.frequency}
+              </span>
+              <span class="meta-chip" title="Points">
+                <ha-icon icon="mdi:star-outline"></ha-icon>${pointsLabel}
+              </span>
+              ${categoryName
+                ? html`<span class="meta-chip" title="Category">
+                    <ha-icon icon="mdi:shape-outline"></ha-icon>${categoryName}
+                  </span>`
+                : nothing}
+              ${chore.suggestedDuration
+                ? html`<span class="meta-chip" title="Typical time">
+                    <ha-icon icon="mdi:clock-outline"></ha-icon>~${formatDuration(
+                      chore.suggestedDuration
+                    )}
+                  </span>`
+                : nothing}
+            </div>
+            ${chore.description
+              ? html`<div class="description">${chore.description}</div>`
+              : nothing}
+        </div>
         <div class="assignee-list">
           ${chore.assignees
             .filter((a) => !this._bulkUser || a.assignee === this._bulkUser)
-            .map(
-              (a) => html`
-                <div class="assignee-row ${a.state === "Active" ? "active-row" : ""}">
-                  <span class="assignee-name">${this._displayName(a.assignee)}</span>
-                  ${a.points !== chore.points
-                    ? html`<span class="points-override-badge" title="Point override"
-                        >${a.points}pt</span
-                      >`
-                    : nothing}
-                  <span class="state-chip ${this._choreStateClass(a.state)}"
-                    >${a.state}</span
-                  >
-                  ${a.state === "Active" ? this._renderActivityClock(a) : nothing}
-                  <div class="row-actions">
+            .map((a) => this._renderChoreAssigneeRow(chore, a))}
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * One person's row on a chore card: their status, one obvious next-step
+   * button for the current state, and a "more" menu for everything else.
+   */
+  private _renderChoreAssigneeRow(chore: ChoreDefinition, a: ChoreAssigneeStatus) {
+    const menuKey = `${chore.slug}:${a.assignee}`;
+    const who = a.assignee;
+    const request = () => this._markChore(chore.slug, who, "mark_pending");
+    const complete = () => this._markChore(chore.slug, who, "mark_complete");
+    const clear = () => this._markChore(chore.slug, who, "mark_not_requested");
+
+    // The single most likely next step for this state.
+    const primary: { label: string; icon: string; run: () => unknown; title?: string } =
+      a.state === "Not Requested"
+        ? { label: "Request", icon: "mdi:plus-circle-outline", run: request }
+        : a.state === "Complete"
+          ? {
+              label: "Clear now",
+              icon: "mdi:flag-checkered",
+              run: () => this._finalizeOne(chore.slug, who),
+              title: "Finish up and reset it now, instead of waiting for auto-clear",
+            }
+          : { label: "Mark done", icon: "mdi:check-circle-outline", run: complete };
+
+    return html`
+      <div class="assignee-row ${a.state === "Active" ? "active-row" : ""}">
+        <span class="assignee-name">${this._displayName(a.assignee)}</span>
+        ${a.points !== chore.points
+          ? html`<span class="points-override-badge" title="Custom points for this person"
+              >${a.points}pt</span
+            >`
+          : nothing}
+        <span class="state-chip ${this._choreStateClass(a.state)}"
+          >${CHORE_STATE_LABELS[a.state] ?? a.state}</span
+        >
+        ${a.state === "Active" ? this._renderActivityClock(a) : nothing}
+        <div class="row-actions">
+          <button
+            class="action-chip primary-action"
+            title=${primary.title ?? primary.label}
+            @click=${primary.run}
+          >
+            <ha-icon icon=${primary.icon}></ha-icon>
+            <span>${primary.label}</span>
+          </button>
+          <div class="menu-wrap">
+            <button
+              class="icon-button"
+              title="More actions"
+              aria-haspopup="menu"
+              @click=${() => this._toggleMenu(menuKey)}
+            >
+              <ha-icon icon="mdi:dots-vertical"></ha-icon>
+            </button>
+            ${this._openMenu === menuKey
+              ? html`
+                  <div class="menu menu-right" role="menu">
                     <button
-                      class="icon-button"
-                      title="Request"
-                      ?disabled=${a.state === "Pending"}
-                      @click=${() =>
-                        this._markChore(chore.slug, a.assignee, "mark_pending")}
-                    >
-                      <ha-icon icon="mdi:plus-circle-outline"></ha-icon>
-                    </button>
-                    <button
-                      class="icon-button"
-                      title=${a.state === "Active" ? "Restart timer" : "Start (mark active)"}
-                      @click=${() => this._openStartDialog(chore, a.assignee)}
+                      class="menu-item"
+                      @click=${() => {
+                        this._closeMenu();
+                        this._openStartDialog(chore, a.assignee);
+                      }}
                     >
                       <ha-icon icon="mdi:timer-play-outline"></ha-icon>
+                      <span>${a.state === "Active" ? "Restart timer" : "Start with a timer"}</span>
                     </button>
-                    <button
-                      class="icon-button"
-                      title="Complete"
-                      ?disabled=${a.state === "Complete"}
-                      @click=${() =>
-                        this._markChore(chore.slug, a.assignee, "mark_complete")}
-                    >
-                      <ha-icon icon="mdi:check-circle-outline"></ha-icon>
-                    </button>
-                    <button
-                      class="icon-button"
-                      title="Clear"
-                      ?disabled=${a.state === "Not Requested"}
-                      @click=${() =>
-                        this._markChore(
-                          chore.slug,
-                          a.assignee,
-                          "mark_not_requested"
-                        )}
-                    >
-                      <ha-icon icon="mdi:close-circle-outline"></ha-icon>
-                    </button>
-                    <button
-                      class="icon-button"
-                      title="Finalize now (instead of waiting for auto-finalize)"
-                      ?disabled=${a.state !== "Complete"}
-                      @click=${() => this._finalizeOne(chore.slug, a.assignee)}
-                    >
-                      <ha-icon icon="mdi:flag-checkered"></ha-icon>
-                    </button>
+                    ${a.state !== "Pending" && primary.label !== "Request"
+                      ? html`<button class="menu-item" @click=${() => (this._closeMenu(), request())}>
+                          <ha-icon icon="mdi:plus-circle-outline"></ha-icon>
+                          <span>Request it</span>
+                        </button>`
+                      : nothing}
+                    ${a.state !== "Complete" && primary.label !== "Mark done"
+                      ? html`<button class="menu-item" @click=${() => (this._closeMenu(), complete())}>
+                          <ha-icon icon="mdi:check-circle-outline"></ha-icon>
+                          <span>Mark done</span>
+                        </button>`
+                      : nothing}
+                    ${a.state !== "Not Requested"
+                      ? html`<button class="menu-item" @click=${() => (this._closeMenu(), clear())}>
+                          <ha-icon icon="mdi:close-circle-outline"></ha-icon>
+                          <span>
+                            Not needed today
+                            <small>Take it off their list</small>
+                          </span>
+                        </button>`
+                      : nothing}
                   </div>
-                </div>
-              `
-            )}
+                `
+              : nothing}
+          </div>
         </div>
       </div>
     `;
@@ -713,10 +857,19 @@ export class SimpleChoresPanel extends LitElement {
         <button class="primary" @click=${this._openCreatePrivilege}>
           <ha-icon icon="mdi:plus"></ha-icon> New privilege
         </button>
+        <span class="hint">
+          Privileges are rewards, like screen time, that people earn by doing
+          their chores.
+        </span>
       </div>
 
       ${privileges.length === 0
-        ? html`<p class="empty">No privileges yet. Create one to get started.</p>`
+        ? html`<p class="empty">
+            No privileges yet. Create one to get started.<br />
+            <button class="primary" @click=${this._openCreatePrivilege}>
+              <ha-icon icon="mdi:plus"></ha-icon> Add your first privilege
+            </button>
+          </p>`
         : html`<div class="card-grid">
             ${privileges.map((p) => this._renderPrivilegeCard(p, chores, assignees))}
           </div>`}
@@ -729,21 +882,16 @@ export class SimpleChoresPanel extends LitElement {
     assignees: string[]
   ) {
     void assignees; // reserved for future per-card assignee suggestions
-    const linkedChoreNames = privilege.linkedChores.map(
-      (slug) => chores.find((c) => c.slug === slug)?.name ?? slug
-    );
+    const linked = privilege.linkedChores.map((slug) => ({
+      slug,
+      name: chores.find((c) => c.slug === slug)?.name ?? slug,
+    }));
     return html`
       <div class="card">
         <div class="card-header">
           <ha-icon .icon=${privilege.icon || DEFAULT_PRIVILEGE_ICON}></ha-icon>
           <div class="card-title">
             <div class="name">${privilege.name}</div>
-            <div class="meta">
-              ${privilege.behavior}
-              ${linkedChoreNames.length
-                ? html` · linked: ${linkedChoreNames.join(", ")}`
-                : html` · linked: all requested chores`}
-            </div>
           </div>
           <div class="card-actions">
             <button
@@ -762,164 +910,138 @@ export class SimpleChoresPanel extends LitElement {
             </button>
           </div>
         </div>
+        <div class="card-details">
+            <div class="description">
+              ${privilege.behavior === "manual"
+                ? "You turn this on and off yourself."
+                : linked.length
+                  ? "Earned by finishing:"
+                  : "Earned by finishing every chore that's been requested."}
+            </div>
+            ${privilege.behavior === "automatic" && linked.length
+              ? html`<div class="meta-chips">
+                  ${linked.map(
+                    (c) => html`<span class="meta-chip">${c.name}</span>`
+                  )}
+                </div>`
+              : nothing}
+        </div>
         <div class="assignee-list">
-          ${privilege.assignees.map((a) => {
-            const isTemp = a.state === "Temporarily Disabled";
-            const reasonKey = this._disableReasonKey(privilege.slug, a.assignee);
-            return html`
-              <div class="assignee-row privilege-row">
-                <div class="assignee-main">
-                  <span class="assignee-name">${this._displayName(a.assignee)}</span>
-                  <span class="state-chip ${this._privilegeStateClass(a.state)}">
-                    ${a.state}${isTemp && a.disableUntil
-                      ? html`<span
-                          class="until-date ${this._untilFlash[reasonKey]
-                            ? "until-flash"
-                            : ""}"
-                        >
-                          (${this._formatUntil(a.disableUntil)})</span
-                        >`
-                      : nothing}
-                  </span>
-                  ${privilege.behavior === "manual"
-                    ? html`
-                        <div class="row-actions">
-                          <button
-                            class="action-chip"
-                            title="Enable"
-                            ?disabled=${a.state === "Enabled"}
-                            @click=${() =>
-                              this._call(SERVICE_DOMAIN, "enable_privilege", {
-                                user: a.assignee,
-                                privilege_slug: privilege.slug,
-                              })}
-                          >
-                            <ha-icon icon="mdi:check-circle-outline"></ha-icon>
-                            <span>Enable</span>
-                          </button>
-                          <button
-                            class="action-chip"
-                            title="Disable"
-                            ?disabled=${a.state === "Disabled"}
-                            @click=${() =>
-                              this._call(SERVICE_DOMAIN, "disable_privilege", {
-                                user: a.assignee,
-                                privilege_slug: privilege.slug,
-                              })}
-                          >
-                            <ha-icon icon="mdi:close-circle-outline"></ha-icon>
-                            <span>Disable</span>
-                          </button>
-                        </div>
-                      `
-                    : nothing}
-                </div>
-                <div class="block-steppers">
-                  <span class="block-steppers-label">Temporary block</span>
-                  <input
-                    type="text"
-                    class="disable-reason-input"
-                    placeholder="Reason (optional)"
-                    .value=${this._disableReasonInput[reasonKey] ?? a.disableReason ?? ""}
-                    @input=${(e: Event) => {
-                      this._disableReasonInput = {
-                        ...this._disableReasonInput,
-                        [reasonKey]: (e.target as HTMLInputElement).value,
-                      };
-                    }}
-                    @keydown=${(e: KeyboardEvent) => {
-                      if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-                    }}
-                    @blur=${() => {
-                      if (isTemp) {
-                        this._saveDisableReason(
-                          privilege.slug,
-                          a.assignee,
-                          a.disableReason
-                        );
-                      }
-                    }}
-                  />
-                  <div class="block-stepper-buttons">
-                    ${this._renderBlockStepper(
-                      "1h",
-                      isTemp,
-                      () =>
-                        this._adjustTemporaryDisable(privilege.slug, a.assignee, -60),
-                      () =>
-                        this._addTemporaryDisable(
-                          privilege.slug,
-                          a.assignee,
-                          isTemp,
-                          60,
-                          reasonKey
-                        )
-                    )}
-                    ${this._renderBlockStepper(
-                      "1d",
-                      isTemp,
-                      () =>
-                        this._adjustTemporaryDisable(
-                          privilege.slug,
-                          a.assignee,
-                          -1440
-                        ),
-                      () =>
-                        this._addTemporaryDisable(
-                          privilege.slug,
-                          a.assignee,
-                          isTemp,
-                          1440,
-                          reasonKey
-                        )
-                    )}
-                    <button
-                      class="action-chip"
-                      title="Clear the block now"
-                      ?disabled=${!isTemp}
-                      @click=${() =>
-                        this._clearTemporaryDisable(privilege.slug, a.assignee)}
-                    >
-                      <ha-icon icon="mdi:backspace-outline"></ha-icon>
-                      <span>Clear</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            `;
-          })}
+          ${privilege.assignees.map((a) =>
+            this._renderPrivilegeRow(privilege, a, chores)
+          )}
         </div>
       </div>
     `;
   }
 
-  /**
-   * A single stepper for adjusting a privilege's temporary block by a fixed
-   * unit (e.g. "1h" or "1d") - a minus button, the unit, and a plus button
-   * inside one bordered pill, matching how Home Assistant renders its own
-   * number/counter steppers.
-   */
-  private _renderBlockStepper(
-    unit: string,
-    canShorten: boolean,
-    onShorten: () => unknown,
-    onExtend: () => unknown
+  private _renderPrivilegeRow(
+    privilege: PrivilegeDefinition,
+    a: PrivilegeAssigneeStatus,
+    chores: ChoreDefinition[]
   ) {
+    const isTemp = a.state === "Temporarily Disabled";
+    const reasonKey = this._disableReasonKey(privilege.slug, a.assignee);
+    const manual = privilege.behavior === "manual";
+    const progress =
+      a.state === "Disabled" && !manual
+        ? privilegeProgress(privilege, a.assignee, chores)
+        : null;
+
+    const pill = isTemp
+      ? html`<ha-icon icon="mdi:cancel"></ha-icon>Blocked${a.disableUntil
+          ? html` <span
+              class="until-date ${this._untilFlash[reasonKey] ? "until-flash" : ""}"
+              >${formatUntil(a.disableUntil)}</span
+            >`
+          : nothing}${a.disableReason ? html`: ${a.disableReason}` : nothing}`
+      : a.state === "Enabled"
+        ? html`<ha-icon icon="mdi:check-circle-outline"></ha-icon>Allowed`
+        : manual
+          ? html`<ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>Turned off`
+          : html`<ha-icon icon="mdi:progress-clock"></ha-icon>Not earned yet`;
+
     return html`
-      <div class="stepper">
-        <button
-          title="Shorten the block by ${unit}"
-          ?disabled=${!canShorten}
-          @click=${onShorten}
-        >
-          <ha-icon icon="mdi:minus"></ha-icon>
-        </button>
-        <span class="stepper-unit">${unit}</span>
-        <button title="Extend the block by ${unit}" @click=${onExtend}>
-          <ha-icon icon="mdi:plus"></ha-icon>
-        </button>
+      <div class="assignee-row privilege-row">
+        <div class="assignee-main">
+          <span class="assignee-name">${this._displayName(a.assignee)}</span>
+          <span class="state-chip with-icon ${this._privilegeStateClass(a.state)}"
+            >${pill}</span
+          >
+          ${progress
+            ? html`<span class="progress-text"
+                >${progress.done} of ${progress.total} chore${progress.total === 1
+                  ? ""
+                  : "s"} done</span
+              >`
+            : nothing}
+          <div class="row-actions">
+            ${manual && !isTemp
+              ? html`<button
+                  class="action-chip"
+                  @click=${() => this._setManualPrivilege(privilege, a.assignee, a.state !== "Enabled")}
+                >
+                  <ha-icon
+                    icon=${a.state === "Enabled"
+                      ? "mdi:toggle-switch-off-outline"
+                      : "mdi:toggle-switch"}
+                  ></ha-icon>
+                  <span>${a.state === "Enabled" ? "Turn off" : "Turn on"}</span>
+                </button>`
+              : nothing}
+            ${isTemp
+              ? html`<button
+                  class="action-chip primary-action"
+                  title="Change the end time or reason, or unblock"
+                  @click=${() => this._openBlockModal(privilege, a.assignee)}
+                >
+                  <ha-icon icon="mdi:pencil-outline"></ha-icon>
+                  <span>Edit block</span>
+                </button>`
+              : html`<button
+                  class="action-chip"
+                  title="Block this privilege for a while"
+                  @click=${() => this._openBlockModal(privilege, a.assignee)}
+                >
+                  <ha-icon icon="mdi:cancel"></ha-icon>
+                  <span>Block…</span>
+                </button>`}
+          </div>
+        </div>
       </div>
     `;
+  }
+
+  private async _setManualPrivilege(
+    privilege: PrivilegeDefinition,
+    user: string,
+    enable: boolean
+  ) {
+    const ok = await this._call(
+      SERVICE_DOMAIN,
+      enable ? "enable_privilege" : "disable_privilege",
+      { user, privilege_slug: privilege.slug }
+    );
+    if (ok) this._notify(enable ? "Turned on ✓" : "Turned off ✓");
+  }
+
+  private _openBlockModal(privilege: PrivilegeDefinition, assignee: string) {
+    this._error = null;
+    this._closeBlockModal();
+    const modal = document.createElement(
+      "simple-chores-privilege-block-dialog"
+    ) as SimpleChoresPrivilegeBlockDialog;
+    modal.assignee = assignee;
+    modal.slug = privilege.slug;
+    modal.hass = this.hass;
+    modal.addEventListener("closed", () => this._closeBlockModal());
+    document.body.appendChild(modal);
+    this._blockModal = modal;
+  }
+
+  private _closeBlockModal() {
+    this._blockModal?.remove();
+    this._blockModal = undefined;
   }
 
   private _privilegeStateClass(state: string): string {
@@ -929,21 +1051,6 @@ export class SimpleChoresPanel extends LitElement {
     // yet, or a manual privilege simply switched off) gets orange/yellow.
     if (state === "Temporarily Disabled") return "state-bad";
     return "state-warn";
-  }
-
-  private _formatUntil(iso: string): string {
-    try {
-      const date = new Date(iso);
-      const now = new Date();
-      const sameDay = date.toDateString() === now.toDateString();
-      const time = date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-      return sameDay ? `until ${time}` : `until ${date.toLocaleDateString()} ${time}`;
-    } catch {
-      return "";
-    }
   }
 
   // --- Categories tab --------------------------------------------------
@@ -960,7 +1067,11 @@ export class SimpleChoresPanel extends LitElement {
 
       ${categories.length === 0
         ? html`<p class="empty">
-            No categories yet. Create one, then assign it to chores.
+            No categories yet. Categories group chores (like Kitchen or
+            Bedroom) so you can filter and manage them together.<br />
+            <button class="primary" @click=${this._openCreateCategory}>
+              <ha-icon icon="mdi:plus"></ha-icon> Add your first category
+            </button>
           </p>`
         : html`<div class="card-grid">
             ${categories.map((category) => this._renderCategoryCard(category))}
@@ -998,7 +1109,7 @@ export class SimpleChoresPanel extends LitElement {
         <div class="row-actions category-actions">
           <button
             class="action-chip"
-            title="Mark every chore in this category pending"
+            title="Request every chore in this category"
             @click=${() => this._categoryAction(category.slug, "mark_pending_by_category")}
           >
             <ha-icon icon="mdi:plus-circle-outline"></ha-icon>
@@ -1006,24 +1117,24 @@ export class SimpleChoresPanel extends LitElement {
           </button>
           <button
             class="action-chip"
-            title="Mark every chore in this category complete"
+            title="Mark every chore in this category as done"
             @click=${() => this._categoryAction(category.slug, "mark_complete_by_category")}
           >
             <ha-icon icon="mdi:check-circle-outline"></ha-icon>
-            <span>Complete</span>
+            <span>Mark done</span>
           </button>
           <button
             class="action-chip"
-            title="Mark every chore in this category not requested"
+            title="Take every chore in this category off the list"
             @click=${() =>
               this._categoryAction(category.slug, "mark_not_requested_by_category")}
           >
             <ha-icon icon="mdi:close-circle-outline"></ha-icon>
-            <span>Clear</span>
+            <span>Not needed</span>
           </button>
           <button
             class="action-chip"
-            title="Reset completed manual chores in this category to not requested, and count pending ones as missed"
+            title="Clear done chores in this category; chores still to do count as missed"
             @click=${() => this._categoryAction(category.slug, "finalize_by_category")}
           >
             <ha-icon icon="mdi:flag-checkered"></ha-icon>
@@ -1050,15 +1161,19 @@ export class SimpleChoresPanel extends LitElement {
       };
     }
     const draft = this._settingsDraft;
+    const dirty =
+      draft.autoFinalizeEnabled !== settings.autoFinalizeEnabled ||
+      draft.autoFinalizeDelayMinutes !== settings.autoFinalizeDelayMinutes ||
+      draft.newDayTime !== settings.newDayTime ||
+      draft.newWeekDay !== settings.newWeekDay ||
+      draft.newWeekTime !== settings.newWeekTime;
 
     return html`
       <div class="settings-section">
-        <h3>Auto-finalize</h3>
+        <h3>Tidy up finished chores</h3>
         <p class="hint">
-          A chore left Complete is automatically reset to Not Requested after
-          the delay below, so completed chores don't keep piling up on the
-          Chores tab and dashboards throughout the day. Points were already
-          awarded when the chore was completed, so this never changes them.
+          Once a chore is marked done, clear it from the list after a short
+          wait. Points are already awarded, so this never changes them.
         </p>
 
         <label class="checkbox-item settings-toggle">
@@ -1070,11 +1185,11 @@ export class SimpleChoresPanel extends LitElement {
               this.requestUpdate();
             }}
           />
-          Enable auto-finalize
+          Clear finished chores automatically
         </label>
 
         <label>
-          Delay (minutes)
+          Wait this many minutes first
           <input
             type="number"
             min="1"
@@ -1090,15 +1205,14 @@ export class SimpleChoresPanel extends LitElement {
       </div>
 
       <div class="settings-section">
-        <h3>Chore reset schedule</h3>
+        <h3>When does a new day start?</h3>
         <p class="hint">
-          Completed daily chores automatically reset to Pending at the time
-          below, starting a new day. Weekly chores work the same way, but
-          only reset on the chosen day of the week.
+          Daily chores come back at this time. Weekly chores come back at
+          the start of the chosen day.
         </p>
 
         <label>
-          New day start time
+          New day starts at
           <input
             type="time"
             step="1"
@@ -1111,7 +1225,7 @@ export class SimpleChoresPanel extends LitElement {
         </label>
 
         <label>
-          New week day
+          Week starts on
           <select
             .value=${draft.newWeekDay}
             @change=${(e: Event) => {
@@ -1128,7 +1242,7 @@ export class SimpleChoresPanel extends LitElement {
         </label>
 
         <label>
-          New week start time
+          Week starts at
           <input
             type="time"
             step="1"
@@ -1140,20 +1254,24 @@ export class SimpleChoresPanel extends LitElement {
           />
         </label>
 
-        <div class="actions-row">
-          <button
-            class="primary"
-            ?disabled=${this._busy}
-            @click=${() => this._saveSettings()}
-          >
-            Save
-          </button>
-          <button @click=${() => (this._settingsDraft = null)}>Reset</button>
-        </div>
       </div>
 
+      ${dirty
+        ? html`<div class="save-bar" role="status">
+            <span>You have unsaved changes</span>
+            <button @click=${() => (this._settingsDraft = null)}>Discard</button>
+            <button
+              class="primary"
+              ?disabled=${this._busy}
+              @click=${() => this._saveSettings()}
+            >
+              Save changes
+            </button>
+          </div>`
+        : nothing}
+
       <div class="danger-zone">
-        <h3>Danger zone</h3>
+        <h3>Danger zone: these can't be undone</h3>
         <div class="danger-zone-row">
           <div class="danger-zone-text">
             <div class="danger-zone-title">Reset points</div>
@@ -1196,7 +1314,10 @@ export class SimpleChoresPanel extends LitElement {
       new_week_time: draft.newWeekTime,
     });
 
-    if (ok) this._settingsDraft = null;
+    if (ok) {
+      this._settingsDraft = null;
+      this._notify("Settings saved ✓");
+    }
   }
 
   private _openResetPointsDialog = (assignees: string[]) => {
@@ -1908,118 +2029,128 @@ export class SimpleChoresPanel extends LitElement {
     const willRename =
       editing && previewSlug && previewSlug !== this._dialog!.original;
 
+    const FREQUENCY_HINTS: Record<ChoreFrequency, string> = {
+      daily: "Comes back every day",
+      weekly: "Comes back once a week",
+      manual: "Only when someone requests it",
+      once: "One time only, then it's removed",
+    };
+
     return html`
-      <label>
-        Name
-        <input
-          type="text"
-          .value=${draft.name}
-          @input=${(e: Event) => {
-            draft.name = (e.target as HTMLInputElement).value;
-            this.requestUpdate();
-          }}
-        />
-      </label>
-
-      <label>
-        Slug
-        <input
-          type="text"
-          .value=${draft.slug}
-          placeholder=${previewSlug || "auto-generated from name"}
-          @input=${(e: Event) => {
-            draft.slug = (e.target as HTMLInputElement).value;
-            this.requestUpdate();
-          }}
-        />
-        ${willRename
-          ? html`<span class="hint">Will be renamed to "${previewSlug}"</span>`
-          : editing
-            ? nothing
-            : html`<span class="hint">Will be saved as "${previewSlug}"</span>`}
-      </label>
-
-      <label>
-        Description
-        <input
-          type="text"
-          .value=${draft.description}
-          @input=${(e: Event) => {
-            draft.description = (e.target as HTMLInputElement).value;
-            this.requestUpdate();
-          }}
-        />
-      </label>
-
-      <div class="form-row">
+      <div class="form-section">
+        <h4>The basics</h4>
         <label>
-          Frequency
+          Name
+          <input
+            type="text"
+            placeholder="e.g. Unload the dishwasher"
+            .value=${draft.name}
+            @input=${(e: Event) => {
+              draft.name = (e.target as HTMLInputElement).value;
+              this.requestUpdate();
+            }}
+          />
+        </label>
+
+        <label>
+          Notes <span class="optional">(optional)</span>
+          <input
+            type="text"
+            .value=${draft.description}
+            @input=${(e: Event) => {
+              draft.description = (e.target as HTMLInputElement).value;
+              this.requestUpdate();
+            }}
+          />
+        </label>
+
+        <label>
+          Category
           <select
-            .value=${draft.frequency}
+            .value=${draft.category}
             @change=${(e: Event) => {
-              draft.frequency = (e.target as HTMLSelectElement)
-                .value as ChoreFrequency;
+              draft.category = (e.target as HTMLSelectElement).value;
               this.requestUpdate();
             }}
           >
-            ${CHORE_FREQUENCIES.map(
-              (f) => html`<option value=${f}>${f}</option>`
+            <option value=${UNCATEGORIZED} ?selected=${!draft.category}>
+              No category
+            </option>
+            ${categories.map(
+              (c) =>
+                html`<option value=${c.slug} ?selected=${c.slug === draft.category}>
+                  ${c.name}
+                </option>`
             )}
           </select>
         </label>
 
+        ${this._renderIconField(draft.icon, DEFAULT_CHORE_ICON, (icon) => {
+          draft.icon = icon;
+          this.requestUpdate();
+        })}
+      </div>
+
+      <div class="form-section">
+        <h4>When &amp; how much</h4>
+        <div class="form-row">
+          <label>
+            Repeats
+            <select
+              .value=${draft.frequency}
+              @change=${(e: Event) => {
+                draft.frequency = (e.target as HTMLSelectElement)
+                  .value as ChoreFrequency;
+                this.requestUpdate();
+              }}
+            >
+              ${CHORE_FREQUENCIES.map(
+                (f) =>
+                  html`<option value=${f} ?selected=${f === draft.frequency}>
+                    ${f[0].toUpperCase()}${f.slice(1)}
+                  </option>`
+              )}
+            </select>
+          </label>
+
+          <label>
+            Points earned
+            <input
+              type="number"
+              min="0"
+              .value=${String(draft.points)}
+              @input=${(e: Event) => {
+                draft.points = Number((e.target as HTMLInputElement).value) || 0;
+                this.requestUpdate();
+              }}
+            />
+          </label>
+        </div>
+        <span class="hint">${FREQUENCY_HINTS[draft.frequency]}</span>
+
         <label>
-          Points
+          Typical time in minutes <span class="optional">(optional)</span>
           <input
             type="number"
-            min="0"
-            .value=${String(draft.points)}
+            min="1"
+            max=${String(MAX_SUGGESTED_DURATION_MINUTES)}
+            placeholder="e.g. 15"
+            .value=${draft.suggestedDuration}
             @input=${(e: Event) => {
-              draft.points = Number((e.target as HTMLInputElement).value) || 0;
+              draft.suggestedDuration = (e.target as HTMLInputElement).value;
               this.requestUpdate();
             }}
           />
         </label>
       </div>
 
-      <label>
-        Suggested duration (minutes, optional)
-        <input
-          type="number"
-          min="1"
-          max=${String(MAX_SUGGESTED_DURATION_MINUTES)}
-          placeholder="None"
-          .value=${draft.suggestedDuration}
-          @input=${(e: Event) => {
-            draft.suggestedDuration = (e.target as HTMLInputElement).value;
-            this.requestUpdate();
-          }}
-        />
-      </label>
+      <div class="form-section">
+        <h4>Who does it</h4>
+        ${this._renderAssigneeEditor(draft, assignees)}
+        ${this._renderPointsByAssigneeEditor(draft)}
+      </div>
 
-      <label>
-        Category
-        <select
-          .value=${draft.category}
-          @change=${(e: Event) => {
-            draft.category = (e.target as HTMLSelectElement).value;
-            this.requestUpdate();
-          }}
-        >
-          <option value=${UNCATEGORIZED}>Uncategorized</option>
-          ${categories.map(
-            (c) => html`<option value=${c.slug}>${c.name}</option>`
-          )}
-        </select>
-      </label>
-
-      ${this._renderIconField(draft.icon, DEFAULT_CHORE_ICON, (icon) => {
-        draft.icon = icon;
-        this.requestUpdate();
-      })}
-
-      ${this._renderAssigneeEditor(draft, assignees)}
-      ${this._renderPointsByAssigneeEditor(draft)}
+      ${this._renderAdvanced(draft, editing, previewSlug, willRename)}
     `;
   }
 
@@ -2032,12 +2163,13 @@ export class SimpleChoresPanel extends LitElement {
   private _renderPointsByAssigneeEditor(draft: ChoreDraft) {
     if (draft.assignees.length === 0) return nothing;
 
+    const overridden = Object.keys(draft.pointsByAssignee).length;
     return html`
-      <label>
-        Points per assignee
+      <details class="points-details" ?open=${overridden > 0}>
+        <summary>Give different people different points</summary>
         <span class="hint"
-          >Leave matching the default above to use it; change a value to
-          reward that assignee differently for this chore.</span
+          >Each person earns the points above unless you change their
+          number here.</span
         >
         <div class="points-override-list">
           ${draft.assignees.map((name) => {
@@ -2066,7 +2198,7 @@ export class SimpleChoresPanel extends LitElement {
             `;
           })}
         </div>
-      </label>
+      </details>
     `;
   }
 
@@ -2090,80 +2222,105 @@ export class SimpleChoresPanel extends LitElement {
         />
       </label>
 
-      <label>
-        Slug
-        <input
-          type="text"
-          .value=${draft.slug}
-          placeholder=${previewSlug || "auto-generated from name"}
-          @input=${(e: Event) => {
-            draft.slug = (e.target as HTMLInputElement).value;
-            this.requestUpdate();
-          }}
-        />
-        ${willRename
-          ? html`<span class="hint">Will be renamed to "${previewSlug}"</span>`
-          : editing
-            ? nothing
-            : html`<span class="hint">Will be saved as "${previewSlug}"</span>`}
-      </label>
+      <div class="form-section">
+        <h4>How is it earned?</h4>
+        <div class="radio-group">
+          <label class="radio-item">
+            <input
+              type="radio"
+              name="privilege-behavior"
+              .checked=${draft.behavior === "automatic"}
+              @change=${() => {
+                draft.behavior = "automatic";
+                this.requestUpdate();
+              }}
+            />
+            <span>
+              <strong>Automatically</strong>
+              <small>Allowed once the chores below are done</small>
+            </span>
+          </label>
+          <label class="radio-item">
+            <input
+              type="radio"
+              name="privilege-behavior"
+              .checked=${draft.behavior === "manual"}
+              @change=${() => {
+                draft.behavior = "manual";
+                this.requestUpdate();
+              }}
+            />
+            <span>
+              <strong>Manually</strong>
+              <small>You turn it on and off yourself</small>
+            </span>
+          </label>
+        </div>
 
-      <label>
-        Behavior
-        <select
-          .value=${draft.behavior}
-          @change=${(e: Event) => {
-            draft.behavior = (e.target as HTMLSelectElement)
-              .value as PrivilegeBehavior;
-            this.requestUpdate();
-          }}
-        >
-          ${PRIVILEGE_BEHAVIORS.map(
-            (b) => html`<option value=${b}>${b}</option>`
-          )}
-        </select>
-        <span class="hint"
-          >Automatic privileges turn on when their linked chores are
-          complete. Manual ones are only toggled by an admin.</span
-        >
-      </label>
+        ${draft.behavior === "automatic"
+          ? html`
+              <div class="radio-group">
+                <label class="radio-item">
+                  <input
+                    type="radio"
+                    name="privilege-linked"
+                    .checked=${this._linkedMode === "all"}
+                    @change=${() => (this._linkedMode = "all")}
+                  />
+                  <span>
+                    <strong>All requested chores</strong>
+                    <small>Whatever is on their list that day</small>
+                  </span>
+                </label>
+                <label class="radio-item">
+                  <input
+                    type="radio"
+                    name="privilege-linked"
+                    .checked=${this._linkedMode === "specific"}
+                    @change=${() => (this._linkedMode = "specific")}
+                  />
+                  <span>
+                    <strong>Only certain chores</strong>
+                    <small>Pick which ones below</small>
+                  </span>
+                </label>
+              </div>
+              ${this._linkedMode === "specific"
+                ? html`<div class="checkbox-list">
+                    ${chores.length === 0
+                      ? html`<span class="hint">No chores defined yet.</span>`
+                      : chores.map(
+                          (c) => html`
+                            <label class="checkbox-item">
+                              <input
+                                type="checkbox"
+                                .checked=${draft.linkedChores.includes(c.slug)}
+                                @change=${(e: Event) => {
+                                  const checked = (e.target as HTMLInputElement)
+                                    .checked;
+                                  draft.linkedChores = checked
+                                    ? [...draft.linkedChores, c.slug]
+                                    : draft.linkedChores.filter((s) => s !== c.slug);
+                                  this.requestUpdate();
+                                }}
+                              />
+                              ${c.name}
+                            </label>
+                          `
+                        )}
+                  </div>`
+                : nothing}
+            `
+          : nothing}
+      </div>
 
       ${this._renderIconField(draft.icon, DEFAULT_PRIVILEGE_ICON, (icon) => {
         draft.icon = icon;
         this.requestUpdate();
       })}
 
-      <label>
-        Linked chores
-        <span class="hint"
-          >Leave all unchecked to require every requested chore to be
-          complete instead of a specific list.</span
-        >
-        <div class="checkbox-list">
-          ${chores.length === 0
-            ? html`<span class="hint">No chores defined yet.</span>`
-            : chores.map(
-                (c) => html`
-                  <label class="checkbox-item">
-                    <input
-                      type="checkbox"
-                      .checked=${draft.linkedChores.includes(c.slug)}
-                      @change=${(e: Event) => {
-                        const checked = (e.target as HTMLInputElement).checked;
-                        draft.linkedChores = checked
-                          ? [...draft.linkedChores, c.slug]
-                          : draft.linkedChores.filter((s) => s !== c.slug);
-                        this.requestUpdate();
-                      }}
-                    />
-                    ${c.name}
-                  </label>
-                `
-              )}
-        </div>
-      </label>
-
       ${this._renderAssigneeEditor(draft, assignees)}
+      ${this._renderAdvanced(draft, editing, previewSlug, willRename)}
     `;
   }
 
@@ -2187,28 +2344,65 @@ export class SimpleChoresPanel extends LitElement {
         />
       </label>
 
-      <label>
-        Slug
-        <input
-          type="text"
-          .value=${draft.slug}
-          placeholder=${previewSlug || "auto-generated from name"}
-          @input=${(e: Event) => {
-            draft.slug = (e.target as HTMLInputElement).value;
-            this.requestUpdate();
-          }}
-        />
-        ${willRename
-          ? html`<span class="hint">Will be renamed to "${previewSlug}"</span>`
-          : editing
-            ? nothing
-            : html`<span class="hint">Will be saved as "${previewSlug}"</span>`}
-      </label>
+      ${this._renderAdvanced(draft, editing, previewSlug, willRename)}
 
       ${this._renderIconField(draft.icon, DEFAULT_CATEGORY_ICON, (icon) => {
         draft.icon = icon;
         this.requestUpdate();
       })}
+    `;
+  }
+
+  /**
+   * Collapsed-by-default "Advanced" section holding the technical ID (slug),
+   * which is auto-generated from the name and rarely needs touching.
+   */
+  private _renderAdvanced(
+    draft: { slug: string },
+    editing: boolean,
+    previewSlug: string,
+    willRename: boolean | string
+  ) {
+    return html`
+      <div class="advanced">
+        <button
+          type="button"
+          class="link-button"
+          aria-expanded=${this._showAdvanced ? "true" : "false"}
+          @click=${() => (this._showAdvanced = !this._showAdvanced)}
+        >
+          <ha-icon
+            icon=${this._showAdvanced ? "mdi:chevron-down" : "mdi:chevron-right"}
+          ></ha-icon>
+          Advanced
+        </button>
+        ${this._showAdvanced
+          ? html`
+              <label>
+                Internal ID
+                <input
+                  type="text"
+                  .value=${draft.slug}
+                  placeholder=${previewSlug || "made from the name"}
+                  @input=${(e: Event) => {
+                    draft.slug = (e.target as HTMLInputElement).value;
+                    this.requestUpdate();
+                  }}
+                />
+                ${willRename
+                  ? html`<span class="hint">Will be renamed to "${previewSlug}"</span>`
+                  : editing
+                    ? html`<span class="hint">
+                        Used by automations. Changing it renames the entity IDs.
+                      </span>`
+                    : html`<span class="hint">
+                        Will be saved as "${previewSlug}". It's made from the
+                        name, so you can normally leave this alone.
+                      </span>`}
+              </label>
+            `
+          : nothing}
+      </div>
     `;
   }
 
@@ -2239,7 +2433,7 @@ export class SimpleChoresPanel extends LitElement {
   ) {
     return html`
       <label>
-        Assignees
+        Who is this for?
         <div class="chip-list">
           ${draft.assignees.map(
             (name) => html`
@@ -2260,7 +2454,7 @@ export class SimpleChoresPanel extends LitElement {
           <input
             type="text"
             list="simple-chores-known-assignees"
-            placeholder="Add assignee, press Enter"
+            placeholder="Type a name, press Enter"
             @keydown=${(e: KeyboardEvent) => this._onAssigneeKeydown(e, draft)}
             @blur=${(e: FocusEvent) =>
               this._commitAssigneeInput(e.target as HTMLInputElement, draft)}
@@ -2319,11 +2513,13 @@ export class SimpleChoresPanel extends LitElement {
 
   private _openCreatePrivilege = () => {
     this._error = null;
+    this._linkedMode = "all";
     this._dialog = { kind: "privilege", draft: emptyPrivilegeDraft() };
   };
 
   private _openEditPrivilege(privilege: PrivilegeDefinition) {
     this._error = null;
+    this._linkedMode = privilege.linkedChores.length ? "specific" : "all";
     this._dialog = {
       kind: "privilege",
       original: privilege.slug,
@@ -2377,30 +2573,81 @@ export class SimpleChoresPanel extends LitElement {
     }
   }
 
-  private _markChore(
+  private async _markChore(
     slug: string,
     user: string,
     service: "mark_complete" | "mark_pending" | "mark_not_requested"
   ) {
-    return this._call(SERVICE_DOMAIN, service, { chore_slug: slug, user });
+    const ok = await this._call(SERVICE_DOMAIN, service, { chore_slug: slug, user });
+    if (ok) {
+      this._notify(
+        service === "mark_complete"
+          ? "Marked as done ✓"
+          : service === "mark_pending"
+            ? "Requested ✓"
+            : "Taken off the list ✓"
+      );
+    }
+    return ok;
   }
 
   /**
    * Immediately finalize one completed chore for one assignee - the same
    * reset auto-finalize performs after its delay, triggered on demand.
    */
-  private _finalizeOne(slug: string, user: string) {
-    return this._call(SERVICE_DOMAIN, "finalize_one", { chore_slug: slug, user });
+  private async _finalizeOne(slug: string, user: string) {
+    const ok = await this._call(SERVICE_DOMAIN, "finalize_one", {
+      chore_slug: slug,
+      user,
+    });
+    if (ok) this._notify("Cleared ✓");
+    return ok;
   }
 
-  private _resetCompleted() {
-    const data = this._bulkUser ? { user: this._bulkUser } : {};
-    return this._call(SERVICE_DOMAIN, "reset_completed", data);
+  private _scopeLabel(): string {
+    return this._bulkUser ? this._displayName(this._bulkUser) : "everyone";
   }
 
-  private _startNewDay() {
+  private async _resetCompleted(chores: ChoreDefinition[]) {
+    this._closeMenu();
+    const done = chores.reduce(
+      (n, c) =>
+        n +
+        c.assignees.filter(
+          (a) => a.state === "Complete" && (!this._bulkUser || a.assignee === this._bulkUser)
+        ).length,
+      0
+    );
+    if (done === 0) {
+      this._notify("Nothing is marked done right now");
+      return;
+    }
+    if (
+      !confirm(
+        `Clear ${done} completed chore${done === 1 ? "" : "s"} for ${this._scopeLabel()}? They'll go back to "not needed".`
+      )
+    ) {
+      return;
+    }
     const data = this._bulkUser ? { user: this._bulkUser } : {};
-    return this._call(SERVICE_DOMAIN, "start_new_day", data);
+    if (await this._call(SERVICE_DOMAIN, "reset_completed", data)) {
+      this._notify("Completed chores cleared ✓");
+    }
+  }
+
+  private async _startNewDay() {
+    this._closeMenu();
+    if (
+      !confirm(
+        `Start a new day for ${this._scopeLabel()}? Chores marked done earn their points and are reset; chores still to do count as missed.`
+      )
+    ) {
+      return;
+    }
+    const data = this._bulkUser ? { user: this._bulkUser } : {};
+    if (await this._call(SERVICE_DOMAIN, "start_new_day", data)) {
+      this._notify("New day started ✓");
+    }
   }
 
   private _categoryAction(
@@ -2411,11 +2658,15 @@ export class SimpleChoresPanel extends LitElement {
       | "mark_not_requested_by_category"
       | "finalize_by_category"
   ) {
+    this._closeMenu();
     const data = {
       category_slug: categorySlug,
       ...(this._bulkUser ? { user: this._bulkUser } : {}),
     };
-    return this._call(SERVICE_DOMAIN, service, data);
+    return this._call(SERVICE_DOMAIN, service, data).then((ok) => {
+      if (ok) this._notify("Done ✓");
+      return ok;
+    });
   }
 
   private async _deleteChore(chore: ChoreDefinition) {
@@ -2455,113 +2706,9 @@ export class SimpleChoresPanel extends LitElement {
     await this._call(SERVICE_DOMAIN, "delete_category", { slug: category.slug });
   }
 
-  /** Key into `_disableReasonInput` for a given privilege/assignee row. */
+  /** Key identifying one privilege/assignee row (for the "until" flash). */
   private _disableReasonKey(slug: string, user: string): string {
     return `${slug}:${user}`;
-  }
-
-  /**
-   * The row's edited-but-not-yet-confirmed-saved reason text, or `undefined`
-   * if the user hasn't touched the field this render (in which case callers
-   * should leave whatever reason is already stored alone).
-   */
-  private _pendingReason(reasonKey: string): string | undefined {
-    if (!Object.hasOwn(this._disableReasonInput, reasonKey)) return undefined;
-    return this._disableReasonInput[reasonKey].trim();
-  }
-
-  private async _addTemporaryDisable(
-    slug: string,
-    user: string,
-    alreadyTemporary: boolean,
-    minutes: number,
-    reasonKey: string
-  ) {
-    const reason = this._pendingReason(reasonKey);
-    const ok = await this._call(
-      SERVICE_DOMAIN,
-      alreadyTemporary ? "adjust_temporary_disable" : "temporarily_disable_privilege",
-      {
-        user,
-        privilege_slug: slug,
-        ...(alreadyTemporary ? { adjustment: minutes } : { duration: minutes }),
-        ...(reason !== undefined ? { reason } : {}),
-      }
-    );
-    if (ok && reason !== undefined) {
-      const { [reasonKey]: _discard, ...rest } = this._disableReasonInput;
-      this._disableReasonInput = rest;
-    }
-  }
-
-  /**
-   * Nudge an in-progress block's end time by `adjustmentMinutes` (negative to
-   * shorten it, positive to extend it), via the existing
-   * `adjust_temporary_disable` service. Only meaningful while the privilege
-   * is already temporarily disabled - callers should disable the triggering
-   * button otherwise, since the service just warns and no-ops. Carries along
-   * any edited-but-unsaved reason, same as extending via `_addTemporaryDisable`.
-   */
-  private async _adjustTemporaryDisable(
-    slug: string,
-    user: string,
-    adjustmentMinutes: number
-  ) {
-    const reasonKey = this._disableReasonKey(slug, user);
-    const reason = this._pendingReason(reasonKey);
-    const ok = await this._call(SERVICE_DOMAIN, "adjust_temporary_disable", {
-      user,
-      privilege_slug: slug,
-      adjustment: adjustmentMinutes,
-      ...(reason !== undefined ? { reason } : {}),
-    });
-    if (ok && reason !== undefined) {
-      const { [reasonKey]: _discard, ...rest } = this._disableReasonInput;
-      this._disableReasonInput = rest;
-    }
-  }
-
-  /**
-   * Save an edited reason on an already-blocked privilege without changing
-   * its duration, via a zero-minute `adjust_temporary_disable` adjustment.
-   * Fired on blur/Enter so editing the reason text doesn't require also
-   * touching a stepper. No-ops if the field wasn't actually changed.
-   */
-  private async _saveDisableReason(
-    slug: string,
-    user: string,
-    originalReason: string | undefined
-  ) {
-    const reasonKey = this._disableReasonKey(slug, user);
-    const reason = this._pendingReason(reasonKey);
-    if (reason === undefined || reason === (originalReason ?? "")) return;
-    const ok = await this._call(SERVICE_DOMAIN, "adjust_temporary_disable", {
-      user,
-      privilege_slug: slug,
-      adjustment: 0,
-      reason,
-    });
-    if (ok) {
-      const { [reasonKey]: _discard, ...rest } = this._disableReasonInput;
-      this._disableReasonInput = rest;
-    }
-  }
-
-  /**
-   * End a temporary block immediately, via `clear_temporary_disable`. The
-   * privilege is restored to what it was right before the block (or
-   * recomputed from linked chores, for automatic-behavior privileges).
-   */
-  private async _clearTemporaryDisable(slug: string, user: string) {
-    const ok = await this._call(SERVICE_DOMAIN, "clear_temporary_disable", {
-      user,
-      privilege_slug: slug,
-    });
-    if (ok) {
-      const reasonKey = this._disableReasonKey(slug, user);
-      const { [reasonKey]: _discard, ...rest } = this._disableReasonInput;
-      this._disableReasonInput = rest;
-    }
   }
 
   private async _saveChoreDialog() {
@@ -2654,7 +2801,15 @@ export class SimpleChoresPanel extends LitElement {
     }
 
     const assignees = draft.assignees.join(",");
-    const linkedChores = draft.linkedChores.join(",");
+    if (
+      draft.behavior === "automatic" &&
+      this._linkedMode === "specific" &&
+      draft.linkedChores.length === 0
+    ) {
+      this._error = "Pick at least one chore, or choose \"All requested chores\".";
+      return;
+    }
+    const linkedChores = this._linkedMode === "all" ? "" : draft.linkedChores.join(",");
     const ok = dialog.original
       ? await this._call(SERVICE_DOMAIN, "update_privilege", {
           slug: dialog.original,
@@ -2679,6 +2834,9 @@ export class SimpleChoresPanel extends LitElement {
 
   static styles = css`
     :host {
+      /* Hover/press tints that stay visible in both light and dark themes. */
+      --hover-bg: color-mix(in srgb, var(--primary-text-color, #000) 16%, transparent);
+      --press-bg: color-mix(in srgb, var(--primary-text-color, #000) 28%, transparent);
       display: block;
       height: 100vh;
       overflow-y: auto;
@@ -2753,15 +2911,30 @@ export class SimpleChoresPanel extends LitElement {
       border-bottom: 1px solid var(--divider-color, #e0e0e0);
       margin-bottom: 16px;
     }
+    .tabs {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
     .tab {
       background: none;
       border: none;
       border-bottom: 2px solid transparent;
-      padding: 10px 16px;
+      padding: 8px 14px;
       font-size: 14px;
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+    .tab ha-icon {
+      --mdc-icon-size: 18px;
     }
     .tab.active {
       color: var(--primary-color, #03a9f4);
@@ -2792,7 +2965,8 @@ export class SimpleChoresPanel extends LitElement {
       background: var(--card-background-color, #fff);
       color: var(--primary-text-color, #212121);
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 6px 12px;
+      font-size: 14px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -2829,17 +3003,22 @@ export class SimpleChoresPanel extends LitElement {
       border: none;
       background: none;
       padding: 6px;
+      min-width: 34px;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
       border-radius: 50%;
       display: inline-flex;
       color: var(--secondary-text-color, #727272);
       transition: transform 0.12s ease, background 0.12s ease;
     }
     .icon-button:hover {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--hover-bg);
     }
     .icon-button:active {
       transform: scale(0.88);
-      background: rgba(0, 0, 0, 0.12);
+      background: var(--press-bg);
     }
     .icon-button.danger {
       color: var(--error-color, #db4437);
@@ -2853,7 +3032,8 @@ export class SimpleChoresPanel extends LitElement {
       background: var(--card-background-color, #fff);
       color: var(--secondary-text-color, #727272);
       border-radius: 999px;
-      padding: 4px 10px 4px 8px;
+      padding: 3px 10px 3px 7px;
+      min-height: 28px;
       font: inherit;
       font-size: 12px;
       white-space: nowrap;
@@ -2863,11 +3043,11 @@ export class SimpleChoresPanel extends LitElement {
       --mdc-icon-size: 16px;
     }
     .action-chip:hover:not(:disabled) {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--hover-bg);
     }
     .action-chip:active:not(:disabled) {
       transform: scale(0.94);
-      background: rgba(0, 0, 0, 0.12);
+      background: var(--press-bg);
     }
     .action-chip:disabled {
       opacity: 0.5;
@@ -2878,6 +3058,246 @@ export class SimpleChoresPanel extends LitElement {
       color: var(--secondary-text-color, #727272);
       text-align: center;
       padding: 32px 0;
+      line-height: 2;
+    }
+
+    /* --- filters, menus, toast ---------------------------------------- */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .filter-bar select.user-picker {
+      padding: 5px 8px;
+      font-size: 13px;
+    }
+    .menu-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+    }
+    .menu {
+      position: absolute;
+      top: 100%;
+      z-index: 21;
+      margin-top: 4px;
+      min-width: 220px;
+      max-width: min(320px, 90vw);
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--divider-color, #e0e0e0);
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-right {
+      right: 0;
+    }
+    button.menu-item,
+    .actions-row button.menu-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      border: none;
+      background: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--primary-text-color, #212121);
+    }
+    button.menu-item:hover {
+      background: var(--hover-bg);
+    }
+    .menu-item ha-icon {
+      color: var(--secondary-text-color, #727272);
+      flex-shrink: 0;
+    }
+    .menu-item small {
+      display: block;
+      font-size: 12px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
+      background: var(--primary-text-color, #323232);
+      color: var(--card-background-color, #fff);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      animation: toast-in 0.18s ease;
+    }
+    @keyframes toast-in {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+      }
+    }
+
+    /* --- chore / privilege cards -------------------------------------- */
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      text-transform: capitalize;
+      color: var(--secondary-text-color, #727272);
+      background: var(--secondary-background-color, rgba(0, 0, 0, 0.05));
+      border-radius: 999px;
+      padding: 2px 10px 2px 6px;
+    }
+    .meta-chip ha-icon {
+      --mdc-icon-size: 14px;
+    }
+    .card-title .description,
+    .description {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .action-chip.primary-action {
+      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.1);
+      border-color: var(--primary-color, #03a9f4);
+      color: var(--primary-color, #03a9f4);
+      font-weight: 500;
+    }
+    .state-chip.with-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .state-chip.with-icon ha-icon {
+      --mdc-icon-size: 14px;
+    }
+    .progress-text {
+      font-size: 12px;
+      color: var(--secondary-text-color, #727272);
+    }
+    .assignee-main > .row-actions {
+      margin-left: auto;
+    }
+
+    /* --- forms -------------------------------------------------------- */
+    .form-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--divider-color, #e0e0e0);
+    }
+    .form-section h4 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--primary-color, #03a9f4);
+    }
+    .optional {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    .advanced {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button.link-button {
+      align-self: flex-start;
+      border: none;
+      background: none;
+      padding: 4px 0;
+      color: var(--secondary-text-color, #727272);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    button.link-button ha-icon {
+      --mdc-icon-size: 18px;
+    }
+    .points-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--primary-color, #03a9f4);
+      margin-bottom: 8px;
+    }
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label.radio-item {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--divider-color, #e0e0e0);
+      border-radius: 10px;
+      color: var(--primary-text-color, #212121);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    label.radio-item small {
+      display: block;
+      font-size: 12px;
+      color: var(--secondary-text-color, #727272);
+    }
+    label.radio-item:has(input:checked) {
+      border-color: var(--primary-color, #03a9f4);
+      background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.08);
+    }
+
+    .save-bar {
+      position: sticky;
+      bottom: 12px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 420px;
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--primary-color, #03a9f4);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+    .save-bar span {
+      flex: 1;
+      font-size: 14px;
+    }
+    .save-bar button {
+      border: 1px solid var(--divider-color, #e0e0e0);
+      background: var(--card-background-color, #fff);
+      color: var(--primary-text-color, #212121);
+      border-radius: 8px;
+      padding: 8px 14px;
+    }
+    .save-bar button.primary {
+      background: var(--primary-color, #03a9f4);
+      border-color: var(--primary-color, #03a9f4);
+      color: #fff;
     }
 
     .card-grid {
@@ -2916,7 +3336,16 @@ export class SimpleChoresPanel extends LitElement {
     }
     .card-actions {
       display: flex;
-      gap: 2px;
+      gap: 0;
+    }
+    .card-header {
+      align-items: center;
+    }
+    .card-details {
+      margin-top: 2px;
+    }
+    .card-details .description {
+      margin-top: 6px;
     }
 
     .assignee-list {
@@ -2982,93 +3411,6 @@ export class SimpleChoresPanel extends LitElement {
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-    }
-
-    .block-steppers {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      background: var(--secondary-background-color, rgba(0, 0, 0, 0.03));
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .block-steppers-label {
-      font-size: 12px;
-      color: var(--secondary-text-color, #727272);
-      white-space: nowrap;
-    }
-    .disable-reason-input {
-      flex: 1;
-      min-width: 140px;
-      height: 32px;
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 0 10px;
-      font-size: 13px;
-      background: var(--card-background-color, #fff);
-      color: var(--primary-text-color, #212121);
-    }
-    /*
-     * Steppers + clear button stay together as one unit when wrapping,
-     * instead of each one wrapping independently and scattering across
-     * two ragged lines.
-     */
-    .block-stepper-buttons {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 6px;
-      flex-shrink: 0;
-      margin-left: auto;
-    }
-    .stepper {
-      display: inline-flex;
-      align-items: stretch;
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      overflow: hidden;
-      height: 32px;
-    }
-    .stepper button {
-      border: none;
-      background: var(--card-background-color, #fff);
-      color: var(--primary-text-color, #212121);
-      width: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.1s ease, background 0.12s ease;
-    }
-    .stepper button ha-icon {
-      --mdc-icon-size: 16px;
-    }
-    .stepper button:hover:not(:disabled) {
-      background: rgba(0, 0, 0, 0.06);
-    }
-    .stepper button:active:not(:disabled) {
-      transform: scale(0.85);
-      background: rgba(0, 0, 0, 0.12);
-    }
-    .stepper button:disabled {
-      color: var(--disabled-text-color, #bdbdbd);
-      cursor: default;
-    }
-    .stepper button:disabled:hover {
-      background: none;
-    }
-    .stepper-unit {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 26px;
-      padding: 0 6px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--secondary-text-color, #727272);
-      border-left: 1px solid var(--divider-color, #e0e0e0);
-      border-right: 1px solid var(--divider-color, #e0e0e0);
     }
 
     .state-chip {
