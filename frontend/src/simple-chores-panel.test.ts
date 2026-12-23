@@ -650,7 +650,7 @@ describe("simple-chores-panel", () => {
 
       expect(q(el, ".state-chip")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Blocked");
       expect(q(el, ".progress-text")?.textContent?.replace(/\s+/g, " ").trim()).toMatch(
-        /^until .+: Fighting$/
+        /^Until .+: Fighting$/
       );
       const rowButtons = [
         ...el.shadowRoot!.querySelectorAll<HTMLElement>(".privilege-row .row-actions button"),
