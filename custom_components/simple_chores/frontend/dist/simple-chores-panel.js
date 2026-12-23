@@ -1113,7 +1113,7 @@ let y = class extends N {
       <div class="until">
         <ha-icon icon="mdi:cancel"></ha-icon>
         <span
-          >Blocked${t.disableUntil ? ` ${Ae(t.disableUntil)}` : ""}</span
+          >Blocked${t.disableUntil ? ` ${Ae(t.disableUntil).replace(/^Until/, "until")}` : ""}</span
         >
       </div>
       <div class="group-label">Change the time</div>

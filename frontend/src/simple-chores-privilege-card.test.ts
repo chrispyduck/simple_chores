@@ -240,7 +240,7 @@ describe("simple-chores-privilege-card", () => {
     await settle(el);
     expect(mq("h2").textContent).toBe("TV is blocked");
     expect(mq(".until").textContent?.replace(/\s+/g, " ").trim()).toMatch(
-      /^Blocked Until [^:]+:\d\d( [AP]M)?$/
+      /^Blocked until [^:]+:\d\d( [AP]M)?$/
     );
 
     mButton("+ 1 day").click();
