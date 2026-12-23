@@ -13,6 +13,7 @@ import {
 // <simple-chores-chore-list-card-editor> - imported for side effects.
 import "./simple-chores-chore-card";
 import "./simple-chores-chore-list-card-editor";
+import { AssigneeNames } from "./assignee-names";
 
 export interface ChoreListCardConfig extends ChoreCardOptions {
   type: string;
@@ -118,6 +119,7 @@ export class SimpleChoresChoreListCard extends LitElement {
 
   private _hideTimer?: ReturnType<typeof setTimeout>;
 
+  private _names = new AssigneeNames(this);
   setConfig(config: ChoreListCardConfig): void {
     if (!config.assignee) {
       throw new Error("simple-chores-chore-list-card: 'assignee' is required");
@@ -311,7 +313,7 @@ export class SimpleChoresChoreListCard extends LitElement {
     if (!this._config || !this.hass) return nothing;
     if (this._entityIds.length === 0) {
       return html`<ha-card class="empty">
-        ${this._allDone ? "All done!" : `No chores for ${this._config.assignee}`}
+        ${this._allDone ? "All done!" : `No chores for ${this._names.name(this._config.assignee)}`}
       </ha-card>`;
     }
     return html`${this._entityIds.map((id) => this._cards.get(id))}`;

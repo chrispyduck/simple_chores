@@ -216,8 +216,9 @@ describe("simple-chores-privilege-card", () => {
     ]);
     const el = await mount(hass);
 
-    expect(q(el, ".pill")?.textContent?.replace(/\s+/g, " ").trim()).toMatch(
-      /^Blocked until .+: Homework$/
+    expect(q(el, ".pill")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Blocked");
+    expect(q(el, ".progress")?.textContent?.replace(/\s+/g, " ").trim()).toMatch(
+      /^until .+: Homework$/
     );
     expect(q(el, ".reason")).toBeNull();
     expect(buttonByText(el, "Block…")).toBeUndefined();
@@ -301,7 +302,7 @@ describe("simple-chores-privilege-card", () => {
       expect.arrayContaining([
         "Allowed",
         "Turned off",
-        expect.stringMatching(/^Blocked until .+: Fighting$/),
+        "Blocked",
       ])
     );
     expect(qa(el, "button")).toEqual([]);
@@ -356,9 +357,9 @@ describe("simple-chores-privilege-card-editor", () => {
       events.push((e as CustomEvent).detail.config)
     );
 
-    const person = editor.shadowRoot!.querySelector<HTMLInputElement>('input[list]')!;
+    const person = editor.shadowRoot!.querySelector<HTMLSelectElement>('select')!;
     person.value = "alice";
-    person.dispatchEvent(new Event("input"));
+    person.dispatchEvent(new Event("change"));
     await editor.updateComplete;
     const box = editor.shadowRoot!.querySelector<HTMLInputElement>('.checkboxes input[type="checkbox"]')!;
     box.checked = true;

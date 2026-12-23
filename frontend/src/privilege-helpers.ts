@@ -53,7 +53,7 @@ export function formatUntil(iso: string): string {
       hour: "2-digit",
       minute: "2-digit",
     });
-    return sameDay ? `until ${time}` : `until ${date.toLocaleDateString()} ${time}`;
+    return sameDay ? `Until ${time}` : `Until ${date.toLocaleDateString()} ${time}`;
   } catch {
     return "";
   }

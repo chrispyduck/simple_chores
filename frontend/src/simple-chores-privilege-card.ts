@@ -12,6 +12,7 @@ import {
   parseChores,
   parsePrivileges,
 } from "./types";
+import { AssigneeNames } from "./assignee-names";
 import { formatUntil, privilegeProgress } from "./privilege-helpers";
 import type { SimpleChoresPrivilegeBlockDialog } from "./simple-chores-privilege-block-dialog";
 import "./simple-chores-privilege-block-dialog";
@@ -44,6 +45,7 @@ export class SimpleChoresPrivilegeCard extends LitElement {
   @state() private _config!: PrivilegeCardConfig;
   @state() private _busy = false;
   @state() private _error: string | null = null;
+  private _names = new AssigneeNames(this);
   /** The open block modal, if any (attached to document.body). */
   private _dialog?: SimpleChoresPrivilegeBlockDialog;
 
@@ -79,7 +81,7 @@ export class SimpleChoresPrivilegeCard extends LitElement {
   private _title(): string {
     if (this._config.show_title === false) return "";
     if (this._config.title !== undefined) return this._config.title;
-    const name = this._config.assignee;
+    const name = this._names.name(this._config.assignee);
     return `${name.charAt(0).toUpperCase()}${name.slice(1)}'s privileges`;
   }
 
@@ -161,7 +163,7 @@ export class SimpleChoresPrivilegeCard extends LitElement {
         ${title ? html`<div class="title">${title}</div>` : nothing}
         ${this._error ? html`<div class="error" role="alert">${this._error}</div>` : nothing}
         ${rows.length === 0
-          ? html`<div class="empty">No privileges for ${this._config.assignee}</div>`
+          ? html`<div class="empty">No privileges for ${this._names.name(this._config.assignee)}</div>`
           : rows.map(({ privilege, status }) => this._renderRow(privilege, status, chores))}
       </ha-card>
     `;
@@ -177,11 +179,14 @@ export class SimpleChoresPrivilegeCard extends LitElement {
     const manual = p.behavior === "manual";
     const progress =
       s.state === "Disabled" && !manual ? privilegeProgress(p, s.assignee, chores) : null;
+    const blockNote = blocked
+      ? [s.disableUntil ? formatUntil(s.disableUntil) : "", s.disableReason]
+          .filter(Boolean)
+          .join(": ")
+      : "";
     const cls = allowed ? "good" : blocked ? "bad" : "warn";
     const label = blocked
-      ? html`<ha-icon icon="mdi:cancel"></ha-icon>Blocked${s.disableUntil
-          ? html` ${formatUntil(s.disableUntil)}`
-          : nothing}${s.disableReason ? html`: ${s.disableReason}` : nothing}`
+      ? html`<ha-icon icon="mdi:cancel"></ha-icon>Blocked`
       : allowed
         ? html`<ha-icon icon="mdi:check-circle-outline"></ha-icon>Allowed`
         : manual
@@ -196,6 +201,7 @@ export class SimpleChoresPrivilegeCard extends LitElement {
             <div class="name">${p.name}</div>
             <div class="status">
               <span class="pill ${cls}">${label}</span>
+              ${blockNote ? html`<span class="progress">${blockNote}</span>` : nothing}
               ${progress
                 ? html`<span class="progress"
                     >${progress.done} of ${progress.total} chore${progress.total === 1

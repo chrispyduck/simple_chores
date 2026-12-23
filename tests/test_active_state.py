@@ -605,3 +605,107 @@ class TestTimerStartedAt:
         await sensor.async_added_to_hass()
 
         assert sensor.timer_started_at == datetime(2026, 1, 1, 10, tzinfo=UTC)
+
+
+class TestFinalizedChoresReturnAtReset:
+    """Completed daily/weekly chores come back after being finalized."""
+
+    @staticmethod
+    async def _complete(hass) -> None:
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_MARK_COMPLETE,
+            {ATTR_USER: "alice", ATTR_CHORE_SLUG: "dishes"},
+            blocking=True,
+        )
+
+    @staticmethod
+    async def _call(hass, service: str, **data: str) -> None:
+        await hass.services.async_call(DOMAIN, service, data, blocking=True)
+
+    async def _finalized(self, hass, **sensor_kwargs):
+        points_storage = PointsStorage(hass)
+        await points_storage.async_load()
+        sensor = _make_sensor(hass, state=ChoreState.PENDING, **sensor_kwargs)
+        await _setup(hass, {"alice_dishes": sensor}, points_storage)
+        await self._complete(hass)
+        await self._call(hass, "finalize_one", chore_slug="dishes")
+        assert sensor.get_state() == ChoreState.NOT_REQUESTED.value
+        return points_storage, sensor
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("frequency", [ChoreFrequency.DAILY, ChoreFrequency.WEEKLY])
+    async def test_returns_to_pending_and_can_then_be_missed(
+        self, hass, frequency
+    ) -> None:
+        """A finalized chore returns unpenalized, then counts if left undone."""
+        points_storage, sensor = await self._finalized(hass, frequency=frequency)
+
+        await _apply_frequency_reset(hass, frequency)
+
+        assert sensor.get_state() == ChoreState.PENDING.value
+        assert points_storage.get_points_missed("alice") == 0
+        assert points_storage.get_points("alice") == 10
+
+        await _apply_frequency_reset(hass, frequency)
+
+        assert points_storage.get_points_missed("alice") == 10
+
+    @pytest.mark.asyncio
+    async def test_reset_completed_also_returns(self, hass) -> None:
+        """reset_completed is a finalize, so the chore still comes back."""
+        points_storage = PointsStorage(hass)
+        await points_storage.async_load()
+        sensor = _make_sensor(hass, state=ChoreState.PENDING)
+        await _setup(hass, {"alice_dishes": sensor}, points_storage)
+        await self._complete(hass)
+        await self._call(hass, "reset_completed")
+
+        await _apply_frequency_reset(hass, ChoreFrequency.DAILY)
+
+        assert sensor.get_state() == ChoreState.PENDING.value
+
+    @pytest.mark.asyncio
+    async def test_other_frequency_reset_leaves_it(self, hass) -> None:
+        """The daily reset doesn't bring back a weekly chore."""
+        _, sensor = await self._finalized(hass, frequency=ChoreFrequency.WEEKLY)
+
+        await _apply_frequency_reset(hass, ChoreFrequency.DAILY)
+
+        assert sensor.get_state() == ChoreState.NOT_REQUESTED.value
+
+    @pytest.mark.asyncio
+    async def test_manual_chore_stays_not_requested(self, hass) -> None:
+        """Manual chores are never remembered."""
+        points_storage, sensor = await self._finalized(
+            hass, frequency=ChoreFrequency.MANUAL
+        )
+
+        assert not points_storage.get_chore_returns_at_reset(sensor.entity_id)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("service", "data"),
+        [
+            ("mark_not_requested", {"chore_slug": "dishes"}),
+            ("mark_not_requested_by_category", {"category_slug": "kitchen"}),
+        ],
+    )
+    async def test_mark_not_requested_cancels_return(self, hass, service, data) -> None:
+        """Explicitly un-requesting a finalized chore keeps it away."""
+        _, sensor = await self._finalized(hass, category="kitchen")
+        await self._call(hass, service, **data)
+
+        await _apply_frequency_reset(hass, ChoreFrequency.DAILY)
+
+        assert sensor.get_state() == ChoreState.NOT_REQUESTED.value
+
+    @pytest.mark.asyncio
+    async def test_survives_restart(self, hass) -> None:
+        """The pending return is persisted."""
+        _, sensor = await self._finalized(hass)
+
+        reloaded = PointsStorage(hass)
+        await reloaded.async_load()
+
+        assert reloaded.get_chore_returns_at_reset(sensor.entity_id)

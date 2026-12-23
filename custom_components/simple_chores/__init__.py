@@ -33,6 +33,7 @@ from .services import (
     async_setup_services,
     async_setup_timer_listener,
 )
+from .websocket import async_register_websocket_commands
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -116,6 +117,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:  # noqa: ARG00
 
     # Register services
     await async_setup_services(hass)
+    async_register_websocket_commands(hass)
 
     # Move Active chores back to Pending when their linked timer helper is
     # cancelled (see mark_active's timer_entity).
@@ -186,6 +188,7 @@ async def async_setup_entry(
 
     # Register services
     await async_setup_services(hass)
+    async_register_websocket_commands(hass)
 
     # Move Active chores back to Pending when their linked timer helper is
     # cancelled (see mark_active's timer_entity).

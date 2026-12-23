@@ -73,7 +73,7 @@ describe("simple-chores-history-card-editor", () => {
       assignee: "alice",
     });
 
-    const input = el.shadowRoot!.querySelector<HTMLInputElement>("input[type='text']");
+    const input = el.shadowRoot!.querySelector<HTMLSelectElement>("select");
     expect(input?.value).toBe("alice");
   });
 
@@ -89,22 +89,25 @@ describe("simple-chores-history-card-editor", () => {
       assignee: "",
     });
 
-    const options = [...el.shadowRoot!.querySelectorAll("datalist option")].map(
+    const options = [...el.shadowRoot!.querySelectorAll("select option:not([disabled])")].map(
       (o) => o.getAttribute("value")
     );
     expect(options).toEqual(["alice", "bob"]);
   });
 
-  it("fires config-changed with the new assignee as the user types", async () => {
-    const el = await mountEditor(makeHass(), {
+  it("fires config-changed with the new assignee when one is picked", async () => {
+    const hass = makeHass({
+      states: { "sensor.simple_chore_alice_dishes": choreState("alice", "dishes") },
+    });
+    const el = await mountEditor(hass, {
       type: "custom:simple-chores-history-card",
       assignee: "",
     });
     const events = configChangedEvents(el);
 
-    const input = el.shadowRoot!.querySelector<HTMLInputElement>("input[type='text']")!;
+    const input = el.shadowRoot!.querySelector<HTMLSelectElement>("select")!;
     input.value = "alice";
-    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new Event("change"));
 
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ assignee: "alice" });
@@ -120,7 +123,7 @@ describe("simple-chores-history-card-editor", () => {
 
     const titleInput = el.shadowRoot!.querySelectorAll<HTMLInputElement>(
       "input[type='text']"
-    )[1];
+    )[0];
     titleInput.value = "";
     titleInput.dispatchEvent(new Event("input"));
 

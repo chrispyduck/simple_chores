@@ -6,3 +6,4 @@ import "./simple-chores-chore-card";
 import "./simple-chores-chore-list-card";
 import "./simple-chores-active-chore-card";
 import "./simple-chores-privilege-card";
+import "./simple-chores-chore-admin-card";

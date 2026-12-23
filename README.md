@@ -4,10 +4,6 @@ A Home Assistant custom integration for managing household chores.
 
 Why? Because the Grocy integration isn't working and KidsChores is buggy. I'll add features as needed to motivate the kiddos, but this is for adults, too.
 
-## A Note About This Code
-
-This entire codebase was vibe coded with Claude Sonnet 4.5. This is as much an experiment in AI use and its limitations as it is a real HASS integration that provides real value.
-
 ## Basics
 
 * All configuration is file-based, in a single yaml file. State is maintained within Home Assistant.
@@ -26,7 +22,7 @@ This entire codebase was vibe coded with Claude Sonnet 4.5. This is as much an e
     * `points_missed`: Cumulative total of all missed opportunities (updated by `start_new_day` for manual/once chores, and automatically for daily/weekly chores at their own scheduled reset - see "Automatic daily/weekly reset" below)
     * `points_possible`: Current sum of points from pending + complete chores (calculated in real-time)
 * **Points System**: Each chore can have a point value (default: 1). When a chore is marked complete, the assignee earns those points immediately. Points can be set when creating/updating chores. Before a pending chore is reset, its points are added to the cumulative `points_missed` total. The summary sensor calculates `points_possible` in real-time based on current chore states.
-* **Automatic daily/weekly reset**: Completed `daily` chores are automatically reset to Pending at `new_day_time` (local time, default `02:00:00`) every day - no automation needed. Completed `weekly` chores work the same way, resetting at `new_week_time` on `new_week_day` (default Monday). Either pending chore's points are counted towards `points_missed` first, same as `start_new_day` does for manual/once chores. All three settings are configurable via the admin panel's Settings tab, or the `simple_chores.update_settings` service, and persist in `simple_chores.yaml` under a `settings:` section.
+* **Automatic daily/weekly reset**: Completed `daily` chores are automatically reset to Pending at `new_day_time` (local time, default `02:00:00`) every day - no automation needed. Completed `weekly` chores work the same way, resetting at `new_week_time` on `new_week_day` (default Monday). Either pending chore's points are counted towards `points_missed` first, same as `start_new_day` does for manual/once chores. A completed chore comes back even if it has already been finalized to `Not Requested` (by auto-finalize, `finalize_one` or `reset_completed`); calling `mark_not_requested` (or `mark_not_requested_by_category`) on it stops that until it is next requested. All three settings are configurable via the admin panel's Settings tab, or the `simple_chores.update_settings` service, and persist in `simple_chores.yaml` under a `settings:` section.
 * **Auto-finalize**: A chore left in the `Complete` state is automatically reset to `Not Requested` after a delay (the same reset `reset_completed` performs; 60 minutes by default), so completed chores don't keep piling up on dashboards throughout the day. Points were already awarded at completion time, so nothing about them changes. Marking the chore pending, not requested, or otherwise resetting it before the delay is up cancels the pending auto-finalize. Both whether this runs at all (`auto_finalize_enabled`) and its delay (`auto_finalize_delay_minutes`) are configurable - via the admin panel's Settings tab, or the `simple_chores.update_settings` service - and persist in `simple_chores.yaml` under a `settings:` section.
   * Each chore's completion time is persisted, so auto-finalize survives a Home Assistant restart: on startup, any chore whose delay already elapsed while HA was down is finalized immediately, and any still within its delay gets a fresh timer for whatever time is left. A chore that was already `Complete` before this feature existed (no tracked completion time) is left alone until it's next completed.
 * The following actions are defined for interacting with chores:
@@ -176,9 +172,10 @@ The panel's source lives in [frontend/](frontend/); see
 
 ## Dashboard Cards
 
-The integration also registers four custom Lovelace cards, loaded
+The integration also registers six custom Lovelace cards, loaded
 automatically on every dashboard (no resource to add by hand). Each one has
-a GUI editor in the "Add Card" dialog, and none of them needs admin access:
+a GUI editor in the "Add Card" dialog, and none of them needs admin access to
+view:
 
 * `custom:simple-chores-history-card` - one assignee's recent chore activity.
 * `custom:simple-chores-chore-card` - a single chore (`entity: sensor.simple_chore_<assignee>_<chore>`)
@@ -207,6 +204,15 @@ a GUI editor in the "Add Card" dialog, and none of them needs admin access:
   other users see status only. Optional `title` (or `show_title:
   false` to hide it, e.g. under a regular heading card), and
   `privileges: [slug, ...]` to show only some of them.
+* `custom:simple-chores-chore-admin-card` - request or reset one chore
+  (`chore: <chore_slug>`). Lists everyone assigned to it with their status.
+  Request puts it on their list (on a finished chore, this takes back the
+  points it earned); Reset marks it not needed. There are no edit or delete
+  controls, and only administrators see the buttons. Optional `title` and
+  `show_title: false`.
+
+The cards and their editors show people's Home Assistant display names, to
+non-admins too; the YAML config still uses usernames.
 
 See [frontend/README.md](frontend/README.md) for every card option and tap
 action.

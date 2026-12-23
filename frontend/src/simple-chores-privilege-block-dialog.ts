@@ -9,6 +9,7 @@ import {
   PrivilegeDefinition,
   parsePrivileges,
 } from "./types";
+import { AssigneeNames } from "./assignee-names";
 import { BLOCK_PRESETS, blockMinutes, formatUntil } from "./privilege-helpers";
 
 /**
@@ -48,6 +49,8 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
   private _onKeydown = (e: KeyboardEvent) => {
     if (e.key === "Escape") this._close();
   };
+
+  private _names = new AssigneeNames(this);
 
   private _close = () => {
     this.dispatchEvent(new CustomEvent("closed", { bubbles: true, composed: true }));
@@ -145,7 +148,7 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
           </div>
           <div class="footer">
             ${blocked
-              ? html`
+        ? html`
                   <button
                     class="unblock"
                     ?disabled=${this._busy}
@@ -162,7 +165,7 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
                     Done
                   </button>
                 `
-              : html`
+        : html`
                   <span class="spacer"></span>
                   <button @click=${this._close}>Cancel</button>
                   <button
@@ -182,12 +185,12 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
   private _renderNew(status: PrivilegeAssigneeStatus) {
     return html`
       <p class="hint">
-        ${status.assignee} won't be able to use this until the block ends, even
+        ${this._names.name(status.assignee)} won't be able to use this until the block ends, even
         if they finish their chores. You can unblock at any time.
       </p>
       <div class="presets">
         ${BLOCK_PRESETS.map(
-          (p) => html`
+      (p) => html`
             <button
               class="preset ${this._preset === p.id ? "selected" : ""}"
               aria-pressed=${this._preset === p.id ? "true" : "false"}
@@ -196,7 +199,7 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
               ${p.label}
             </button>
           `
-        )}
+    )}
       </div>
       ${this._preset === "custom"
         ? html`<div class="custom">
@@ -210,7 +213,7 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
             <select
               aria-label="Unit"
               @change=${(e: Event) =>
-                (this._customUnit = (e.target as HTMLSelectElement).value as "hours" | "days")}
+            (this._customUnit = (e.target as HTMLSelectElement).value as "hours" | "days")}
             >
               <option value="hours" ?selected=${this._customUnit === "hours"}>hours</option>
               <option value="days" ?selected=${this._customUnit === "days"}>days</option>
@@ -242,9 +245,7 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
       <div class="until">
         <ha-icon icon="mdi:cancel"></ha-icon>
         <span
-          >Blocked${status.disableUntil ? ` ${formatUntil(status.disableUntil)}` : ""}${status.disableReason
-            ? `: ${status.disableReason}`
-            : ""}</span
+          >Blocked${status.disableUntil ? ` ${formatUntil(status.disableUntil)}` : ""}</span
         >
       </div>
       <div class="group-label">Change the time</div>

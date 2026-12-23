@@ -3,11 +3,10 @@ import { property, state } from "lit/decorators.js";
 import { customElementOnce } from "./define-once";
 
 import { HomeAssistant, knownAssignees, parseChores } from "./types";
+import { AssigneeNames, assigneeSelect } from "./assignee-names";
 import type { HistoryCardConfig } from "./simple-chores-history-card";
 
 const DEFAULT_DAYS = 7;
-
-const DATALIST_ID = "simple-chores-history-card-editor-assignees";
 
 /**
  * Visual (GUI) config editor for simple-chores-history-card, wired up via
@@ -29,6 +28,8 @@ export class SimpleChoresHistoryCardEditor extends LitElement {
     assignee: "",
   };
 
+  private _names = new AssigneeNames(this);
+
   setConfig(config: HistoryCardConfig): void {
     this._config = config;
   }
@@ -43,18 +44,10 @@ export class SimpleChoresHistoryCardEditor extends LitElement {
       <div class="form">
         <label>
           Assignee
-          <input
-            type="text"
-            list=${DATALIST_ID}
-            placeholder="e.g. alice"
-            .value=${config.assignee ?? ""}
-            @input=${(e: Event) =>
-              this._update({ assignee: (e.target as HTMLInputElement).value })}
-          />
+          ${assigneeSelect(assignees, config.assignee ?? "", this._names, (assignee) =>
+            this._update({ assignee })
+          )}
         </label>
-        <datalist id=${DATALIST_ID}>
-          ${assignees.map((a) => html`<option value=${a}></option>`)}
-        </datalist>
 
         <label>
           Title (optional)
@@ -157,6 +150,7 @@ export class SimpleChoresHistoryCardEditor extends LitElement {
       color: var(--secondary-text-color, #727272);
     }
     input[type="text"],
+    select,
     input[type="number"] {
       font: inherit;
       font-size: 14px;

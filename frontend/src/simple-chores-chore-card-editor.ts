@@ -3,6 +3,7 @@ import { property, state } from "lit/decorators.js";
 import { customElementOnce } from "./define-once";
 
 import { HomeAssistant } from "./types";
+import { AssigneeNames } from "./assignee-names";
 import {
   CHORE_ACTIONS,
   DEFAULT_GESTURE_ACTIONS,
@@ -151,6 +152,8 @@ export class SimpleChoresChoreCardEditor extends LitElement {
     entity: "",
   };
 
+  protected _names = new AssigneeNames(this);
+
   /** null until ensureHaForm() settles; then whether <ha-form> is usable. */
   @state() private _haForm: boolean | null = null;
 
@@ -175,7 +178,7 @@ export class SimpleChoresChoreCardEditor extends LitElement {
   protected _renderFallbackTarget() {
     const chores = this._choreEntityIds().map((id) => {
       const attrs = this.hass.states[id].attributes;
-      return { id, label: `${attrs.chore_name ?? id} (${attrs.assignee ?? "?"})` };
+      return { id, label: `${attrs.chore_name ?? id} (${this._names.name(String(attrs.assignee ?? "?"))})` };
     });
     return html`
       <label>

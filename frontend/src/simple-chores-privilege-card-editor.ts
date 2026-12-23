@@ -3,9 +3,8 @@ import { property, state } from "lit/decorators.js";
 import { customElementOnce } from "./define-once";
 
 import { HomeAssistant, knownAssignees, parseChores, parsePrivileges } from "./types";
+import { AssigneeNames, assigneeSelect } from "./assignee-names";
 import type { PrivilegeCardConfig } from "./simple-chores-privilege-card";
-
-const DATALIST_ID = "simple-chores-privilege-card-editor-assignees";
 
 /**
  * Visual config editor for simple-chores-privilege-card (see
@@ -21,6 +20,8 @@ export class SimpleChoresPrivilegeCardEditor extends LitElement {
     type: "custom:simple-chores-privilege-card",
     assignee: "",
   };
+
+  private _names = new AssigneeNames(this);
 
   setConfig(config: PrivilegeCardConfig): void {
     this._config = config;
@@ -40,18 +41,10 @@ export class SimpleChoresPrivilegeCardEditor extends LitElement {
       <div class="form">
         <label>
           Person
-          <input
-            type="text"
-            list=${DATALIST_ID}
-            placeholder="e.g. alice"
-            .value=${config.assignee ?? ""}
-            @input=${(e: Event) =>
-              this._update({ assignee: (e.target as HTMLInputElement).value })}
-          />
+          ${assigneeSelect(assignees, config.assignee ?? "", this._names, (assignee) =>
+            this._update({ assignee })
+          )}
         </label>
-        <datalist id=${DATALIST_ID}>
-          ${assignees.map((a) => html`<option value=${a}></option>`)}
-        </datalist>
 
         <label class="checkbox-item">
           <input
@@ -134,6 +127,7 @@ export class SimpleChoresPrivilegeCardEditor extends LitElement {
       font-size: 13px;
       color: var(--secondary-text-color, #727272);
     }
+    select,
     input[type="text"] {
       font: inherit;
       font-size: 14px;

@@ -223,16 +223,16 @@ describe("simple-chores-chore-list-card-editor (fallback inputs)", () => {
 
   it("suggests known assignees and sets the assignee", async () => {
     const el = await mountEditor();
-    const options = [...el.shadowRoot!.querySelectorAll("datalist option")].map((o) =>
+    const options = [...el.shadowRoot!.querySelector("select")!.querySelectorAll("option:not([disabled])")].map((o) =>
       o.getAttribute("value")
     );
     expect(options).toEqual(["alice", "bob"]);
 
     const handler = vi.fn();
     el.addEventListener("config-changed", handler);
-    const input = el.shadowRoot!.querySelector("input[type=text]") as HTMLInputElement;
+    const input = el.shadowRoot!.querySelector("select") as HTMLSelectElement;
     input.value = "bob";
-    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new Event("change"));
     expect(handler.mock.calls[0][0].detail.config).toEqual({
       type: "custom:simple-chores-chore-list-card",
       assignee: "bob",

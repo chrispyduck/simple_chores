@@ -53,7 +53,7 @@ async def _cancel_auto_finalize_timer(
     hass: HomeAssistant, entity_id: str, points_storage: PointsStorage
 ) -> None:
     """
-    Cancel a chore sensor's pending auto-finalize timer and tracked completion time.
+    Cancel a chore sensor's pending auto-finalize timer and forget its tracking.
 
     services.py schedules the timer (see `_schedule_auto_finalize_at` there)
     when a chore is marked complete, keyed by entity_id in
@@ -67,6 +67,7 @@ async def _cancel_auto_finalize_timer(
     if unsub:
         unsub()
     await points_storage.set_chore_completed_at(entity_id, None)
+    await points_storage.set_chore_returns_at_reset(entity_id, returns=False)
 
 
 async def async_setup_entry(

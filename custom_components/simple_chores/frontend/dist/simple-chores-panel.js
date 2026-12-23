@@ -5,16 +5,16 @@
  */
 const W = globalThis, J = W.ShadowRoot && (W.ShadyCSS === void 0 || W.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Q = Symbol(), ae = /* @__PURE__ */ new WeakMap();
 let _e = class {
-  constructor(e, i, o) {
-    if (this._$cssResult$ = !0, o !== Q) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+  constructor(e, i, s) {
+    if (this._$cssResult$ = !0, s !== Q) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = e, this.t = i;
   }
   get styleSheet() {
     let e = this.o;
     const i = this.t;
     if (J && e === void 0) {
-      const o = i !== void 0 && i.length === 1;
-      o && (e = ae.get(i)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), o && ae.set(i, e));
+      const s = i !== void 0 && i.length === 1;
+      s && (e = ae.get(i)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), s && ae.set(i, e));
     }
     return e;
   }
@@ -22,33 +22,33 @@ let _e = class {
     return this.cssText;
   }
 };
-const Ne = (t) => new _e(typeof t == "string" ? t : t + "", void 0, Q), ve = (t, ...e) => {
-  const i = t.length === 1 ? t[0] : e.reduce((o, s, a) => o + ((r) => {
-    if (r._$cssResult$ === !0) return r.cssText;
-    if (typeof r == "number") return r;
-    throw Error("Value passed to 'css' function must be a 'css' function result: " + r + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-  })(s) + t[a + 1], t[0]);
+const ze = (t) => new _e(typeof t == "string" ? t : t + "", void 0, Q), ve = (t, ...e) => {
+  const i = t.length === 1 ? t[0] : e.reduce((s, o, a) => s + ((n) => {
+    if (n._$cssResult$ === !0) return n.cssText;
+    if (typeof n == "number") return n;
+    throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
+  })(o) + t[a + 1], t[0]);
   return new _e(i, t, Q);
-}, Pe = (t, e) => {
+}, Me = (t, e) => {
   if (J) t.adoptedStyleSheets = e.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of e) {
-    const o = document.createElement("style"), s = W.litNonce;
-    s !== void 0 && o.setAttribute("nonce", s), o.textContent = i.cssText, t.appendChild(o);
+    const s = document.createElement("style"), o = W.litNonce;
+    o !== void 0 && s.setAttribute("nonce", o), s.textContent = i.cssText, t.appendChild(s);
   }
-}, re = J ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((e) => {
+}, ne = J ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((e) => {
   let i = "";
-  for (const o of e.cssRules) i += o.cssText;
-  return Ne(i);
+  for (const s of e.cssRules) i += s.cssText;
+  return ze(i);
 })(t) : t;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ze, defineProperty: Me, getOwnPropertyDescriptor: Re, getOwnPropertyNames: Fe, getOwnPropertySymbols: Oe, getPrototypeOf: je } = Object, K = globalThis, ne = K.trustedTypes, Ie = ne ? ne.emptyScript : "", qe = K.reactiveElementPolyfillSupport, O = (t, e) => t, B = { toAttribute(t, e) {
+const { is: Fe, defineProperty: Re, getOwnPropertyDescriptor: Oe, getOwnPropertyNames: je, getOwnPropertySymbols: qe, getPrototypeOf: Ie } = Object, Y = globalThis, re = Y.trustedTypes, He = re ? re.emptyScript : "", Le = Y.reactiveElementPolyfillSupport, O = (t, e) => t, B = { toAttribute(t, e) {
   switch (e) {
     case Boolean:
-      t = t ? Ie : null;
+      t = t ? He : null;
       break;
     case Object:
     case Array:
@@ -73,9 +73,9 @@ const { is: ze, defineProperty: Me, getOwnPropertyDescriptor: Re, getOwnProperty
       }
   }
   return i;
-} }, ee = (t, e) => !ze(t, e), le = { attribute: !0, type: String, converter: B, reflect: !1, useDefault: !1, hasChanged: ee };
-Symbol.metadata ??= Symbol("metadata"), K.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let D = class extends HTMLElement {
+} }, ee = (t, e) => !Fe(t, e), le = { attribute: !0, type: String, converter: B, reflect: !1, useDefault: !1, hasChanged: ee };
+Symbol.metadata ??= Symbol("metadata"), Y.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
+let E = class extends HTMLElement {
   static addInitializer(e) {
     this._$Ei(), (this.l ??= []).push(e);
   }
@@ -84,19 +84,19 @@ let D = class extends HTMLElement {
   }
   static createProperty(e, i = le) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(e, i), !i.noAccessor) {
-      const o = Symbol(), s = this.getPropertyDescriptor(e, o, i);
-      s !== void 0 && Me(this.prototype, e, s);
+      const s = Symbol(), o = this.getPropertyDescriptor(e, s, i);
+      o !== void 0 && Re(this.prototype, e, o);
     }
   }
-  static getPropertyDescriptor(e, i, o) {
-    const { get: s, set: a } = Re(this.prototype, e) ?? { get() {
+  static getPropertyDescriptor(e, i, s) {
+    const { get: o, set: a } = Oe(this.prototype, e) ?? { get() {
       return this[i];
-    }, set(r) {
-      this[i] = r;
+    }, set(n) {
+      this[i] = n;
     } };
-    return { get: s, set(r) {
-      const l = s?.call(this);
-      a?.call(this, r), this.requestUpdate(e, l, o);
+    return { get: o, set(n) {
+      const l = o?.call(this);
+      a?.call(this, n), this.requestUpdate(e, l, s);
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
@@ -104,38 +104,38 @@ let D = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(O("elementProperties"))) return;
-    const e = je(this);
+    const e = Ie(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
     if (this.hasOwnProperty(O("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(O("properties"))) {
-      const i = this.properties, o = [...Fe(i), ...Oe(i)];
-      for (const s of o) this.createProperty(s, i[s]);
+      const i = this.properties, s = [...je(i), ...qe(i)];
+      for (const o of s) this.createProperty(o, i[o]);
     }
     const e = this[Symbol.metadata];
     if (e !== null) {
       const i = litPropertyMetadata.get(e);
-      if (i !== void 0) for (const [o, s] of i) this.elementProperties.set(o, s);
+      if (i !== void 0) for (const [s, o] of i) this.elementProperties.set(s, o);
     }
     this._$Eh = /* @__PURE__ */ new Map();
-    for (const [i, o] of this.elementProperties) {
-      const s = this._$Eu(i, o);
-      s !== void 0 && this._$Eh.set(s, i);
+    for (const [i, s] of this.elementProperties) {
+      const o = this._$Eu(i, s);
+      o !== void 0 && this._$Eh.set(o, i);
     }
     this.elementStyles = this.finalizeStyles(this.styles);
   }
   static finalizeStyles(e) {
     const i = [];
     if (Array.isArray(e)) {
-      const o = new Set(e.flat(1 / 0).reverse());
-      for (const s of o) i.unshift(re(s));
-    } else e !== void 0 && i.push(re(e));
+      const s = new Set(e.flat(1 / 0).reverse());
+      for (const o of s) i.unshift(ne(o));
+    } else e !== void 0 && i.push(ne(e));
     return i;
   }
   static _$Eu(e, i) {
-    const o = i.attribute;
-    return o === !1 ? void 0 : typeof o == "string" ? o : typeof e == "string" ? e.toLowerCase() : void 0;
+    const s = i.attribute;
+    return s === !1 ? void 0 : typeof s == "string" ? s : typeof e == "string" ? e.toLowerCase() : void 0;
   }
   constructor() {
     super(), this._$Ep = void 0, this.isUpdatePending = !1, this.hasUpdated = !1, this._$Em = null, this._$Ev();
@@ -151,12 +151,12 @@ let D = class extends HTMLElement {
   }
   _$E_() {
     const e = /* @__PURE__ */ new Map(), i = this.constructor.elementProperties;
-    for (const o of i.keys()) this.hasOwnProperty(o) && (e.set(o, this[o]), delete this[o]);
+    for (const s of i.keys()) this.hasOwnProperty(s) && (e.set(s, this[s]), delete this[s]);
     e.size > 0 && (this._$Ep = e);
   }
   createRenderRoot() {
     const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Pe(e, this.constructor.elementStyles), e;
+    return Me(e, this.constructor.elementStyles), e;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((e) => e.hostConnected?.());
@@ -166,35 +166,35 @@ let D = class extends HTMLElement {
   disconnectedCallback() {
     this._$EO?.forEach((e) => e.hostDisconnected?.());
   }
-  attributeChangedCallback(e, i, o) {
-    this._$AK(e, o);
+  attributeChangedCallback(e, i, s) {
+    this._$AK(e, s);
   }
   _$ET(e, i) {
-    const o = this.constructor.elementProperties.get(e), s = this.constructor._$Eu(e, o);
-    if (s !== void 0 && o.reflect === !0) {
-      const a = (o.converter?.toAttribute !== void 0 ? o.converter : B).toAttribute(i, o.type);
-      this._$Em = e, a == null ? this.removeAttribute(s) : this.setAttribute(s, a), this._$Em = null;
+    const s = this.constructor.elementProperties.get(e), o = this.constructor._$Eu(e, s);
+    if (o !== void 0 && s.reflect === !0) {
+      const a = (s.converter?.toAttribute !== void 0 ? s.converter : B).toAttribute(i, s.type);
+      this._$Em = e, a == null ? this.removeAttribute(o) : this.setAttribute(o, a), this._$Em = null;
     }
   }
   _$AK(e, i) {
-    const o = this.constructor, s = o._$Eh.get(e);
-    if (s !== void 0 && this._$Em !== s) {
-      const a = o.getPropertyOptions(s), r = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : B;
-      this._$Em = s;
-      const l = r.fromAttribute(i, a.type);
-      this[s] = l ?? this._$Ej?.get(s) ?? l, this._$Em = null;
+    const s = this.constructor, o = s._$Eh.get(e);
+    if (o !== void 0 && this._$Em !== o) {
+      const a = s.getPropertyOptions(o), n = typeof a.converter == "function" ? { fromAttribute: a.converter } : a.converter?.fromAttribute !== void 0 ? a.converter : B;
+      this._$Em = o;
+      const l = n.fromAttribute(i, a.type);
+      this[o] = l ?? this._$Ej?.get(o) ?? l, this._$Em = null;
     }
   }
-  requestUpdate(e, i, o, s = !1, a) {
+  requestUpdate(e, i, s, o = !1, a) {
     if (e !== void 0) {
-      const r = this.constructor;
-      if (s === !1 && (a = this[e]), o ??= r.getPropertyOptions(e), !((o.hasChanged ?? ee)(a, i) || o.useDefault && o.reflect && a === this._$Ej?.get(e) && !this.hasAttribute(r._$Eu(e, o)))) return;
-      this.C(e, i, o);
+      const n = this.constructor;
+      if (o === !1 && (a = this[e]), s ??= n.getPropertyOptions(e), !((s.hasChanged ?? ee)(a, i) || s.useDefault && s.reflect && a === this._$Ej?.get(e) && !this.hasAttribute(n._$Eu(e, s)))) return;
+      this.C(e, i, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
   }
-  C(e, i, { useDefault: o, reflect: s, wrapped: a }, r) {
-    o && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, r ?? i ?? this[e]), a !== !0 || r !== void 0) || (this._$AL.has(e) || (this.hasUpdated || o || (i = void 0), this._$AL.set(e, i)), s === !0 && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
+  C(e, i, { useDefault: s, reflect: o, wrapped: a }, n) {
+    s && !(this._$Ej ??= /* @__PURE__ */ new Map()).has(e) && (this._$Ej.set(e, n ?? i ?? this[e]), a !== !0 || n !== void 0) || (this._$AL.has(e) || (this.hasUpdated || s || (i = void 0), this._$AL.set(e, i)), o === !0 && this._$Em !== e && (this._$Eq ??= /* @__PURE__ */ new Set()).add(e));
   }
   async _$EP() {
     this.isUpdatePending = !0;
@@ -213,21 +213,21 @@ let D = class extends HTMLElement {
     if (!this.isUpdatePending) return;
     if (!this.hasUpdated) {
       if (this.renderRoot ??= this.createRenderRoot(), this._$Ep) {
-        for (const [s, a] of this._$Ep) this[s] = a;
+        for (const [o, a] of this._$Ep) this[o] = a;
         this._$Ep = void 0;
       }
-      const o = this.constructor.elementProperties;
-      if (o.size > 0) for (const [s, a] of o) {
-        const { wrapped: r } = a, l = this[s];
-        r !== !0 || this._$AL.has(s) || l === void 0 || this.C(s, void 0, a, l);
+      const s = this.constructor.elementProperties;
+      if (s.size > 0) for (const [o, a] of s) {
+        const { wrapped: n } = a, l = this[o];
+        n !== !0 || this._$AL.has(o) || l === void 0 || this.C(o, void 0, a, l);
       }
     }
     let e = !1;
     const i = this._$AL;
     try {
-      e = this.shouldUpdate(i), e ? (this.willUpdate(i), this._$EO?.forEach((o) => o.hostUpdate?.()), this.update(i)) : this._$EM();
-    } catch (o) {
-      throw e = !1, this._$EM(), o;
+      e = this.shouldUpdate(i), e ? (this.willUpdate(i), this._$EO?.forEach((s) => s.hostUpdate?.()), this.update(i)) : this._$EM();
+    } catch (s) {
+      throw e = !1, this._$EM(), s;
     }
     e && this._$AE(i);
   }
@@ -256,75 +256,75 @@ let D = class extends HTMLElement {
   firstUpdated(e) {
   }
 };
-D.elementStyles = [], D.shadowRootOptions = { mode: "open" }, D[O("elementProperties")] = /* @__PURE__ */ new Map(), D[O("finalized")] = /* @__PURE__ */ new Map(), qe?.({ ReactiveElement: D }), (K.reactiveElementVersions ??= []).push("2.1.2");
+E.elementStyles = [], E.shadowRootOptions = { mode: "open" }, E[O("elementProperties")] = /* @__PURE__ */ new Map(), E[O("finalized")] = /* @__PURE__ */ new Map(), Le?.({ ReactiveElement: E }), (Y.reactiveElementVersions ??= []).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const te = globalThis, ce = (t) => t, Y = te.trustedTypes, de = Y ? Y.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, xe = "$lit$", $ = `lit$${Math.random().toFixed(9).slice(2)}$`, $e = "?" + $, He = `<${$e}>`, A = document, j = () => A.createComment(""), I = (t) => t === null || typeof t != "object" && typeof t != "function", ie = Array.isArray, Le = (t) => ie(t) || typeof t?.[Symbol.iterator] == "function", V = `[ 	
-\f\r]`, R = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, pe = /-->/g, he = />/g, k = RegExp(`>|${V}(?:([^\\s"'>=/]+)(${V}*=${V}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), ue = /'/g, ge = /"/g, ke = /^(?:script|style|textarea|title)$/i, We = (t) => (e, ...i) => ({ _$litType$: t, strings: e, values: i }), n = We(1), P = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), me = /* @__PURE__ */ new WeakMap(), C = A.createTreeWalker(A, 129);
+const te = globalThis, ce = (t) => t, G = te.trustedTypes, de = G ? G.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, $e = "$lit$", x = `lit$${Math.random().toFixed(9).slice(2)}$`, xe = "?" + x, We = `<${xe}>`, A = document, j = () => A.createComment(""), q = (t) => t === null || typeof t != "object" && typeof t != "function", ie = Array.isArray, Be = (t) => ie(t) || typeof t?.[Symbol.iterator] == "function", V = `[ 	
+\f\r]`, F = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, pe = /-->/g, he = />/g, k = RegExp(`>|${V}(?:([^\\s"'>=/]+)(${V}*=${V}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ue = /'/g, ge = /"/g, ke = /^(?:script|style|textarea|title)$/i, Ge = (t) => (e, ...i) => ({ _$litType$: t, strings: e, values: i }), r = Ge(1), P = Symbol.for("lit-noChange"), c = Symbol.for("lit-nothing"), me = /* @__PURE__ */ new WeakMap(), C = A.createTreeWalker(A, 129);
 function we(t, e) {
   if (!ie(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return de !== void 0 ? de.createHTML(e) : e;
 }
-const Be = (t, e) => {
-  const i = t.length - 1, o = [];
-  let s, a = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", r = R;
+const Ye = (t, e) => {
+  const i = t.length - 1, s = [];
+  let o, a = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", n = F;
   for (let l = 0; l < i; l++) {
     const d = t[l];
     let f, b, g = -1, v = 0;
-    for (; v < d.length && (r.lastIndex = v, b = r.exec(d), b !== null); ) v = r.lastIndex, r === R ? b[1] === "!--" ? r = pe : b[1] !== void 0 ? r = he : b[2] !== void 0 ? (ke.test(b[2]) && (s = RegExp("</" + b[2], "g")), r = k) : b[3] !== void 0 && (r = k) : r === k ? b[0] === ">" ? (r = s ?? R, g = -1) : b[1] === void 0 ? g = -2 : (g = r.lastIndex - b[2].length, f = b[1], r = b[3] === void 0 ? k : b[3] === '"' ? ge : ue) : r === ge || r === ue ? r = k : r === pe || r === he ? r = R : (r = k, s = void 0);
-    const x = r === k && t[l + 1].startsWith("/>") ? " " : "";
-    a += r === R ? d + He : g >= 0 ? (o.push(f), d.slice(0, g) + xe + d.slice(g) + $ + x) : d + $ + (g === -2 ? l : x);
+    for (; v < d.length && (n.lastIndex = v, b = n.exec(d), b !== null); ) v = n.lastIndex, n === F ? b[1] === "!--" ? n = pe : b[1] !== void 0 ? n = he : b[2] !== void 0 ? (ke.test(b[2]) && (o = RegExp("</" + b[2], "g")), n = k) : b[3] !== void 0 && (n = k) : n === k ? b[0] === ">" ? (n = o ?? F, g = -1) : b[1] === void 0 ? g = -2 : (g = n.lastIndex - b[2].length, f = b[1], n = b[3] === void 0 ? k : b[3] === '"' ? ge : ue) : n === ge || n === ue ? n = k : n === pe || n === he ? n = F : (n = k, o = void 0);
+    const $ = n === k && t[l + 1].startsWith("/>") ? " " : "";
+    a += n === F ? d + We : g >= 0 ? (s.push(f), d.slice(0, g) + $e + d.slice(g) + x + $) : d + x + (g === -2 ? l : $);
   }
-  return [we(t, a + (t[i] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), o];
+  return [we(t, a + (t[i] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
 };
-class q {
-  constructor({ strings: e, _$litType$: i }, o) {
-    let s;
+class I {
+  constructor({ strings: e, _$litType$: i }, s) {
+    let o;
     this.parts = [];
-    let a = 0, r = 0;
-    const l = e.length - 1, d = this.parts, [f, b] = Be(e, i);
-    if (this.el = q.createElement(f, o), C.currentNode = this.el.content, i === 2 || i === 3) {
+    let a = 0, n = 0;
+    const l = e.length - 1, d = this.parts, [f, b] = Ye(e, i);
+    if (this.el = I.createElement(f, s), C.currentNode = this.el.content, i === 2 || i === 3) {
       const g = this.el.content.firstChild;
       g.replaceWith(...g.childNodes);
     }
-    for (; (s = C.nextNode()) !== null && d.length < l; ) {
-      if (s.nodeType === 1) {
-        if (s.hasAttributes()) for (const g of s.getAttributeNames()) if (g.endsWith(xe)) {
-          const v = b[r++], x = s.getAttribute(g).split($), L = /([.?@])?(.*)/.exec(v);
-          d.push({ type: 1, index: a, name: L[2], strings: x, ctor: L[1] === "." ? Ke : L[1] === "?" ? Ge : L[1] === "@" ? Ve : G }), s.removeAttribute(g);
-        } else g.startsWith($) && (d.push({ type: 6, index: a }), s.removeAttribute(g));
-        if (ke.test(s.tagName)) {
-          const g = s.textContent.split($), v = g.length - 1;
+    for (; (o = C.nextNode()) !== null && d.length < l; ) {
+      if (o.nodeType === 1) {
+        if (o.hasAttributes()) for (const g of o.getAttributeNames()) if (g.endsWith($e)) {
+          const v = b[n++], $ = o.getAttribute(g).split(x), L = /([.?@])?(.*)/.exec(v);
+          d.push({ type: 1, index: a, name: L[2], strings: $, ctor: L[1] === "." ? Ve : L[1] === "?" ? Xe : L[1] === "@" ? Ze : K }), o.removeAttribute(g);
+        } else g.startsWith(x) && (d.push({ type: 6, index: a }), o.removeAttribute(g));
+        if (ke.test(o.tagName)) {
+          const g = o.textContent.split(x), v = g.length - 1;
           if (v > 0) {
-            s.textContent = Y ? Y.emptyScript : "";
-            for (let x = 0; x < v; x++) s.append(g[x], j()), C.nextNode(), d.push({ type: 2, index: ++a });
-            s.append(g[v], j());
+            o.textContent = G ? G.emptyScript : "";
+            for (let $ = 0; $ < v; $++) o.append(g[$], j()), C.nextNode(), d.push({ type: 2, index: ++a });
+            o.append(g[v], j());
           }
         }
-      } else if (s.nodeType === 8) if (s.data === $e) d.push({ type: 2, index: a });
+      } else if (o.nodeType === 8) if (o.data === xe) d.push({ type: 2, index: a });
       else {
         let g = -1;
-        for (; (g = s.data.indexOf($, g + 1)) !== -1; ) d.push({ type: 7, index: a }), g += $.length - 1;
+        for (; (g = o.data.indexOf(x, g + 1)) !== -1; ) d.push({ type: 7, index: a }), g += x.length - 1;
       }
       a++;
     }
   }
   static createElement(e, i) {
-    const o = A.createElement("template");
-    return o.innerHTML = e, o;
+    const s = A.createElement("template");
+    return s.innerHTML = e, s;
   }
 }
-function z(t, e, i = t, o) {
+function z(t, e, i = t, s) {
   if (e === P) return e;
-  let s = o !== void 0 ? i._$Co?.[o] : i._$Cl;
-  const a = I(e) ? void 0 : e._$litDirective$;
-  return s?.constructor !== a && (s?._$AO?.(!1), a === void 0 ? s = void 0 : (s = new a(t), s._$AT(t, i, o)), o !== void 0 ? (i._$Co ??= [])[o] = s : i._$Cl = s), s !== void 0 && (e = z(t, s._$AS(t, e.values), s, o)), e;
+  let o = s !== void 0 ? i._$Co?.[s] : i._$Cl;
+  const a = q(e) ? void 0 : e._$litDirective$;
+  return o?.constructor !== a && (o?._$AO?.(!1), a === void 0 ? o = void 0 : (o = new a(t), o._$AT(t, i, s)), s !== void 0 ? (i._$Co ??= [])[s] = o : i._$Cl = o), o !== void 0 && (e = z(t, o._$AS(t, e.values), o, s)), e;
 }
-class Ye {
+class Ke {
   constructor(e, i) {
     this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = i;
   }
@@ -335,29 +335,29 @@ class Ye {
     return this._$AM._$AU;
   }
   u(e) {
-    const { el: { content: i }, parts: o } = this._$AD, s = (e?.creationScope ?? A).importNode(i, !0);
-    C.currentNode = s;
-    let a = C.nextNode(), r = 0, l = 0, d = o[0];
+    const { el: { content: i }, parts: s } = this._$AD, o = (e?.creationScope ?? A).importNode(i, !0);
+    C.currentNode = o;
+    let a = C.nextNode(), n = 0, l = 0, d = s[0];
     for (; d !== void 0; ) {
-      if (r === d.index) {
+      if (n === d.index) {
         let f;
-        d.type === 2 ? f = new H(a, a.nextSibling, this, e) : d.type === 1 ? f = new d.ctor(a, d.name, d.strings, this, e) : d.type === 6 && (f = new Xe(a, this, e)), this._$AV.push(f), d = o[++l];
+        d.type === 2 ? f = new H(a, a.nextSibling, this, e) : d.type === 1 ? f = new d.ctor(a, d.name, d.strings, this, e) : d.type === 6 && (f = new Je(a, this, e)), this._$AV.push(f), d = s[++l];
       }
-      r !== d?.index && (a = C.nextNode(), r++);
+      n !== d?.index && (a = C.nextNode(), n++);
     }
-    return C.currentNode = A, s;
+    return C.currentNode = A, o;
   }
   p(e) {
     let i = 0;
-    for (const o of this._$AV) o !== void 0 && (o.strings !== void 0 ? (o._$AI(e, o, i), i += o.strings.length - 2) : o._$AI(e[i])), i++;
+    for (const s of this._$AV) s !== void 0 && (s.strings !== void 0 ? (s._$AI(e, s, i), i += s.strings.length - 2) : s._$AI(e[i])), i++;
   }
 }
 class H {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
-  constructor(e, i, o, s) {
-    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = e, this._$AB = i, this._$AM = o, this.options = s, this._$Cv = s?.isConnected ?? !0;
+  constructor(e, i, s, o) {
+    this.type = 2, this._$AH = c, this._$AN = void 0, this._$AA = e, this._$AB = i, this._$AM = s, this.options = o, this._$Cv = o?.isConnected ?? !0;
   }
   get parentNode() {
     let e = this._$AA.parentNode;
@@ -371,7 +371,7 @@ class H {
     return this._$AB;
   }
   _$AI(e, i = this) {
-    e = z(this, e, i), I(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== P && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Le(e) ? this.k(e) : this._(e);
+    e = z(this, e, i), q(e) ? e === c || e == null || e === "" ? (this._$AH !== c && this._$AR(), this._$AH = c) : e !== this._$AH && e !== P && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Be(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -380,63 +380,63 @@ class H {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== c && I(this._$AH) ? this._$AA.nextSibling.data = e : this.T(A.createTextNode(e)), this._$AH = e;
+    this._$AH !== c && q(this._$AH) ? this._$AA.nextSibling.data = e : this.T(A.createTextNode(e)), this._$AH = e;
   }
   $(e) {
-    const { values: i, _$litType$: o } = e, s = typeof o == "number" ? this._$AC(e) : (o.el === void 0 && (o.el = q.createElement(we(o.h, o.h[0]), this.options)), o);
-    if (this._$AH?._$AD === s) this._$AH.p(i);
+    const { values: i, _$litType$: s } = e, o = typeof s == "number" ? this._$AC(e) : (s.el === void 0 && (s.el = I.createElement(we(s.h, s.h[0]), this.options)), s);
+    if (this._$AH?._$AD === o) this._$AH.p(i);
     else {
-      const a = new Ye(s, this), r = a.u(this.options);
-      a.p(i), this.T(r), this._$AH = a;
+      const a = new Ke(o, this), n = a.u(this.options);
+      a.p(i), this.T(n), this._$AH = a;
     }
   }
   _$AC(e) {
     let i = me.get(e.strings);
-    return i === void 0 && me.set(e.strings, i = new q(e)), i;
+    return i === void 0 && me.set(e.strings, i = new I(e)), i;
   }
   k(e) {
     ie(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
-    let o, s = 0;
-    for (const a of e) s === i.length ? i.push(o = new H(this.O(j()), this.O(j()), this, this.options)) : o = i[s], o._$AI(a), s++;
-    s < i.length && (this._$AR(o && o._$AB.nextSibling, s), i.length = s);
+    let s, o = 0;
+    for (const a of e) o === i.length ? i.push(s = new H(this.O(j()), this.O(j()), this, this.options)) : s = i[o], s._$AI(a), o++;
+    o < i.length && (this._$AR(s && s._$AB.nextSibling, o), i.length = o);
   }
   _$AR(e = this._$AA.nextSibling, i) {
     for (this._$AP?.(!1, !0, i); e !== this._$AB; ) {
-      const o = ce(e).nextSibling;
-      ce(e).remove(), e = o;
+      const s = ce(e).nextSibling;
+      ce(e).remove(), e = s;
     }
   }
   setConnected(e) {
     this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
   }
 }
-class G {
+class K {
   get tagName() {
     return this.element.tagName;
   }
   get _$AU() {
     return this._$AM._$AU;
   }
-  constructor(e, i, o, s, a) {
-    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = e, this.name = i, this._$AM = s, this.options = a, o.length > 2 || o[0] !== "" || o[1] !== "" ? (this._$AH = Array(o.length - 1).fill(new String()), this.strings = o) : this._$AH = c;
+  constructor(e, i, s, o, a) {
+    this.type = 1, this._$AH = c, this._$AN = void 0, this.element = e, this.name = i, this._$AM = o, this.options = a, s.length > 2 || s[0] !== "" || s[1] !== "" ? (this._$AH = Array(s.length - 1).fill(new String()), this.strings = s) : this._$AH = c;
   }
-  _$AI(e, i = this, o, s) {
+  _$AI(e, i = this, s, o) {
     const a = this.strings;
-    let r = !1;
-    if (a === void 0) e = z(this, e, i, 0), r = !I(e) || e !== this._$AH && e !== P, r && (this._$AH = e);
+    let n = !1;
+    if (a === void 0) e = z(this, e, i, 0), n = !q(e) || e !== this._$AH && e !== P, n && (this._$AH = e);
     else {
       const l = e;
       let d, f;
-      for (e = a[0], d = 0; d < a.length - 1; d++) f = z(this, l[o + d], i, d), f === P && (f = this._$AH[d]), r ||= !I(f) || f !== this._$AH[d], f === c ? e = c : e !== c && (e += (f ?? "") + a[d + 1]), this._$AH[d] = f;
+      for (e = a[0], d = 0; d < a.length - 1; d++) f = z(this, l[s + d], i, d), f === P && (f = this._$AH[d]), n ||= !q(f) || f !== this._$AH[d], f === c ? e = c : e !== c && (e += (f ?? "") + a[d + 1]), this._$AH[d] = f;
     }
-    r && !s && this.j(e);
+    n && !o && this.j(e);
   }
   j(e) {
     e === c ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class Ke extends G {
+class Ve extends K {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -444,7 +444,7 @@ class Ke extends G {
     this.element[this.name] = e === c ? void 0 : e;
   }
 }
-class Ge extends G {
+class Xe extends K {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -452,22 +452,22 @@ class Ge extends G {
     this.element.toggleAttribute(this.name, !!e && e !== c);
   }
 }
-class Ve extends G {
-  constructor(e, i, o, s, a) {
-    super(e, i, o, s, a), this.type = 5;
+class Ze extends K {
+  constructor(e, i, s, o, a) {
+    super(e, i, s, o, a), this.type = 5;
   }
   _$AI(e, i = this) {
     if ((e = z(this, e, i, 0) ?? c) === P) return;
-    const o = this._$AH, s = e === c && o !== c || e.capture !== o.capture || e.once !== o.once || e.passive !== o.passive, a = e !== c && (o === c || s);
-    s && this.element.removeEventListener(this.name, this, o), a && this.element.addEventListener(this.name, this, e), this._$AH = e;
+    const s = this._$AH, o = e === c && s !== c || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, a = e !== c && (s === c || o);
+    o && this.element.removeEventListener(this.name, this, s), a && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
   handleEvent(e) {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
   }
 }
-class Xe {
-  constructor(e, i, o) {
-    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = o;
+class Je {
+  constructor(e, i, s) {
+    this.element = e, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = s;
   }
   get _$AU() {
     return this._$AM._$AU;
@@ -476,16 +476,16 @@ class Xe {
     z(this, e);
   }
 }
-const Ze = te.litHtmlPolyfillSupport;
-Ze?.(q, H), (te.litHtmlVersions ??= []).push("3.3.3");
-const Je = (t, e, i) => {
-  const o = i?.renderBefore ?? e;
-  let s = o._$litPart$;
-  if (s === void 0) {
+const Qe = te.litHtmlPolyfillSupport;
+Qe?.(I, H), (te.litHtmlVersions ??= []).push("3.3.3");
+const et = (t, e, i) => {
+  const s = i?.renderBefore ?? e;
+  let o = s._$litPart$;
+  if (o === void 0) {
     const a = i?.renderBefore ?? null;
-    o._$litPart$ = s = new H(e.insertBefore(j(), a), a, void 0, i ?? {});
+    s._$litPart$ = o = new H(e.insertBefore(j(), a), a, void 0, i ?? {});
   }
-  return s._$AI(t), s;
+  return o._$AI(t), o;
 };
 /**
  * @license
@@ -493,7 +493,7 @@ const Je = (t, e, i) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const se = globalThis;
-class N extends D {
+class N extends E {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -503,7 +503,7 @@ class N extends D {
   }
   update(e) {
     const i = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Je(i, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = et(i, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -516,39 +516,39 @@ class N extends D {
   }
 }
 N._$litElement$ = !0, N.finalized = !0, se.litElementHydrateSupport?.({ LitElement: N });
-const Qe = se.litElementPolyfillSupport;
-Qe?.({ LitElement: N });
+const tt = se.litElementPolyfillSupport;
+tt?.({ LitElement: N });
 (se.litElementVersions ??= []).push("4.2.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const et = { attribute: !0, type: String, converter: B, reflect: !1, hasChanged: ee }, tt = (t = et, e, i) => {
-  const { kind: o, metadata: s } = i;
-  let a = globalThis.litPropertyMetadata.get(s);
-  if (a === void 0 && globalThis.litPropertyMetadata.set(s, a = /* @__PURE__ */ new Map()), o === "setter" && ((t = Object.create(t)).wrapped = !0), a.set(i.name, t), o === "accessor") {
-    const { name: r } = i;
+const it = { attribute: !0, type: String, converter: B, reflect: !1, hasChanged: ee }, st = (t = it, e, i) => {
+  const { kind: s, metadata: o } = i;
+  let a = globalThis.litPropertyMetadata.get(o);
+  if (a === void 0 && globalThis.litPropertyMetadata.set(o, a = /* @__PURE__ */ new Map()), s === "setter" && ((t = Object.create(t)).wrapped = !0), a.set(i.name, t), s === "accessor") {
+    const { name: n } = i;
     return { set(l) {
       const d = e.get.call(this);
-      e.set.call(this, l), this.requestUpdate(r, d, t, !0, l);
+      e.set.call(this, l), this.requestUpdate(n, d, t, !0, l);
     }, init(l) {
-      return l !== void 0 && this.C(r, void 0, t, l), l;
+      return l !== void 0 && this.C(n, void 0, t, l), l;
     } };
   }
-  if (o === "setter") {
-    const { name: r } = i;
+  if (s === "setter") {
+    const { name: n } = i;
     return function(l) {
-      const d = this[r];
-      e.call(this, l), this.requestUpdate(r, d, t, !0, l);
+      const d = this[n];
+      e.call(this, l), this.requestUpdate(n, d, t, !0, l);
     };
   }
-  throw Error("Unsupported decorator location: " + o);
+  throw Error("Unsupported decorator location: " + s);
 };
 function M(t) {
-  return (e, i) => typeof i == "object" ? tt(t, e, i) : ((o, s, a) => {
-    const r = s.hasOwnProperty(a);
-    return s.constructor.createProperty(a, o), r ? Object.getOwnPropertyDescriptor(s, a) : void 0;
+  return (e, i) => typeof i == "object" ? st(t, e, i) : ((s, o, a) => {
+    const n = o.hasOwnProperty(a);
+    return o.constructor.createProperty(a, s), n ? Object.getOwnPropertyDescriptor(o, a) : void 0;
   })(t, e, i);
 }
 /**
@@ -564,7 +564,7 @@ function Ce(t) {
     customElements.get(t) || customElements.define(t, e);
   };
 }
-const it = [
+const ot = [
   { id: "1h", label: "1 hour" },
   { id: "3h", label: "3 hours" },
   { id: "today", label: "Rest of today" },
@@ -572,7 +572,7 @@ const it = [
   { id: "1w", label: "1 week" },
   { id: "custom", label: "Custom…" }
 ];
-function st(t, e, i, o = /* @__PURE__ */ new Date()) {
+function at(t, e, i, s = /* @__PURE__ */ new Date()) {
   switch (t) {
     case "1h":
       return 60;
@@ -583,34 +583,34 @@ function st(t, e, i, o = /* @__PURE__ */ new Date()) {
     case "1w":
       return 10080;
     case "today": {
-      const s = new Date(o);
-      return s.setHours(24, 0, 0, 0), Math.max(1, Math.ceil((s.getTime() - o.getTime()) / 6e4));
+      const o = new Date(s);
+      return o.setHours(24, 0, 0, 0), Math.max(1, Math.ceil((o.getTime() - s.getTime()) / 6e4));
     }
     default: {
-      const s = Math.floor(Number(e));
-      return !Number.isFinite(s) || s < 1 ? 0 : s * (i === "days" ? 1440 : 60);
+      const o = Math.floor(Number(e));
+      return !Number.isFinite(o) || o < 1 ? 0 : o * (i === "days" ? 1440 : 60);
     }
   }
 }
 function Ae(t) {
   try {
-    const e = new Date(t), i = /* @__PURE__ */ new Date(), o = e.toDateString() === i.toDateString(), s = e.toLocaleTimeString([], {
+    const e = new Date(t), i = /* @__PURE__ */ new Date(), s = e.toDateString() === i.toDateString(), o = e.toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit"
     });
-    return o ? `until ${s}` : `until ${e.toLocaleDateString()} ${s}`;
+    return s ? `Until ${o}` : `Until ${e.toLocaleDateString()} ${o}`;
   } catch {
     return "";
   }
 }
-function ot(t, e, i) {
-  const s = (t.linkedChores.length ? i.filter((a) => t.linkedChores.includes(a.slug)) : i).map((a) => a.assignees.find((r) => r.assignee === e)).filter((a) => !!a && a.state !== "Not Requested");
-  return s.length === 0 ? null : {
-    done: s.filter((a) => a.state === "Complete").length,
-    total: s.length
+function nt(t, e, i) {
+  const o = (t.linkedChores.length ? i.filter((a) => t.linkedChores.includes(a.slug)) : i).map((a) => a.assignees.find((n) => n.assignee === e)).filter((a) => !!a && a.state !== "Not Requested");
+  return o.length === 0 ? null : {
+    done: o.filter((a) => a.state === "Complete").length,
+    total: o.length
   };
 }
-const at = "simple_chores", rt = "sensor.simple_chore_", Ee = "sensor.simple_chore_privilege_", De = "sensor.simple_chore_meta_", Se = "sensor.simple_chore_category_", nt = "number.simple_chore_meta_", Ue = "sensor.simple_chore_meta_settings", lt = ["daily", "weekly", "manual", "once"], ct = [
+const De = "simple_chores", rt = "sensor.simple_chore_", Ee = "sensor.simple_chore_privilege_", Se = "sensor.simple_chore_meta_", Ue = "sensor.simple_chore_category_", lt = "number.simple_chore_meta_", Te = "sensor.simple_chore_meta_settings", ct = ["daily", "weekly", "manual", "once"], dt = [
   "monday",
   "tuesday",
   "wednesday",
@@ -619,7 +619,7 @@ const at = "simple_chores", rt = "sensor.simple_chore_", Ee = "sensor.simple_cho
   "saturday",
   "sunday"
 ], S = "mdi:clipboard-list-outline", U = "mdi:star", T = "mdi:tag-outline", oe = "";
-function dt() {
+function pt() {
   return {
     slug: "",
     name: "",
@@ -633,16 +633,16 @@ function dt() {
     assignees: []
   };
 }
-const Te = 1440;
-function pt(t) {
+const Ne = 1440;
+function ht(t) {
   const e = Math.floor(Number(t.trim()));
-  return !Number.isFinite(e) || e <= 0 ? 0 : Math.min(e, Te);
+  return !Number.isFinite(e) || e <= 0 ? 0 : Math.min(e, Ne);
 }
 function fe(t) {
   const e = Math.floor(t / 60), i = t % 60;
   return e === 0 ? `${i} min` : i === 0 ? `${e} hr` : `${e} hr ${i} min`;
 }
-function ht(t) {
+function ut(t) {
   const e = {};
   for (const i of t.assignees)
     i.points !== t.points && (e[i.assignee] = i.points);
@@ -659,21 +659,21 @@ function ht(t) {
     assignees: t.assignees.map((i) => i.assignee)
   };
 }
-function ut() {
+function gt() {
   return {
     slug: "",
     name: "",
     icon: T
   };
 }
-function gt(t) {
+function mt(t) {
   return {
     slug: t.slug,
     name: t.name,
     icon: t.icon
   };
 }
-function mt() {
+function ft() {
   return {
     slug: "",
     name: "",
@@ -683,7 +683,7 @@ function mt() {
     assignees: []
   };
 }
-function ft(t) {
+function bt(t) {
   return {
     slug: t.slug,
     name: t.name,
@@ -696,146 +696,146 @@ function ft(t) {
 function w(t) {
   return t.toLowerCase().replace(/\s+/g, "-").replace(/-/g, "_").replace(/[^a-z0-9_]/g, "").replace(/_+/g, "_");
 }
-function bt(t) {
+function yt(t) {
   const e = /* @__PURE__ */ new Map();
-  for (const [i, o] of Object.entries(t)) {
-    if (!i.startsWith(rt) || i.startsWith(Ee) || i.startsWith(De) || i.startsWith(Se)) continue;
-    const s = o.attributes, a = s.chore_slug;
+  for (const [i, s] of Object.entries(t)) {
+    if (!i.startsWith(rt) || i.startsWith(Ee) || i.startsWith(Se) || i.startsWith(Ue)) continue;
+    const o = s.attributes, a = o.chore_slug;
     if (!a) continue;
-    let r = e.get(a);
-    r || (r = {
+    let n = e.get(a);
+    n || (n = {
       slug: a,
-      name: s.chore_name ?? a,
-      description: s.description ?? "",
-      frequency: s.frequency ?? "daily",
-      icon: s.icon ?? S,
+      name: o.chore_name ?? a,
+      description: o.description ?? "",
+      frequency: o.frequency ?? "daily",
+      icon: o.icon ?? S,
       // default_points is the chore's shared value; older/unrefreshed
       // sensors may not have it yet, so fall back to this assignee's
       // resolved points rather than leaving the definition unset.
-      points: s.default_points ?? s.points ?? 0,
-      category: s.category ?? null,
-      suggestedDuration: s.suggested_duration || null,
+      points: o.default_points ?? o.points ?? 0,
+      category: o.category ?? null,
+      suggestedDuration: o.suggested_duration || null,
       assignees: []
-    }, e.set(a, r)), r.assignees.push({
-      assignee: s.assignee,
+    }, e.set(a, n)), n.assignees.push({
+      assignee: o.assignee,
       entityId: i,
-      state: o.state,
-      points: s.points ?? r.points,
-      activeSince: s.active_since ?? null,
-      timerEndsAt: s.timer_ends_at ?? null
+      state: s.state,
+      points: o.points ?? n.points,
+      activeSince: o.active_since ?? null,
+      timerEndsAt: o.timer_ends_at ?? null
     });
   }
   for (const i of e.values())
-    i.assignees.sort((o, s) => o.assignee.localeCompare(s.assignee));
-  return [...e.values()].sort((i, o) => i.name.localeCompare(o.name));
+    i.assignees.sort((s, o) => s.assignee.localeCompare(o.assignee));
+  return [...e.values()].sort((i, s) => i.name.localeCompare(s.name));
 }
 function Z(t) {
   const e = /* @__PURE__ */ new Map();
-  for (const [i, o] of Object.entries(t)) {
+  for (const [i, s] of Object.entries(t)) {
     if (!i.startsWith(Ee)) continue;
-    const s = o.attributes, a = s.privilege_slug;
+    const o = s.attributes, a = o.privilege_slug;
     if (!a) continue;
-    let r = e.get(a);
-    r || (r = {
+    let n = e.get(a);
+    n || (n = {
       slug: a,
-      name: s.privilege_name ?? a,
-      icon: s.icon ?? U,
-      behavior: s.behavior ?? "automatic",
-      linkedChores: s.linked_chores ?? [],
+      name: o.privilege_name ?? a,
+      icon: o.icon ?? U,
+      behavior: o.behavior ?? "automatic",
+      linkedChores: o.linked_chores ?? [],
       assignees: []
-    }, e.set(a, r)), r.assignees.push({
-      assignee: s.assignee,
+    }, e.set(a, n)), n.assignees.push({
+      assignee: o.assignee,
       entityId: i,
-      state: o.state,
-      disableUntil: s.disable_until,
-      disableReason: s.disable_reason
+      state: s.state,
+      disableUntil: o.disable_until,
+      disableReason: o.disable_reason
     });
   }
   for (const i of e.values())
-    i.assignees.sort((o, s) => o.assignee.localeCompare(s.assignee));
-  return [...e.values()].sort((i, o) => i.name.localeCompare(o.name));
+    i.assignees.sort((s, o) => s.assignee.localeCompare(o.assignee));
+  return [...e.values()].sort((i, s) => i.name.localeCompare(s.name));
 }
-function yt(t) {
+function _t(t) {
   const e = [];
-  for (const [i, o] of Object.entries(t)) {
-    if (!i.startsWith(Se)) continue;
-    const s = o.attributes, a = s.category_slug;
+  for (const [i, s] of Object.entries(t)) {
+    if (!i.startsWith(Ue)) continue;
+    const o = s.attributes, a = o.category_slug;
     a && e.push({
       slug: a,
-      name: s.category_name ?? a,
-      icon: s.icon ?? T,
+      name: o.category_name ?? a,
+      icon: o.icon ?? T,
       entityId: i,
-      choreCount: Number(o.state) || 0
+      choreCount: Number(s.state) || 0
     });
   }
-  return e.sort((i, o) => i.name.localeCompare(o.name));
+  return e.sort((i, s) => i.name.localeCompare(s.name));
 }
-const E = {
+const D = {
   autoFinalizeEnabled: !0,
   autoFinalizeDelayMinutes: 60,
   newDayTime: "02:00:00",
   newWeekDay: "monday",
   newWeekTime: "02:00:00"
 };
-function _t(t) {
-  const e = t[Ue];
-  if (!e) return { ...E };
+function vt(t) {
+  const e = t[Te];
+  if (!e) return { ...D };
   const i = e.attributes;
   return {
-    autoFinalizeEnabled: i.auto_finalize_enabled ?? E.autoFinalizeEnabled,
-    autoFinalizeDelayMinutes: i.auto_finalize_delay_minutes ?? E.autoFinalizeDelayMinutes,
-    newDayTime: i.new_day_time ?? E.newDayTime,
-    newWeekDay: i.new_week_day ?? E.newWeekDay,
-    newWeekTime: i.new_week_time ?? E.newWeekTime
+    autoFinalizeEnabled: i.auto_finalize_enabled ?? D.autoFinalizeEnabled,
+    autoFinalizeDelayMinutes: i.auto_finalize_delay_minutes ?? D.autoFinalizeDelayMinutes,
+    newDayTime: i.new_day_time ?? D.newDayTime,
+    newWeekDay: i.new_week_day ?? D.newWeekDay,
+    newWeekTime: i.new_week_time ?? D.newWeekTime
   };
 }
-function vt(t) {
+function $t(t) {
   const e = [];
-  for (const [i, o] of Object.entries(t)) {
-    if (!i.startsWith(De) || i === Ue) continue;
-    const s = o.attributes, a = s.assignee;
+  for (const [i, s] of Object.entries(t)) {
+    if (!i.startsWith(Se) || i === Te) continue;
+    const o = s.attributes, a = o.assignee;
     a && e.push({
       assignee: a,
       entityId: i,
-      totalPoints: s.total_points ?? 0,
-      pointsEarned: s.points_earned ?? 0,
-      pointsMissed: s.points_missed ?? 0,
-      pointsPossible: s.points_possible ?? 0,
-      totalPending: s.total_pending ?? 0,
-      totalActive: s.total_active ?? 0,
-      totalComplete: s.total_complete ?? 0
+      totalPoints: o.total_points ?? 0,
+      pointsEarned: o.points_earned ?? 0,
+      pointsMissed: o.points_missed ?? 0,
+      pointsPossible: o.points_possible ?? 0,
+      totalPending: o.total_pending ?? 0,
+      totalActive: o.total_active ?? 0,
+      totalComplete: o.total_complete ?? 0
     });
   }
-  return e.sort((i, o) => i.assignee.localeCompare(o.assignee));
+  return e.sort((i, s) => i.assignee.localeCompare(s.assignee));
 }
 function xt(t) {
   const e = [];
-  for (const [i, o] of Object.entries(t)) {
-    if (!i.startsWith(nt)) continue;
-    const s = o.attributes.assignee;
-    s && e.push({
-      assignee: s,
+  for (const [i, s] of Object.entries(t)) {
+    if (!i.startsWith(lt)) continue;
+    const o = s.attributes.assignee;
+    o && e.push({
+      assignee: o,
       entityId: i,
-      value: Number(o.state) || 0
+      value: Number(s.state) || 0
     });
   }
-  return e.sort((i, o) => i.assignee.localeCompare(o.assignee));
+  return e.sort((i, s) => i.assignee.localeCompare(s.assignee));
 }
-function $t(t, e) {
+function kt(t, e) {
   const i = /* @__PURE__ */ new Set();
-  for (const o of t)
-    for (const s of o.assignees) i.add(s.assignee);
-  for (const o of e)
-    for (const s of o.assignees) i.add(s.assignee);
-  return [...i].sort((o, s) => o.localeCompare(s));
+  for (const s of t)
+    for (const o of s.assignees) i.add(o.assignee);
+  for (const s of e)
+    for (const o of s.assignees) i.add(o.assignee);
+  return [...i].sort((s, o) => s.localeCompare(o));
 }
-function kt(t) {
+function wt(t) {
   const e = {};
   for (const i of t)
     i.username && (e[i.username.toLowerCase()] = i.name);
   return e;
 }
-function wt(t, e) {
+function Pe(t, e) {
   return e[t.toLowerCase()] ?? t;
 }
 const Ct = [
@@ -899,28 +899,46 @@ function ye(t) {
   return t === "completed" || t === "privilege_enabled" ? "state-good" : t === "uncompleted" || t === "undone" || t === "privilege_disabled" ? "state-bad" : t === "missed" || t === "adjusted" || t === "privilege_temporarily_disabled" ? "state-warn" : "state-neutral";
 }
 function X(t) {
-  const e = Math.max(0, Math.floor(t)), i = Math.floor(e / 3600), o = Math.floor(e % 3600 / 60), s = e % 60, a = (r) => String(r).padStart(2, "0");
-  return i > 0 ? `${i}:${a(o)}:${a(s)}` : `${o}:${a(s)}`;
+  const e = Math.max(0, Math.floor(t)), i = Math.floor(e / 3600), s = Math.floor(e % 3600 / 60), o = e % 60, a = (n) => String(n).padStart(2, "0");
+  return i > 0 ? `${i}:${a(s)}:${a(o)}` : `${s}:${a(o)}`;
 }
-function Et(t, e, i) {
-  const o = e ? Date.parse(e) : NaN;
-  if (!Number.isNaN(o)) {
-    const a = (o - i) / 1e3;
+function Dt(t, e, i) {
+  const s = e ? Date.parse(e) : NaN;
+  if (!Number.isNaN(s)) {
+    const a = (s - i) / 1e3;
     return a > 0 ? { label: `${X(Math.ceil(a))} left`, overdue: !1 } : { label: `${X(-a)} over`, overdue: !0 };
   }
-  const s = t ? Date.parse(t) : NaN;
-  return Number.isNaN(s) ? null : { label: `${X((i - s) / 1e3)} elapsed`, overdue: !1 };
+  const o = t ? Date.parse(t) : NaN;
+  return Number.isNaN(o) ? null : { label: `${X((i - o) / 1e3)} elapsed`, overdue: !1 };
 }
-var Dt = Object.defineProperty, St = Object.getOwnPropertyDescriptor, _ = (t, e, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? St(e, i) : e, a = t.length - 1, r; a >= 0; a--)
-    (r = t[a]) && (s = (o ? r(e, i, s) : r(s)) || s);
-  return o && s && Dt(e, i, s), s;
+class Et {
+  constructor(e) {
+    this._host = e, this._names = {}, this._requested = !1, e.addController(this);
+  }
+  hostUpdated() {
+    this._requested || !this._host.hass || (this._requested = !0, this._load(this._host.hass));
+  }
+  name(e) {
+    return Pe(e, this._names);
+  }
+  async _load(e) {
+    try {
+      this._names = await e.callWS({ type: `${De}/assignee_names` }) ?? {}, this._host.requestUpdate();
+    } catch (i) {
+      console.warn("simple-chores: failed to load assignee names", i);
+    }
+  }
+}
+var St = Object.defineProperty, Ut = Object.getOwnPropertyDescriptor, _ = (t, e, i, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ut(e, i) : e, a = t.length - 1, n; a >= 0; a--)
+    (n = t[a]) && (o = (s ? n(e, i, o) : n(o)) || o);
+  return s && o && St(e, i, o), o;
 };
 let y = class extends N {
   constructor() {
     super(...arguments), this.assignee = "", this.slug = "", this._preset = "1h", this._customAmount = "2", this._customUnit = "hours", this._reason = "", this._busy = !1, this._error = null, this._onKeydown = (t) => {
       t.key === "Escape" && this._close();
-    }, this._close = () => {
+    }, this._names = new Et(this), this._close = () => {
       this.dispatchEvent(new CustomEvent("closed", { bubbles: !0, composed: !0 }));
     };
   }
@@ -934,7 +952,7 @@ let y = class extends N {
     const t = this.assignee.toLowerCase();
     for (const e of Z(this.hass.states)) {
       if (e.slug !== this.slug) continue;
-      const i = e.assignees.find((o) => o.assignee.toLowerCase() === t);
+      const i = e.assignees.find((s) => s.assignee.toLowerCase() === t);
       if (i) return { privilege: e, status: i };
     }
     return null;
@@ -942,7 +960,7 @@ let y = class extends N {
   async _call(t, e) {
     this._busy = !0, this._error = null;
     try {
-      return await this.hass.callService(at, t, e), !0;
+      return await this.hass.callService(De, t, e), !0;
     } catch (i) {
       return this._error = i instanceof Error ? i.message : String(i), !1;
     } finally {
@@ -950,7 +968,7 @@ let y = class extends N {
     }
   }
   async _block(t) {
-    const e = st(this._preset, this._customAmount, this._customUnit);
+    const e = at(this._preset, this._customAmount, this._customUnit);
     if (e < 1) {
       this._error = "Enter how long to block it for.";
       return;
@@ -989,22 +1007,22 @@ let y = class extends N {
     if (!this.hass) return c;
     const t = this._lookup();
     if (!t) return c;
-    const { privilege: e, status: i } = t, o = i.state === "Temporarily Disabled";
-    return n`
-      <div class="overlay" @click=${(s) => s.target === s.currentTarget && this._close()}>
+    const { privilege: e, status: i } = t, s = i.state === "Temporarily Disabled";
+    return r`
+      <div class="overlay" @click=${(o) => o.target === o.currentTarget && this._close()}>
         <div class="dialog" role="dialog" aria-modal="true">
           <div class="header">
-            <h2>${o ? `${e.name} is blocked` : `Block ${e.name}`}</h2>
+            <h2>${s ? `${e.name} is blocked` : `Block ${e.name}`}</h2>
             <button class="icon" title="Close" @click=${this._close}>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </div>
           <div class="body">
-            ${o ? this._renderEdit(i) : this._renderNew(i)}
-            ${this._error ? n`<div class="error" role="alert">${this._error}</div>` : c}
+            ${s ? this._renderEdit(i) : this._renderNew(i)}
+            ${this._error ? r`<div class="error" role="alert">${this._error}</div>` : c}
           </div>
           <div class="footer">
-            ${o ? n`
+            ${s ? r`
                   <button
                     class="unblock"
                     ?disabled=${this._busy}
@@ -1020,7 +1038,7 @@ let y = class extends N {
                   >
                     Done
                   </button>
-                ` : n`
+                ` : r`
                   <span class="spacer"></span>
                   <button @click=${this._close}>Cancel</button>
                   <button
@@ -1037,14 +1055,14 @@ let y = class extends N {
     `;
   }
   _renderNew(t) {
-    return n`
+    return r`
       <p class="hint">
-        ${t.assignee} won't be able to use this until the block ends, even
+        ${this._names.name(t.assignee)} won't be able to use this until the block ends, even
         if they finish their chores. You can unblock at any time.
       </p>
       <div class="presets">
-        ${it.map(
-      (e) => n`
+        ${ot.map(
+      (e) => r`
             <button
               class="preset ${this._preset === e.id ? "selected" : ""}"
               aria-pressed=${this._preset === e.id ? "true" : "false"}
@@ -1055,7 +1073,7 @@ let y = class extends N {
           `
     )}
       </div>
-      ${this._preset === "custom" ? n`<div class="custom">
+      ${this._preset === "custom" ? r`<div class="custom">
             <input
               type="number"
               min="1"
@@ -1082,20 +1100,20 @@ let y = class extends N {
     `;
   }
   _renderEdit(t) {
-    const e = (i, o) => n`
+    const e = (i, s) => r`
       <button
         class="preset"
         ?disabled=${this._busy}
-        @click=${() => this._adjust(t.assignee, o)}
+        @click=${() => this._adjust(t.assignee, s)}
       >
         ${i}
       </button>
     `;
-    return n`
+    return r`
       <div class="until">
         <ha-icon icon="mdi:cancel"></ha-icon>
         <span
-          >Blocked${t.disableUntil ? ` ${Ae(t.disableUntil)}` : ""}${t.disableReason ? `: ${t.disableReason}` : ""}</span
+          >Blocked${t.disableUntil ? ` ${Ae(t.disableUntil)}` : ""}</span
         >
       </div>
       <div class="group-label">Change the time</div>
@@ -1323,17 +1341,17 @@ _([
 y = _([
   Ce("simple-chores-privilege-block-dialog")
 ], y);
-var Ut = Object.defineProperty, Tt = Object.getOwnPropertyDescriptor, u = (t, e, i, o) => {
-  for (var s = o > 1 ? void 0 : o ? Tt(e, i) : e, a = t.length - 1, r; a >= 0; a--)
-    (r = t[a]) && (s = (o ? r(e, i, s) : r(s)) || s);
-  return o && s && Ut(e, i, s), s;
+var Tt = Object.defineProperty, Nt = Object.getOwnPropertyDescriptor, u = (t, e, i, s) => {
+  for (var o = s > 1 ? void 0 : s ? Nt(e, i) : e, a = t.length - 1, n; a >= 0; a--)
+    (n = t[a]) && (o = (s ? n(e, i, o) : n(o)) || o);
+  return s && o && Tt(e, i, o), o;
 };
-const m = "simple_chores", F = "__uncategorized__", Nt = {
+const m = "simple_chores", R = "__uncategorized__", Pt = {
   "Not Requested": "Not needed",
   Pending: "To do",
   Active: "In progress",
   Complete: "Done"
-}, Pt = {
+}, zt = {
   chores: "mdi:broom",
   privileges: "mdi:star-circle-outline",
   categories: "mdi:shape-outline",
@@ -1343,7 +1361,7 @@ const m = "simple_chores", F = "__uncategorized__", Nt = {
 };
 let h = class extends N {
   constructor() {
-    super(...arguments), this.narrow = !1, this._tab = "chores", this._dialog = null, this._busy = !1, this._error = null, this._bulkUser = "", this._categoryFilter = "", this._choreSort = "name", this._userDisplayNames = {}, this._settingsDraft = null, this._resetPointsDialog = null, this._undoDialog = null, this._startDialog = null, this._now = Date.now(), this._hasActiveChore = !1, this._userAdjustInput = {}, this._userAdjustReasonInput = {}, this._untilFlash = {}, this._lastDisableUntil = {}, this._historyEntries = null, this._historyLoading = !1, this._historyUserFilter = "", this._historyCategoryFilter = "", this._historyChoreFilter = "", this._historyActionFilter = [], this._loadedUserDisplayNames = !1, this._openMenu = null, this._toast = null, this._showAdvanced = !1, this._linkedMode = "all", this._closeMenu = () => {
+    super(...arguments), this.narrow = !1, this._tab = "chores", this._dialog = null, this._busy = !1, this._error = null, this._bulkUser = "", this._categoryFilter = "", this._choreSort = "name", this._userDisplayNames = {}, this._settingsDraft = null, this._resetPointsDialog = null, this._undoDialog = null, this._startDialog = null, this._goalDialog = null, this._adjustDialog = null, this._now = Date.now(), this._hasActiveChore = !1, this._untilFlash = {}, this._lastDisableUntil = {}, this._historyEntries = null, this._historyLoading = !1, this._historyUserFilter = "", this._historyCategoryFilter = "", this._historyChoreFilter = "", this._historyActionFilter = [], this._loadedUserDisplayNames = !1, this._openMenu = null, this._toast = null, this._showAdvanced = !1, this._linkedMode = "all", this._closeMenu = () => {
       this._openMenu = null;
     }, this._openResetPointsDialog = (t) => {
       this._error = null, this._resetPointsDialog = {
@@ -1372,11 +1390,11 @@ let h = class extends N {
     }, this._closeDialog = () => {
       this._dialog = null;
     }, this._openCreateChore = () => {
-      this._error = null, this._dialog = { kind: "chore", draft: dt() };
+      this._error = null, this._dialog = { kind: "chore", draft: pt() };
     }, this._openCreatePrivilege = () => {
-      this._error = null, this._linkedMode = "all", this._dialog = { kind: "privilege", draft: mt() };
+      this._error = null, this._linkedMode = "all", this._dialog = { kind: "privilege", draft: ft() };
     }, this._openCreateCategory = () => {
-      this._error = null, this._dialog = { kind: "category", draft: ut() };
+      this._error = null, this._dialog = { kind: "category", draft: gt() };
     };
   }
   updated(t) {
@@ -1405,9 +1423,9 @@ let h = class extends N {
     const t = Z(this.hass.states);
     let e = null;
     for (const i of t)
-      for (const o of i.assignees) {
-        const s = this._disableReasonKey(i.slug, o.assignee), a = this._lastDisableUntil[s];
-        a !== void 0 && a !== o.disableUntil && (e = e ?? {}, e[s] = !0, this._scheduleUntilFlashClear(s)), this._lastDisableUntil[s] = o.disableUntil;
+      for (const s of i.assignees) {
+        const o = this._disableReasonKey(i.slug, s.assignee), a = this._lastDisableUntil[o];
+        a !== void 0 && a !== s.disableUntil && (e = e ?? {}, e[o] = !0, this._scheduleUntilFlashClear(o)), this._lastDisableUntil[o] = s.disableUntil;
       }
     e && (this._untilFlash = { ...this._untilFlash, ...e });
   }
@@ -1429,26 +1447,26 @@ let h = class extends N {
       const t = await this.hass.callWS({
         type: "config/auth/list"
       });
-      this._userDisplayNames = kt(t);
+      this._userDisplayNames = wt(t);
     } catch (t) {
       console.warn("simple-chores-panel: failed to load user display names", t);
     }
   }
   _displayName(t) {
-    return wt(t, this._userDisplayNames);
+    return Pe(t, this._userDisplayNames);
   }
   render() {
     if (!this.hass) return c;
-    const t = bt(this.hass.states), e = Z(this.hass.states), i = yt(this.hass.states), o = _t(this.hass.states), s = vt(this.hass.states), a = xt(this.hass.states), r = $t(t, e);
-    return n`
+    const t = yt(this.hass.states), e = Z(this.hass.states), i = _t(this.hass.states), s = vt(this.hass.states), o = $t(this.hass.states), a = xt(this.hass.states), n = kt(t, e);
+    return r`
       <div class="toolbar">
         <ha-icon icon="mdi:clipboard-check-outline"></ha-icon>
         <span class="toolbar-title">Chores</span>
-        ${this._busy ? n`<ha-icon class="spin" icon="mdi:loading"></ha-icon>` : c}
+        ${this._busy ? r`<ha-icon class="spin" icon="mdi:loading"></ha-icon>` : c}
       </div>
 
       <div class="content">
-        ${this._error ? n`
+        ${this._error ? r`
               <div class="banner error">
                 <span>${this._error}</span>
                 <button class="icon-button" @click=${this._dismissError}>
@@ -1466,27 +1484,29 @@ let h = class extends N {
       ["history", "History"],
       ["settings", "Settings"]
     ].map(
-      ([l, d]) => n`
+      ([l, d]) => r`
               <button
                 class="tab ${this._tab === l ? "active" : ""}"
                 @click=${() => l === "history" ? this._openHistoryTab() : this._selectTab(l)}
               >
-                <ha-icon icon=${Pt[l]}></ha-icon>
+                <ha-icon icon=${zt[l]}></ha-icon>
                 ${d}
               </button>
             `
     )}
         </div>
 
-        ${this._tab === "chores" ? this._renderChoresTab(t, i, r) : this._tab === "privileges" ? this._renderPrivilegesTab(e, t, r) : this._tab === "categories" ? this._renderCategoriesTab(i, r) : this._tab === "users" ? this._renderUsersTab(r, s, a) : this._tab === "history" ? this._renderHistoryTab(t, i, r) : this._renderSettingsTab(o, r)}
+        ${this._tab === "chores" ? this._renderChoresTab(t, i, n) : this._tab === "privileges" ? this._renderPrivilegesTab(e, t, n) : this._tab === "categories" ? this._renderCategoriesTab(i, n) : this._tab === "users" ? this._renderUsersTab(n, o, a) : this._tab === "history" ? this._renderHistoryTab(t, i, n) : this._renderSettingsTab(s, n)}
       </div>
 
-      ${this._dialog ? this._renderDialog(t, i, r) : c}
-      ${this._resetPointsDialog ? this._renderResetPointsDialog(r) : c}
+      ${this._dialog ? this._renderDialog(t, i, n) : c}
+      ${this._resetPointsDialog ? this._renderResetPointsDialog(n) : c}
       ${this._undoDialog ? this._renderUndoDialog() : c}
       ${this._startDialog ? this._renderStartDialog() : c}
-      ${this._toast ? n`<div class="toast" role="status">${this._toast}</div>` : c}
-      ${this._openMenu ? n`<div class="menu-backdrop" @click=${this._closeMenu}></div>` : c}
+      ${this._goalDialog ? this._renderGoalDialog() : c}
+      ${this._adjustDialog ? this._renderAdjustDialog() : c}
+      ${this._toast ? r`<div class="toast" role="status">${this._toast}</div>` : c}
+      ${this._openMenu ? r`<div class="menu-backdrop" @click=${this._closeMenu}></div>` : c}
     `;
   }
   _selectTab(t) {
@@ -1503,16 +1523,16 @@ let h = class extends N {
   }
   // --- Chores tab ----------------------------------------------------
   _renderChoresTab(t, e, i) {
-    const o = t.filter((r) => {
+    const s = t.filter((n) => {
       if (this._categoryFilter) {
-        if (this._categoryFilter === F) {
-          if (r.category) return !1;
-        } else if (r.category !== this._categoryFilter)
+        if (this._categoryFilter === R) {
+          if (n.category) return !1;
+        } else if (n.category !== this._categoryFilter)
           return !1;
       }
-      return !(this._bulkUser && !r.assignees.some((l) => l.assignee === this._bulkUser));
-    }), s = this._sortChores(o, e), a = this._categoryFilter && this._categoryFilter !== F;
-    return n`
+      return !(this._bulkUser && !n.assignees.some((l) => l.assignee === this._bulkUser));
+    }), o = this._sortChores(s, e), a = this._categoryFilter && this._categoryFilter !== R;
+    return r`
       <div class="actions-row">
         <button class="primary" @click=${this._openCreateChore}>
           <ha-icon icon="mdi:plus"></ha-icon> New chore
@@ -1526,7 +1546,7 @@ let h = class extends N {
             <ha-icon icon="mdi:calendar-refresh-outline"></ha-icon> Day actions
             <ha-icon icon="mdi:menu-down"></ha-icon>
           </button>
-          ${this._openMenu === "day" ? n`
+          ${this._openMenu === "day" ? r`
                 <div class="menu menu-right" role="menu">
                   <button class="menu-item" @click=${() => this._resetCompleted(t)}>
                     <ha-icon icon="mdi:broom"></ha-icon>
@@ -1542,7 +1562,7 @@ let h = class extends N {
                       <small>Score today's chores, then reset them</small>
                     </span>
                   </button>
-                  ${a ? n`
+                  ${a ? r`
                         <button
                           class="menu-item"
                           @click=${() => this._categoryAction(
@@ -1572,16 +1592,16 @@ let h = class extends N {
         ${this._renderChoreSortPicker()}
       </div>
 
-      ${this._renderPointsSummary(o)}
-      ${this._renderDurationSummary(o)}
+      ${this._renderPointsSummary(s)}
+      ${this._renderDurationSummary(s)}
 
-      ${s.length === 0 ? n`<p class="empty">
+      ${o.length === 0 ? r`<p class="empty">
             ${t.length === 0 ? "No chores yet. Create one to get started." : "No chores match the current filters."}
-            ${t.length === 0 ? n`<br /><button class="primary" @click=${this._openCreateChore}>
+            ${t.length === 0 ? r`<br /><button class="primary" @click=${this._openCreateChore}>
                   <ha-icon icon="mdi:plus"></ha-icon> Add your first chore
                 </button>` : c}
-          </p>` : n`<div class="card-grid">
-            ${s.map((r) => this._renderChoreCard(r, e))}
+          </p>` : r`<div class="card-grid">
+            ${o.map((n) => this._renderChoreCard(n, e))}
           </div>`}
     `;
   }
@@ -1592,36 +1612,36 @@ let h = class extends N {
       { value: "frequency", label: "Sort by how often" },
       { value: "category", label: "Sort by category" }
     ];
-    return n`
+    return r`
       <select
         class="user-picker"
         title="Sort chores"
         .value=${this._choreSort}
         @change=${(e) => this._choreSort = e.target.value}
       >
-        ${t.map((e) => n`<option value=${e.value}>${e.label}</option>`)}
+        ${t.map((e) => r`<option value=${e.value}>${e.label}</option>`)}
       </select>
     `;
   }
   _sortChores(t, e) {
-    const i = [...t], o = (s) => s ? e.find((a) => a.slug === s)?.name ?? s : "";
+    const i = [...t], s = (o) => o ? e.find((a) => a.slug === o)?.name ?? o : "";
     switch (this._choreSort) {
       case "points":
-        i.sort((s, a) => a.points - s.points || s.name.localeCompare(a.name));
+        i.sort((o, a) => a.points - o.points || o.name.localeCompare(a.name));
         break;
       case "frequency":
         i.sort(
-          (s, a) => s.frequency.localeCompare(a.frequency) || s.name.localeCompare(a.name)
+          (o, a) => o.frequency.localeCompare(a.frequency) || o.name.localeCompare(a.name)
         );
         break;
       case "category":
         i.sort(
-          (s, a) => o(s.category).localeCompare(o(a.category)) || s.name.localeCompare(a.name)
+          (o, a) => s(o.category).localeCompare(s(a.category)) || o.name.localeCompare(a.name)
         );
         break;
       case "name":
       default:
-        i.sort((s, a) => s.name.localeCompare(a.name));
+        i.sort((o, a) => o.name.localeCompare(a.name));
     }
     return i;
   }
@@ -1633,20 +1653,20 @@ let h = class extends N {
    */
   _renderPointsSummary(t) {
     const e = /* @__PURE__ */ new Map();
-    for (const o of t)
-      for (const s of o.assignees)
-        this._bulkUser && s.assignee !== this._bulkUser || e.set(s.assignee, (e.get(s.assignee) ?? 0) + s.points);
+    for (const s of t)
+      for (const o of s.assignees)
+        this._bulkUser && o.assignee !== this._bulkUser || e.set(o.assignee, (e.get(o.assignee) ?? 0) + o.points);
     if (e.size === 0) return c;
-    const i = [...e.entries()].sort((o, s) => o[0].localeCompare(s[0]));
-    return n`
+    const i = [...e.entries()].sort((s, o) => s[0].localeCompare(o[0]));
+    return r`
       <div class="points-summary">
         <ha-icon icon="mdi:star-outline"></ha-icon>
         <span>Points possible:</span>
         ${i.map(
-      ([o, s], a) => n`
-            ${a > 0 ? n`<span class="points-summary-sep">·</span>` : c}
+      ([s, o], a) => r`
+            ${a > 0 ? r`<span class="points-summary-sep">·</span>` : c}
             <span
-              ><strong>${this._displayName(o)}</strong> ${s}</span
+              ><strong>${this._displayName(s)}</strong> ${o}</span
             >
           `
     )}
@@ -1661,25 +1681,25 @@ let h = class extends N {
    */
   _renderDurationSummary(t) {
     const e = /* @__PURE__ */ new Map();
-    for (const o of t)
-      if (o.suggestedDuration)
-        for (const s of o.assignees)
-          this._bulkUser && s.assignee !== this._bulkUser || e.set(
-            s.assignee,
-            (e.get(s.assignee) ?? 0) + o.suggestedDuration
+    for (const s of t)
+      if (s.suggestedDuration)
+        for (const o of s.assignees)
+          this._bulkUser && o.assignee !== this._bulkUser || e.set(
+            o.assignee,
+            (e.get(o.assignee) ?? 0) + s.suggestedDuration
           );
     if (e.size === 0) return c;
-    const i = [...e.entries()].sort((o, s) => o[0].localeCompare(s[0]));
-    return n`
+    const i = [...e.entries()].sort((s, o) => s[0].localeCompare(o[0]));
+    return r`
       <div class="points-summary duration-summary">
         <ha-icon icon="mdi:timer-outline"></ha-icon>
         <span>Time estimated:</span>
         ${i.map(
-      ([o, s], a) => n`
-            ${a > 0 ? n`<span class="points-summary-sep">·</span>` : c}
+      ([s, o], a) => r`
+            ${a > 0 ? r`<span class="points-summary-sep">·</span>` : c}
             <span
-              ><strong>${this._displayName(o)}</strong> ${fe(
-        s
+              ><strong>${this._displayName(s)}</strong> ${fe(
+        o
       )}</span
             >
           `
@@ -1688,7 +1708,7 @@ let h = class extends N {
     `;
   }
   _renderCategoryFilterPicker(t) {
-    return n`
+    return r`
       <select
         class="user-picker"
         title="Filter chores by category"
@@ -1696,15 +1716,15 @@ let h = class extends N {
         @change=${(e) => this._categoryFilter = e.target.value}
       >
         <option value="">All categories</option>
-        <option value=${F}>Uncategorized</option>
+        <option value=${R}>Uncategorized</option>
         ${t.map(
-      (e) => n`<option value=${e.slug}>${e.name}</option>`
+      (e) => r`<option value=${e.slug}>${e.name}</option>`
     )}
       </select>
     `;
   }
   _renderBulkUserPicker(t) {
-    return n`
+    return r`
       <select
         class="user-picker"
         title="Filter the chores shown below, and limit Reset completed / Start new day, to one assignee"
@@ -1713,14 +1733,14 @@ let h = class extends N {
       >
         <option value="">Everyone</option>
         ${t.map(
-      (e) => n`<option value=${e}>${this._displayName(e)}</option>`
+      (e) => r`<option value=${e}>${this._displayName(e)}</option>`
     )}
       </select>
     `;
   }
   _renderChoreCard(t, e) {
-    const i = t.assignees.some((a) => a.points !== t.points), o = `${t.points} pt${t.points === 1 ? "" : "s"}${i ? " (default)" : ""}`, s = t.category ? e.find((a) => a.slug === t.category)?.name ?? t.category : null;
-    return n`
+    const i = t.assignees.some((a) => a.points !== t.points), s = `${t.points} pt${t.points === 1 ? "" : "s"}${i ? " (default)" : ""}`, o = t.category ? e.find((a) => a.slug === t.category)?.name ?? t.category : null;
+    return r`
       <div class="card">
         <div class="card-header">
           <ha-icon .icon=${t.icon || S}></ha-icon>
@@ -1750,18 +1770,18 @@ let h = class extends N {
                 <ha-icon icon="mdi:repeat"></ha-icon>${t.frequency}
               </span>
               <span class="meta-chip" title="Points">
-                <ha-icon icon="mdi:star-outline"></ha-icon>${o}
+                <ha-icon icon="mdi:star-outline"></ha-icon>${s}
               </span>
-              ${s ? n`<span class="meta-chip" title="Category">
-                    <ha-icon icon="mdi:shape-outline"></ha-icon>${s}
+              ${o ? r`<span class="meta-chip" title="Category">
+                    <ha-icon icon="mdi:shape-outline"></ha-icon>${o}
                   </span>` : c}
-              ${t.suggestedDuration ? n`<span class="meta-chip" title="Typical time">
+              ${t.suggestedDuration ? r`<span class="meta-chip" title="Typical time">
                     <ha-icon icon="mdi:clock-outline"></ha-icon>~${fe(
       t.suggestedDuration
     )}
                   </span>` : c}
             </div>
-            ${t.description ? n`<div class="description">${t.description}</div>` : c}
+            ${t.description ? r`<div class="description">${t.description}</div>` : c}
         </div>
         <div class="assignee-list">
           ${t.assignees.filter((a) => !this._bulkUser || a.assignee === this._bulkUser).map((a) => this._renderChoreAssigneeRow(t, a))}
@@ -1774,20 +1794,20 @@ let h = class extends N {
    * button for the current state, and a "more" menu for everything else.
    */
   _renderChoreAssigneeRow(t, e) {
-    const i = `${t.slug}:${e.assignee}`, o = e.assignee, s = () => this._markChore(t.slug, o, "mark_pending"), a = () => this._markChore(t.slug, o, "mark_complete"), r = () => this._markChore(t.slug, o, "mark_not_requested"), l = e.state === "Not Requested" ? { label: "Request", icon: "mdi:plus-circle-outline", run: s } : e.state === "Complete" ? {
+    const i = `${t.slug}:${e.assignee}`, s = e.assignee, o = () => this._markChore(t.slug, s, "mark_pending"), a = () => this._markChore(t.slug, s, "mark_complete"), n = () => this._markChore(t.slug, s, "mark_not_requested"), l = e.state === "Not Requested" ? { label: "Request", icon: "mdi:plus-circle-outline", run: o } : e.state === "Complete" ? {
       label: "Clear now",
       icon: "mdi:flag-checkered",
-      run: () => this._finalizeOne(t.slug, o),
+      run: () => this._finalizeOne(t.slug, s),
       title: "Finish up and reset it now, instead of waiting for auto-clear"
     } : { label: "Mark done", icon: "mdi:check-circle-outline", run: a };
-    return n`
+    return r`
       <div class="assignee-row ${e.state === "Active" ? "active-row" : ""}">
         <span class="assignee-name">${this._displayName(e.assignee)}</span>
-        ${e.points !== t.points ? n`<span class="points-override-badge" title="Custom points for this person"
+        ${e.points !== t.points ? r`<span class="points-override-badge" title="Custom points for this person"
               >${e.points}pt</span
             >` : c}
         <span class="state-chip ${this._choreStateClass(e.state)}"
-          >${Nt[e.state] ?? e.state}</span
+          >${Pt[e.state] ?? e.state}</span
         >
         ${e.state === "Active" ? this._renderActivityClock(e) : c}
         <div class="row-actions">
@@ -1808,7 +1828,7 @@ let h = class extends N {
             >
               <ha-icon icon="mdi:dots-vertical"></ha-icon>
             </button>
-            ${this._openMenu === i ? n`
+            ${this._openMenu === i ? r`
                   <div class="menu menu-right" role="menu">
                     <button
                       class="menu-item"
@@ -1819,15 +1839,15 @@ let h = class extends N {
                       <ha-icon icon="mdi:timer-play-outline"></ha-icon>
                       <span>${e.state === "Active" ? "Restart timer" : "Start with a timer"}</span>
                     </button>
-                    ${e.state !== "Pending" && l.label !== "Request" ? n`<button class="menu-item" @click=${() => (this._closeMenu(), s())}>
+                    ${e.state !== "Pending" && l.label !== "Request" ? r`<button class="menu-item" @click=${() => (this._closeMenu(), o())}>
                           <ha-icon icon="mdi:plus-circle-outline"></ha-icon>
                           <span>Request it</span>
                         </button>` : c}
-                    ${e.state !== "Complete" && l.label !== "Mark done" ? n`<button class="menu-item" @click=${() => (this._closeMenu(), a())}>
+                    ${e.state !== "Complete" && l.label !== "Mark done" ? r`<button class="menu-item" @click=${() => (this._closeMenu(), a())}>
                           <ha-icon icon="mdi:check-circle-outline"></ha-icon>
                           <span>Mark done</span>
                         </button>` : c}
-                    ${e.state !== "Not Requested" ? n`<button class="menu-item" @click=${() => (this._closeMenu(), r())}>
+                    ${e.state !== "Not Requested" ? r`<button class="menu-item" @click=${() => (this._closeMenu(), n())}>
                           <ha-icon icon="mdi:close-circle-outline"></ha-icon>
                           <span>
                             Not needed today
@@ -1842,8 +1862,8 @@ let h = class extends N {
     `;
   }
   _renderActivityClock(t) {
-    const e = Et(t.activeSince, t.timerEndsAt, this._now);
-    return e ? n`<span
+    const e = Dt(t.activeSince, t.timerEndsAt, this._now);
+    return e ? r`<span
       class="activity-clock ${e.overdue ? "overdue" : ""}"
       title=${t.activeSince ? `Started ${new Date(t.activeSince).toLocaleTimeString()}` : ""}
       ><ha-icon icon=${e.overdue ? "mdi:timer-alert-outline" : "mdi:timer-outline"}></ha-icon
@@ -1855,7 +1875,7 @@ let h = class extends N {
   }
   // --- Privileges tab --------------------------------------------------
   _renderPrivilegesTab(t, e, i) {
-    return n`
+    return r`
       <div class="actions-row">
         <button class="primary" @click=${this._openCreatePrivilege}>
           <ha-icon icon="mdi:plus"></ha-icon> New privilege
@@ -1866,22 +1886,22 @@ let h = class extends N {
         </span>
       </div>
 
-      ${t.length === 0 ? n`<p class="empty">
+      ${t.length === 0 ? r`<p class="empty">
             No privileges yet. Create one to get started.<br />
             <button class="primary" @click=${this._openCreatePrivilege}>
               <ha-icon icon="mdi:plus"></ha-icon> Add your first privilege
             </button>
-          </p>` : n`<div class="card-grid">
-            ${t.map((o) => this._renderPrivilegeCard(o, e, i))}
+          </p>` : r`<div class="card-grid">
+            ${t.map((s) => this._renderPrivilegeCard(s, e, i))}
           </div>`}
     `;
   }
   _renderPrivilegeCard(t, e, i) {
-    const o = t.linkedChores.map((s) => ({
-      slug: s,
-      name: e.find((a) => a.slug === s)?.name ?? s
+    const s = t.linkedChores.map((o) => ({
+      slug: o,
+      name: e.find((a) => a.slug === o)?.name ?? o
     }));
-    return n`
+    return r`
       <div class="card">
         <div class="card-header">
           <ha-icon .icon=${t.icon || U}></ha-icon>
@@ -1907,39 +1927,40 @@ let h = class extends N {
         </div>
         <div class="card-details">
             <div class="description">
-              ${t.behavior === "manual" ? "You turn this on and off yourself." : o.length ? "Earned by finishing:" : "Earned by finishing every chore that's been requested."}
+              ${t.behavior === "manual" ? "You turn this on and off yourself." : s.length ? "Earned by finishing:" : "Earned by finishing every chore that's been requested."}
             </div>
-            ${t.behavior === "automatic" && o.length ? n`<div class="meta-chips">
-                  ${o.map(
-      (s) => n`<span class="meta-chip">${s.name}</span>`
+            ${t.behavior === "automatic" && s.length ? r`<div class="meta-chips">
+                  ${s.map(
+      (o) => r`<span class="meta-chip">${o.name}</span>`
     )}
                 </div>` : c}
         </div>
         <div class="assignee-list">
           ${t.assignees.map(
-      (s) => this._renderPrivilegeRow(t, s, e)
+      (o) => this._renderPrivilegeRow(t, o, e)
     )}
         </div>
       </div>
     `;
   }
   _renderPrivilegeRow(t, e, i) {
-    const o = e.state === "Temporarily Disabled", s = this._disableReasonKey(t.slug, e.assignee), a = t.behavior === "manual", r = e.state === "Disabled" && !a ? ot(t, e.assignee, i) : null, l = o ? n`<ha-icon icon="mdi:cancel"></ha-icon>Blocked${e.disableUntil ? n` <span
-              class="until-date ${this._untilFlash[s] ? "until-flash" : ""}"
-              >${Ae(e.disableUntil)}</span
-            >` : c}${e.disableReason ? n`: ${e.disableReason}` : c}` : e.state === "Enabled" ? n`<ha-icon icon="mdi:check-circle-outline"></ha-icon>Allowed` : a ? n`<ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>Turned off` : n`<ha-icon icon="mdi:progress-clock"></ha-icon>Not earned yet`;
-    return n`
+    const s = e.state === "Temporarily Disabled", o = this._disableReasonKey(t.slug, e.assignee), a = t.behavior === "manual", n = e.state === "Disabled" && !a ? nt(t, e.assignee, i) : null, l = s ? [e.disableUntil ? Ae(e.disableUntil) : "", e.disableReason].filter(Boolean).join(": ") : "", d = s ? r`<ha-icon icon="mdi:cancel"></ha-icon>Blocked` : e.state === "Enabled" ? r`<ha-icon icon="mdi:check-circle-outline"></ha-icon>Allowed` : a ? r`<ha-icon icon="mdi:toggle-switch-off-outline"></ha-icon>Turned off` : r`<ha-icon icon="mdi:progress-clock"></ha-icon>Not earned yet`;
+    return r`
       <div class="assignee-row privilege-row">
         <div class="assignee-main">
           <span class="assignee-name">${this._displayName(e.assignee)}</span>
           <span class="state-chip with-icon ${this._privilegeStateClass(e.state)}"
-            >${l}</span
+            >${d}</span
           >
-          ${r ? n`<span class="progress-text"
-                >${r.done} of ${r.total} chore${r.total === 1 ? "" : "s"} done</span
+          ${l ? r`<span
+                class="progress-text until-date ${this._untilFlash[o] ? "until-flash" : ""}"
+                >${l}</span
+              >` : c}
+          ${n ? r`<span class="progress-text"
+                >${n.done} of ${n.total} chore${n.total === 1 ? "" : "s"} done</span
               >` : c}
           <div class="row-actions">
-            ${a && !o ? n`<button
+            ${a && !s ? r`<button
                   class="action-chip"
                   @click=${() => this._setManualPrivilege(t, e.assignee, e.state !== "Enabled")}
                 >
@@ -1948,14 +1969,14 @@ let h = class extends N {
                   ></ha-icon>
                   <span>${e.state === "Enabled" ? "Turn off" : "Turn on"}</span>
                 </button>` : c}
-            ${o ? n`<button
+            ${s ? r`<button
                   class="action-chip primary-action"
                   title="Change the end time or reason, or unblock"
                   @click=${() => this._openBlockModal(t, e.assignee)}
                 >
                   <ha-icon icon="mdi:pencil-outline"></ha-icon>
                   <span>Edit block</span>
-                </button>` : n`<button
+                </button>` : r`<button
                   class="action-chip"
                   title="Block this privilege for a while"
                   @click=${() => this._openBlockModal(t, e.assignee)}
@@ -1990,7 +2011,7 @@ let h = class extends N {
   }
   // --- Categories tab --------------------------------------------------
   _renderCategoriesTab(t, e) {
-    return n`
+    return r`
       <div class="actions-row">
         <button class="primary" @click=${this._openCreateCategory}>
           <ha-icon icon="mdi:plus"></ha-icon> New category
@@ -1999,20 +2020,20 @@ let h = class extends N {
         ${this._renderBulkUserPicker(e)}
       </div>
 
-      ${t.length === 0 ? n`<p class="empty">
+      ${t.length === 0 ? r`<p class="empty">
             No categories yet. Categories group chores (like Kitchen or
             Bedroom) so you can filter and manage them together.<br />
             <button class="primary" @click=${this._openCreateCategory}>
               <ha-icon icon="mdi:plus"></ha-icon> Add your first category
             </button>
-          </p>` : n`<div class="card-grid">
+          </p>` : r`<div class="card-grid">
             ${t.map((i) => this._renderCategoryCard(i))}
           </div>`}
     `;
   }
   _renderCategoryCard(t) {
     const e = `${t.choreCount} chore${t.choreCount === 1 ? "" : "s"}`;
-    return n`
+    return r`
       <div class="card">
         <div class="card-header">
           <ha-icon .icon=${t.icon || T}></ha-icon>
@@ -2083,8 +2104,8 @@ let h = class extends N {
       newWeekDay: t.newWeekDay,
       newWeekTime: t.newWeekTime
     });
-    const i = this._settingsDraft, o = i.autoFinalizeEnabled !== t.autoFinalizeEnabled || i.autoFinalizeDelayMinutes !== t.autoFinalizeDelayMinutes || i.newDayTime !== t.newDayTime || i.newWeekDay !== t.newWeekDay || i.newWeekTime !== t.newWeekTime;
-    return n`
+    const i = this._settingsDraft, s = i.autoFinalizeEnabled !== t.autoFinalizeEnabled || i.autoFinalizeDelayMinutes !== t.autoFinalizeDelayMinutes || i.newDayTime !== t.newDayTime || i.newWeekDay !== t.newWeekDay || i.newWeekTime !== t.newWeekTime;
+    return r`
       <div class="settings-section">
         <h3>Tidy up finished chores</h3>
         <p class="hint">
@@ -2096,8 +2117,8 @@ let h = class extends N {
           <input
             type="checkbox"
             .checked=${i.autoFinalizeEnabled}
-            @change=${(s) => {
-      i.autoFinalizeEnabled = s.target.checked, this.requestUpdate();
+            @change=${(o) => {
+      i.autoFinalizeEnabled = o.target.checked, this.requestUpdate();
     }}
           />
           Clear finished chores automatically
@@ -2110,8 +2131,8 @@ let h = class extends N {
             min="1"
             ?disabled=${!i.autoFinalizeEnabled}
             .value=${String(i.autoFinalizeDelayMinutes)}
-            @input=${(s) => {
-      i.autoFinalizeDelayMinutes = Number(s.target.value) || 1, this.requestUpdate();
+            @input=${(o) => {
+      i.autoFinalizeDelayMinutes = Number(o.target.value) || 1, this.requestUpdate();
     }}
           />
         </label>
@@ -2130,8 +2151,8 @@ let h = class extends N {
             type="time"
             step="1"
             .value=${i.newDayTime}
-            @input=${(s) => {
-      i.newDayTime = s.target.value, this.requestUpdate();
+            @input=${(o) => {
+      i.newDayTime = o.target.value, this.requestUpdate();
     }}
           />
         </label>
@@ -2140,13 +2161,13 @@ let h = class extends N {
           Week starts on
           <select
             .value=${i.newWeekDay}
-            @change=${(s) => {
-      i.newWeekDay = s.target.value, this.requestUpdate();
+            @change=${(o) => {
+      i.newWeekDay = o.target.value, this.requestUpdate();
     }}
           >
-            ${ct.map(
-      (s) => n`<option value=${s} ?selected=${s === i.newWeekDay}>
-                ${s[0].toUpperCase()}${s.slice(1)}
+            ${dt.map(
+      (o) => r`<option value=${o} ?selected=${o === i.newWeekDay}>
+                ${o[0].toUpperCase()}${o.slice(1)}
               </option>`
     )}
           </select>
@@ -2158,15 +2179,15 @@ let h = class extends N {
             type="time"
             step="1"
             .value=${i.newWeekTime}
-            @input=${(s) => {
-      i.newWeekTime = s.target.value, this.requestUpdate();
+            @input=${(o) => {
+      i.newWeekTime = o.target.value, this.requestUpdate();
     }}
           />
         </label>
 
       </div>
 
-      ${o ? n`<div class="save-bar" role="status">
+      ${s ? r`<div class="save-bar" role="status">
             <span>You have unsaved changes</span>
             <button @click=${() => this._settingsDraft = null}>Discard</button>
             <button
@@ -2222,7 +2243,7 @@ let h = class extends N {
   }
   _renderResetPointsDialog(t) {
     const e = this._resetPointsDialog;
-    return e ? n`
+    return e ? r`
       <div class="overlay" @click=${this._onResetPointsOverlayClick}>
         <div class="dialog" role="dialog" aria-modal="true">
           <div class="dialog-header">
@@ -2248,7 +2269,7 @@ let h = class extends N {
               >
                 <option value="">All users</option>
                 ${t.map(
-      (i) => n`<option value=${i}>${this._displayName(i)}</option>`
+      (i) => r`<option value=${i}>${this._displayName(i)}</option>`
     )}
               </select>
             </label>
@@ -2287,34 +2308,48 @@ let h = class extends N {
   }
   // --- Users tab -----------------------------------------------------
   _renderUsersTab(t, e, i) {
-    const o = new Map(e.map((a) => [a.assignee, a])), s = new Map(i.map((a) => [a.assignee, a]));
-    return n`
-      ${t.length === 0 ? n`<p class="empty">
+    const s = new Map(e.map((a) => [a.assignee, a])), o = new Map(i.map((a) => [a.assignee, a]));
+    return r`
+      ${t.length === 0 ? r`<p class="empty">
             No assignees yet. Add one to a chore or privilege to get started.
-          </p>` : n`<div class="card-grid">
+          </p>` : r`<div class="card-grid">
             ${t.map(
-      (a) => this._renderUserCard(a, o.get(a), s.get(a))
+      (a) => this._renderUserCard(a, s.get(a), o.get(a))
     )}
           </div>`}
     `;
   }
   _renderUserCard(t, e, i) {
-    const o = e?.totalPoints ?? 0, s = e?.pointsEarned ?? 0, a = e?.pointsMissed ?? 0, r = e?.pointsPossible ?? 0;
-    return n`
+    const s = e?.totalPoints ?? 0, o = e?.pointsEarned ?? 0, a = e?.pointsMissed ?? 0, n = e?.pointsPossible ?? 0;
+    return r`
       <div class="card">
         <div class="user-card-header">
           <div class="user-identity">
             <ha-icon icon="mdi:account-outline"></ha-icon>
             <span class="name">${this._displayName(t)}</span>
           </div>
-          <div class="user-points-total" title="Lifetime total points">
-            <span class="user-points-value">${o}</span>
-            <span class="user-points-label">points</span>
+          <div class="user-totals">
+            <button
+              class="user-points-total"
+              title="Lifetime total points - click to adjust"
+              @click=${() => this._openAdjustDialog(t)}
+            >
+              <span class="user-points-label">points</span>
+              <span class="user-points-value">${s}</span>
+            </button>
+            ${i ? r`<button
+                  class="user-goal"
+                  title="Edit point goal"
+                  @click=${() => this._openGoalDialog(t, i)}
+                >
+                  <span class="user-points-label">goal</span>
+                  <span class="user-goal-value">${i.value}</span>
+                </button>` : c}
           </div>
         </div>
         <div class="points-stats">
           <div class="points-stat">
-            <span class="points-stat-value">${s}</span>
+            <span class="points-stat-value">${o}</span>
             <span class="points-stat-label">earned today</span>
           </div>
           <div class="points-stat">
@@ -2322,74 +2357,152 @@ let h = class extends N {
             <span class="points-stat-label">missed</span>
           </div>
           <div class="points-stat">
-            <span class="points-stat-value">${r}</span>
+            <span class="points-stat-value">${n}</span>
             <span class="points-stat-label">possible today</span>
           </div>
-        </div>
-        ${i ? n`
-              <div class="user-goal-row">
-                <span class="user-goal-label">Point goal</span>
-                <input
-                  type="number"
-                  min="0"
-                  class="user-goal-input"
-                  .value=${String(i.value)}
-                  @change=${(l) => this._setPointGoal(
-      i.entityId,
-      l.target.value
-    )}
-                />
-              </div>
-            ` : c}
-        <div class="user-adjust-row">
-          <input
-            type="number"
-            class="user-adjust-input"
-            placeholder="±points"
-            .value=${this._userAdjustInput[t] ?? ""}
-            @input=${(l) => {
-      this._userAdjustInput = {
-        ...this._userAdjustInput,
-        [t]: l.target.value
-      };
-    }}
-          />
-          <input
-            type="text"
-            class="user-adjust-reason-input"
-            placeholder="Reason (optional)"
-            .value=${this._userAdjustReasonInput[t] ?? ""}
-            @input=${(l) => {
-      this._userAdjustReasonInput = {
-        ...this._userAdjustReasonInput,
-        [t]: l.target.value
-      };
-    }}
-          />
-          <button @click=${() => this._applyPointsAdjustment(t)}>
-            Apply adjustment
-          </button>
         </div>
       </div>
     `;
   }
-  /** Save an edited point goal via the standard `number.set_value` service. */
-  async _setPointGoal(t, e) {
-    const i = Math.max(0, Math.round(Number(e) || 0));
-    await this._call("number", "set_value", { entity_id: t, value: i });
+  _openGoalDialog(t, e) {
+    this._error = null, this._goalDialog = {
+      entityId: e.entityId,
+      assignee: t,
+      value: String(e.value)
+    };
   }
-  async _applyPointsAdjustment(t) {
-    const e = this._userAdjustInput[t], i = Number(e);
-    if (!e || Number.isNaN(i) || i === 0) {
-      this._error = "Enter a non-zero point adjustment first.";
-      return;
-    }
-    const o = this._userAdjustReasonInput[t]?.trim();
+  _renderGoalDialog() {
+    const t = this._goalDialog;
+    if (!t) return c;
+    const e = () => this._goalDialog = null;
+    return r`
+      <div
+        class="overlay"
+        @click=${(i) => {
+      i.target === i.currentTarget && e();
+    }}
+      >
+        <div class="dialog" role="dialog" aria-modal="true">
+          <div class="dialog-header">
+            <h2>Point goal for ${this._displayName(t.assignee)}</h2>
+            <button class="icon-button" @click=${e}>
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+          <div class="dialog-body">
+            <label>
+              Point goal
+              <input
+                type="number"
+                min="0"
+                class="goal-input"
+                .value=${t.value}
+                @input=${(i) => {
+      t.value = i.target.value, this.requestUpdate();
+    }}
+                @keydown=${(i) => {
+      i.key === "Enter" && this._saveGoal();
+    }}
+              />
+            </label>
+          </div>
+          <div class="dialog-footer">
+            <button @click=${e}>Cancel</button>
+            <button
+              class="primary"
+              ?disabled=${this._busy || !t.value.trim()}
+              @click=${() => this._saveGoal()}
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  /** Save the edited point goal via the standard `number.set_value` service. */
+  async _saveGoal() {
+    const t = this._goalDialog;
+    if (!t || !t.value.trim()) return;
+    const e = Math.max(0, Math.round(Number(t.value) || 0));
+    await this._call("number", "set_value", {
+      entity_id: t.entityId,
+      value: e
+    }) && (this._goalDialog = null);
+  }
+  _openAdjustDialog(t) {
+    this._error = null, this._adjustDialog = { assignee: t, adjustment: "", reason: "" };
+  }
+  _renderAdjustDialog() {
+    const t = this._adjustDialog;
+    if (!t) return c;
+    const e = () => this._adjustDialog = null, i = (s) => {
+      s.key === "Enter" && this._applyPointsAdjustment();
+    };
+    return r`
+      <div
+        class="overlay"
+        @click=${(s) => {
+      s.target === s.currentTarget && e();
+    }}
+      >
+        <div class="dialog" role="dialog" aria-modal="true">
+          <div class="dialog-header">
+            <h2>Adjust points for ${this._displayName(t.assignee)}</h2>
+            <button class="icon-button" @click=${e}>
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+          <div class="dialog-body">
+            <label>
+              Points to add (negative to subtract)
+              <input
+                type="number"
+                class="adjust-input"
+                placeholder="±points"
+                .value=${t.adjustment}
+                @input=${(s) => {
+      t.adjustment = s.target.value, this.requestUpdate();
+    }}
+                @keydown=${i}
+              />
+            </label>
+            <label>
+              Reason (optional)
+              <input
+                type="text"
+                class="adjust-reason-input"
+                .value=${t.reason}
+                @input=${(s) => {
+      t.reason = s.target.value;
+    }}
+                @keydown=${i}
+              />
+            </label>
+          </div>
+          <div class="dialog-footer">
+            <button @click=${e}>Cancel</button>
+            <button
+              class="primary"
+              ?disabled=${this._busy || !Number(t.adjustment)}
+              @click=${() => this._applyPointsAdjustment()}
+            >
+              Apply adjustment
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  async _applyPointsAdjustment() {
+    const t = this._adjustDialog, e = Number(t?.adjustment);
+    if (!t || !e) return;
+    const i = t.reason.trim();
     await this._call(m, "adjust_points", {
-      user: t,
-      adjustment: i,
-      ...o ? { reason: o } : {}
-    }) && (this._userAdjustInput = { ...this._userAdjustInput, [t]: "" }, this._userAdjustReasonInput = { ...this._userAdjustReasonInput, [t]: "" });
+      user: t.assignee,
+      adjustment: e,
+      ...i ? { reason: i } : {}
+    }) && (this._adjustDialog = null);
   }
   /**
    * Fetch the chore audit log via the get_history service's response data.
@@ -2422,18 +2535,18 @@ let h = class extends N {
     await this._call(m, "reset_history", {}) && (this._historyEntries = []);
   }
   _renderHistoryTab(t, e, i) {
-    const o = this._historyEntries ?? [], a = [...o.filter((l) => {
+    const s = this._historyEntries ?? [], a = [...s.filter((l) => {
       if (this._historyUserFilter && l.assignee !== this._historyUserFilter)
         return !1;
       if (this._historyCategoryFilter) {
-        if (this._historyCategoryFilter === F) {
+        if (this._historyCategoryFilter === R) {
           if (l.category) return !1;
         } else if (l.category !== this._historyCategoryFilter)
           return !1;
       }
       return !(this._historyChoreFilter && l.choreSlug !== this._historyChoreFilter || this._historyActionFilter.length > 0 && !this._historyActionFilter.includes(l.action));
-    })].sort((l, d) => d.timestamp.localeCompare(l.timestamp)), r = [...t].sort((l, d) => l.name.localeCompare(d.name));
-    return n`
+    })].sort((l, d) => d.timestamp.localeCompare(l.timestamp)), n = [...t].sort((l, d) => l.name.localeCompare(d.name));
+    return r`
       <div class="actions-row">
         <select
           class="user-picker"
@@ -2443,7 +2556,7 @@ let h = class extends N {
         >
           <option value="">All assignees</option>
           ${i.map(
-      (l) => n`<option value=${l}>${this._displayName(l)}</option>`
+      (l) => r`<option value=${l}>${this._displayName(l)}</option>`
     )}
         </select>
         <select
@@ -2453,8 +2566,8 @@ let h = class extends N {
           @change=${(l) => this._historyCategoryFilter = l.target.value}
         >
           <option value="">All categories</option>
-          <option value=${F}>Uncategorized</option>
-          ${e.map((l) => n`<option value=${l.slug}>${l.name}</option>`)}
+          <option value=${R}>Uncategorized</option>
+          ${e.map((l) => r`<option value=${l.slug}>${l.name}</option>`)}
         </select>
         <select
           class="user-picker"
@@ -2463,7 +2576,7 @@ let h = class extends N {
           @change=${(l) => this._historyChoreFilter = l.target.value}
         >
           <option value="">All chores</option>
-          ${r.map((l) => n`<option value=${l.slug}>${l.name}</option>`)}
+          ${n.map((l) => r`<option value=${l.slug}>${l.name}</option>`)}
         </select>
         <div
           class="chip-toggle-group"
@@ -2472,7 +2585,7 @@ let h = class extends N {
         >
           ${Ct.map((l) => {
       const d = this._historyActionFilter.includes(l);
-      return n`
+      return r`
               <button
                 type="button"
                 class="chip-toggle ${ye(l)} ${d ? "selected" : ""}"
@@ -2490,9 +2603,9 @@ let h = class extends N {
         </button>
       </div>
 
-      ${this._historyEntries === null ? n`<p class="empty">Loading history&hellip;</p>` : a.length === 0 ? n`<p class="empty">
-              ${o.length === 0 ? "No chore history yet. Complete a chore to get started." : "No history entries match the current filters."}
-            </p>` : n`
+      ${this._historyEntries === null ? r`<p class="empty">Loading history&hellip;</p>` : a.length === 0 ? r`<p class="empty">
+              ${s.length === 0 ? "No chore history yet. Complete a chore to get started." : "No history entries match the current filters."}
+            </p>` : r`
               <div class="history-list">
                 <div class="history-row history-header">
                   <div class="history-cell history-time">Time</div>
@@ -2509,17 +2622,17 @@ let h = class extends N {
     `;
   }
   _renderHistoryRow(t, e) {
-    const i = t.category ? e.find((r) => r.slug === t.category)?.name ?? t.category : null, o = t.pointsDelta > 0 ? "points-positive" : t.pointsDelta < 0 ? "points-negative" : "", s = t.pointsDelta > 0 ? `+${t.pointsDelta}` : t.pointsDelta, a = t.action === "completed" && !t.undone && !!this.hass.user?.is_admin;
-    return n`
+    const i = t.category ? e.find((n) => n.slug === t.category)?.name ?? t.category : null, s = t.pointsDelta > 0 ? "points-positive" : t.pointsDelta < 0 ? "points-negative" : "", o = t.pointsDelta > 0 ? `+${t.pointsDelta}` : t.pointsDelta, a = t.action === "completed" && !t.undone && !!this.hass.user?.is_admin;
+    return r`
       <div class="history-row ${t.undone ? "history-row-undone" : ""}">
         <div class="history-cell history-time">
           ${this._formatHistoryTimestamp(t.timestamp)}
         </div>
         <div class="history-cell history-chore">
           <div class="name">${t.choreName}</div>
-          ${i ? n`<div class="meta">${i}</div>` : c}
-          ${t.reason ? n`<div class="meta">"${t.reason}"</div>` : c}
-          ${t.penalty ? n`<div class="meta points-negative">Penalty: -${t.penalty}</div>` : c}
+          ${i ? r`<div class="meta">${i}</div>` : c}
+          ${t.reason ? r`<div class="meta">"${t.reason}"</div>` : c}
+          ${t.penalty ? r`<div class="meta points-negative">Penalty: -${t.penalty}</div>` : c}
         </div>
         <div class="history-cell history-assignee">
           ${this._displayName(t.assignee)}
@@ -2531,17 +2644,17 @@ let h = class extends N {
         </div>
         <div class="history-cell history-earned" title="Points balance after this entry">
           ${t.pointsTotal}
-          ${t.pointsDelta !== 0 ? n`<div class="meta ${o}">${s}</div>` : c}
+          ${t.pointsDelta !== 0 ? r`<div class="meta ${s}">${o}</div>` : c}
         </div>
         <div
           class="history-cell history-missed"
           title="Cumulative missed points after this entry"
         >
           ${t.missedTotal ?? "—"}
-          ${t.pointsMissed > 0 ? n`<div class="meta points-negative">+${t.pointsMissed}</div>` : c}
+          ${t.pointsMissed > 0 ? r`<div class="meta points-negative">+${t.pointsMissed}</div>` : c}
         </div>
         <div class="history-cell history-undo">
-          ${a ? n`
+          ${a ? r`
                 <button
                   type="button"
                   class="action-chip history-undo-button"
@@ -2551,7 +2664,7 @@ let h = class extends N {
                   <ha-icon icon="mdi:undo"></ha-icon>
                   <span>Undo</span>
                 </button>
-              ` : t.undone ? n`<span class="meta">Undone</span>` : n`<span class="meta">—</span>`}
+              ` : t.undone ? r`<span class="meta">Undone</span>` : r`<span class="meta">—</span>`}
         </div>
       </div>
     `;
@@ -2569,7 +2682,7 @@ let h = class extends N {
     const t = this._startDialog;
     if (!t) return c;
     const e = () => this._startDialog = null;
-    return n`
+    return r`
       <div
         class="overlay"
         @click=${(i) => {
@@ -2628,7 +2741,7 @@ let h = class extends N {
     const t = this._undoDialog;
     if (!t) return c;
     const e = t.awarded + t.penalty;
-    return n`
+    return r`
       <div class="overlay" @click=${this._onUndoOverlayClick}>
         <div class="dialog" role="dialog" aria-modal="true">
           <div class="dialog-header">
@@ -2640,7 +2753,7 @@ let h = class extends N {
           <div class="dialog-body">
             <p class="hint danger-text">
               Reverses "${t.choreName}" for ${this._displayName(t.assignee)},
-              clawing back the ${t.awarded} point(s) it awarded${t.penalty ? n` plus a ${t.penalty}-point penalty (${e} total)` : c}. This cannot be undone.
+              clawing back the ${t.awarded} point(s) it awarded${t.penalty ? r` plus a ${t.penalty}-point penalty (${e} total)` : c}. This cannot be undone.
             </p>
             <label>
               Reason
@@ -2697,25 +2810,25 @@ let h = class extends N {
   // --- Dialog ------------------------------------------------------------
   _renderDialog(t, e, i) {
     if (!this._dialog) return c;
-    const o = this._dialog.kind, s = this._dialog.original ? "Edit" : "New", a = o === "chore" ? "chore" : o === "privilege" ? "privilege" : "category";
-    return n`
+    const s = this._dialog.kind, o = this._dialog.original ? "Edit" : "New", a = s === "chore" ? "chore" : s === "privilege" ? "privilege" : "category";
+    return r`
       <div class="overlay" @click=${this._onOverlayClick}>
         <div class="dialog" role="dialog" aria-modal="true">
           <div class="dialog-header">
-            <h2>${s} ${a}</h2>
+            <h2>${o} ${a}</h2>
             <button class="icon-button" @click=${this._closeDialog}>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </div>
           <div class="dialog-body">
-            ${o === "chore" ? this._renderChoreForm(e, i) : o === "privilege" ? this._renderPrivilegeForm(t, i) : this._renderCategoryForm()}
+            ${s === "chore" ? this._renderChoreForm(e, i) : s === "privilege" ? this._renderPrivilegeForm(t, i) : this._renderCategoryForm()}
           </div>
           <div class="dialog-footer">
             <button @click=${this._closeDialog}>Cancel</button>
             <button
               class="primary"
               ?disabled=${this._busy}
-              @click=${() => o === "chore" ? this._saveChoreDialog() : o === "privilege" ? this._savePrivilegeDialog() : this._saveCategoryDialog()}
+              @click=${() => s === "chore" ? this._saveChoreDialog() : s === "privilege" ? this._savePrivilegeDialog() : this._saveCategoryDialog()}
             >
               Save
             </button>
@@ -2725,13 +2838,13 @@ let h = class extends N {
     `;
   }
   _renderChoreForm(t, e) {
-    const i = this._dialog.draft, o = !!this._dialog.original, s = w(i.slug || i.name), a = o && s && s !== this._dialog.original, r = {
+    const i = this._dialog.draft, s = !!this._dialog.original, o = w(i.slug || i.name), a = s && o && o !== this._dialog.original, n = {
       daily: "Comes back every day",
       weekly: "Comes back once a week",
       manual: "Only when someone requests it",
       once: "One time only, then it's removed"
     };
-    return n`
+    return r`
       <div class="form-section">
         <h4>The basics</h4>
         <label>
@@ -2769,7 +2882,7 @@ let h = class extends N {
               No category
             </option>
             ${t.map(
-      (l) => n`<option value=${l.slug} ?selected=${l.slug === i.category}>
+      (l) => r`<option value=${l.slug} ?selected=${l.slug === i.category}>
                   ${l.name}
                 </option>`
     )}
@@ -2792,8 +2905,8 @@ let h = class extends N {
       i.frequency = l.target.value, this.requestUpdate();
     }}
             >
-              ${lt.map(
-      (l) => n`<option value=${l} ?selected=${l === i.frequency}>
+              ${ct.map(
+      (l) => r`<option value=${l} ?selected=${l === i.frequency}>
                     ${l[0].toUpperCase()}${l.slice(1)}
                   </option>`
     )}
@@ -2812,14 +2925,14 @@ let h = class extends N {
             />
           </label>
         </div>
-        <span class="hint">${r[i.frequency]}</span>
+        <span class="hint">${n[i.frequency]}</span>
 
         <label>
           Typical time in minutes <span class="optional">(optional)</span>
           <input
             type="number"
             min="1"
-            max=${String(Te)}
+            max=${String(Ne)}
             placeholder="e.g. 15"
             .value=${i.suggestedDuration}
             @input=${(l) => {
@@ -2835,7 +2948,7 @@ let h = class extends N {
         ${this._renderPointsByAssigneeEditor(i)}
       </div>
 
-      ${this._renderAdvanced(i, o, s, a)}
+      ${this._renderAdvanced(i, s, o, a)}
     `;
   }
   /**
@@ -2847,7 +2960,7 @@ let h = class extends N {
   _renderPointsByAssigneeEditor(t) {
     if (t.assignees.length === 0) return c;
     const e = Object.keys(t.pointsByAssignee).length;
-    return n`
+    return r`
       <details class="points-details" ?open=${e > 0}>
         <summary>Give different people different points</summary>
         <span class="hint"
@@ -2856,18 +2969,18 @@ let h = class extends N {
         >
         <div class="points-override-list">
           ${t.assignees.map((i) => {
-      const o = t.pointsByAssignee[i] ?? t.points;
-      return n`
+      const s = t.pointsByAssignee[i] ?? t.points;
+      return r`
               <div class="points-override-row">
                 <span class="points-override-name">${this._displayName(i)}</span>
                 <input
                   type="number"
                   min="0"
                   class="points-override-input"
-                  .value=${String(o)}
-                  @input=${(s) => {
-        const a = Number(s.target.value) || 0, r = { ...t.pointsByAssignee };
-        a === t.points ? delete r[i] : r[i] = a, t.pointsByAssignee = r, this.requestUpdate();
+                  .value=${String(s)}
+                  @input=${(o) => {
+        const a = Number(o.target.value) || 0, n = { ...t.pointsByAssignee };
+        a === t.points ? delete n[i] : n[i] = a, t.pointsByAssignee = n, this.requestUpdate();
       }}
                 />
               </div>
@@ -2878,15 +2991,15 @@ let h = class extends N {
     `;
   }
   _renderPrivilegeForm(t, e) {
-    const i = this._dialog.draft, o = !!this._dialog.original, s = w(i.slug || i.name), a = o && s && s !== this._dialog.original;
-    return n`
+    const i = this._dialog.draft, s = !!this._dialog.original, o = w(i.slug || i.name), a = s && o && o !== this._dialog.original;
+    return r`
       <label>
         Name
         <input
           type="text"
           .value=${i.name}
-          @input=${(r) => {
-      i.name = r.target.value, this.requestUpdate();
+          @input=${(n) => {
+      i.name = n.target.value, this.requestUpdate();
     }}
         />
       </label>
@@ -2924,7 +3037,7 @@ let h = class extends N {
           </label>
         </div>
 
-        ${i.behavior === "automatic" ? n`
+        ${i.behavior === "automatic" ? r`
               <div class="radio-group">
                 <label class="radio-item">
                   <input
@@ -2951,19 +3064,19 @@ let h = class extends N {
                   </span>
                 </label>
               </div>
-              ${this._linkedMode === "specific" ? n`<div class="checkbox-list">
-                    ${t.length === 0 ? n`<span class="hint">No chores defined yet.</span>` : t.map(
-      (r) => n`
+              ${this._linkedMode === "specific" ? r`<div class="checkbox-list">
+                    ${t.length === 0 ? r`<span class="hint">No chores defined yet.</span>` : t.map(
+      (n) => r`
                             <label class="checkbox-item">
                               <input
                                 type="checkbox"
-                                .checked=${i.linkedChores.includes(r.slug)}
+                                .checked=${i.linkedChores.includes(n.slug)}
                                 @change=${(l) => {
         const d = l.target.checked;
-        i.linkedChores = d ? [...i.linkedChores, r.slug] : i.linkedChores.filter((f) => f !== r.slug), this.requestUpdate();
+        i.linkedChores = d ? [...i.linkedChores, n.slug] : i.linkedChores.filter((f) => f !== n.slug), this.requestUpdate();
       }}
                               />
-                              ${r.name}
+                              ${n.name}
                             </label>
                           `
     )}
@@ -2971,32 +3084,32 @@ let h = class extends N {
             ` : c}
       </div>
 
-      ${this._renderIconField(i.icon, U, (r) => {
-      i.icon = r, this.requestUpdate();
+      ${this._renderIconField(i.icon, U, (n) => {
+      i.icon = n, this.requestUpdate();
     })}
 
       ${this._renderAssigneeEditor(i, e)}
-      ${this._renderAdvanced(i, o, s, a)}
+      ${this._renderAdvanced(i, s, o, a)}
     `;
   }
   _renderCategoryForm() {
-    const t = this._dialog.draft, e = !!this._dialog.original, i = w(t.slug || t.name), o = e && i && i !== this._dialog.original;
-    return n`
+    const t = this._dialog.draft, e = !!this._dialog.original, i = w(t.slug || t.name), s = e && i && i !== this._dialog.original;
+    return r`
       <label>
         Name
         <input
           type="text"
           .value=${t.name}
-          @input=${(s) => {
-      t.name = s.target.value, this.requestUpdate();
+          @input=${(o) => {
+      t.name = o.target.value, this.requestUpdate();
     }}
         />
       </label>
 
-      ${this._renderAdvanced(t, e, i, o)}
+      ${this._renderAdvanced(t, e, i, s)}
 
-      ${this._renderIconField(t.icon, T, (s) => {
-      t.icon = s, this.requestUpdate();
+      ${this._renderIconField(t.icon, T, (o) => {
+      t.icon = o, this.requestUpdate();
     })}
     `;
   }
@@ -3004,8 +3117,8 @@ let h = class extends N {
    * Collapsed-by-default "Advanced" section holding the technical ID (slug),
    * which is auto-generated from the name and rarely needs touching.
    */
-  _renderAdvanced(t, e, i, o) {
-    return n`
+  _renderAdvanced(t, e, i, s) {
+    return r`
       <div class="advanced">
         <button
           type="button"
@@ -3018,20 +3131,20 @@ let h = class extends N {
           ></ha-icon>
           Advanced
         </button>
-        ${this._showAdvanced ? n`
+        ${this._showAdvanced ? r`
               <label>
                 Internal ID
                 <input
                   type="text"
                   .value=${t.slug}
                   placeholder=${i || "made from the name"}
-                  @input=${(s) => {
-      t.slug = s.target.value, this.requestUpdate();
+                  @input=${(o) => {
+      t.slug = o.target.value, this.requestUpdate();
     }}
                 />
-                ${o ? n`<span class="hint">Will be renamed to "${i}"</span>` : e ? n`<span class="hint">
+                ${s ? r`<span class="hint">Will be renamed to "${i}"</span>` : e ? r`<span class="hint">
                         Used by automations. Changing it renames the entity IDs.
-                      </span>` : n`<span class="hint">
+                      </span>` : r`<span class="hint">
                         Will be saved as "${i}". It's made from the
                         name, so you can normally leave this alone.
                       </span>`}
@@ -3041,7 +3154,7 @@ let h = class extends N {
     `;
   }
   _renderIconField(t, e, i) {
-    return n`
+    return r`
       <label>
         Icon
         <div class="icon-field">
@@ -3050,25 +3163,25 @@ let h = class extends N {
             type="text"
             .value=${t}
             placeholder=${e}
-            @input=${(o) => i(o.target.value)}
+            @input=${(s) => i(s.target.value)}
           />
         </div>
       </label>
     `;
   }
   _renderAssigneeEditor(t, e) {
-    return n`
+    return r`
       <label>
         Who is this for?
         <div class="chip-list">
           ${t.assignees.map(
-      (i) => n`
+      (i) => r`
               <span class="chip">
                 ${this._displayName(i)}
                 <button
                   class="chip-remove"
                   @click=${() => {
-        t.assignees = t.assignees.filter((o) => o !== i), this.requestUpdate();
+        t.assignees = t.assignees.filter((s) => s !== i), this.requestUpdate();
       }}
                 >
                   ✕
@@ -3087,7 +3200,7 @@ let h = class extends N {
       </label>
       <datalist id="simple-chores-known-assignees">
         ${e.map(
-      (i) => n`<option value=${i} label=${this._displayName(i)}></option>`
+      (i) => r`<option value=${i} label=${this._displayName(i)}></option>`
     )}
       </datalist>
     `;
@@ -3103,21 +3216,21 @@ let h = class extends N {
     this._error = null, this._dialog = {
       kind: "chore",
       original: t.slug,
-      draft: ht(t)
+      draft: ut(t)
     };
   }
   _openEditPrivilege(t) {
     this._error = null, this._linkedMode = t.linkedChores.length ? "specific" : "all", this._dialog = {
       kind: "privilege",
       original: t.slug,
-      draft: ft(t)
+      draft: bt(t)
     };
   }
   _openEditCategory(t) {
     this._error = null, this._dialog = {
       kind: "category",
       original: t.slug,
-      draft: gt(t)
+      draft: mt(t)
     };
   }
   /**
@@ -3133,17 +3246,17 @@ let h = class extends N {
     this._busy = !0;
     try {
       return await this.hass.callService(t, e, i), !0;
-    } catch (o) {
-      return this._error = o instanceof Error ? o.message : String(o), !1;
+    } catch (s) {
+      return this._error = s instanceof Error ? s.message : String(s), !1;
     } finally {
       this._busy = !1;
     }
   }
   async _markChore(t, e, i) {
-    const o = await this._call(m, i, { chore_slug: t, user: e });
-    return o && this._notify(
+    const s = await this._call(m, i, { chore_slug: t, user: e });
+    return s && this._notify(
       i === "mark_complete" ? "Marked as done ✓" : i === "mark_pending" ? "Requested ✓" : "Taken off the list ✓"
-    ), o;
+    ), s;
   }
   /**
    * Immediately finalize one completed chore for one assignee - the same
@@ -3162,7 +3275,7 @@ let h = class extends N {
   async _resetCompleted(t) {
     this._closeMenu();
     const e = t.reduce(
-      (o, s) => o + s.assignees.filter(
+      (s, o) => s + o.assignees.filter(
         (a) => a.state === "Complete" && (!this._bulkUser || a.assignee === this._bulkUser)
       ).length,
       0
@@ -3192,7 +3305,7 @@ let h = class extends N {
       category_slug: t,
       ...this._bulkUser ? { user: this._bulkUser } : {}
     };
-    return this._call(m, e, i).then((o) => (o && this._notify("Done ✓"), o));
+    return this._call(m, e, i).then((s) => (s && this._notify("Done ✓"), s));
   }
   async _deleteChore(t) {
     const e = t.assignees.map((i) => this._displayName(i.assignee)).join(", ");
@@ -3225,7 +3338,7 @@ let h = class extends N {
       this._error = "At least one assignee is required.";
       return;
     }
-    const i = e.assignees.join(","), o = Object.entries(e.pointsByAssignee).filter(([r]) => e.assignees.includes(r)).map(([r, l]) => `${r}:${l}`).join(","), s = pt(e.suggestedDuration);
+    const i = e.assignees.join(","), s = Object.entries(e.pointsByAssignee).filter(([n]) => e.assignees.includes(n)).map(([n, l]) => `${n}:${l}`).join(","), o = ht(e.suggestedDuration);
     (t.original ? await this._call(m, "update_chore", {
       slug: t.original,
       name: e.name,
@@ -3234,9 +3347,9 @@ let h = class extends N {
       assignees: i,
       icon: e.icon || S,
       points: e.points,
-      points_by_assignee: o,
+      points_by_assignee: s,
       category: e.category,
-      suggested_duration: s,
+      suggested_duration: o,
       ...this._renameField(t.original, e.slug || e.name)
     }) : await this._call(m, "create_chore", {
       name: e.name,
@@ -3246,9 +3359,9 @@ let h = class extends N {
       assignees: i,
       icon: e.icon || S,
       points: e.points,
-      points_by_assignee: o,
+      points_by_assignee: s,
       category: e.category,
-      suggested_duration: s
+      suggested_duration: o
     })) && (this._dialog = null);
   }
   async _saveCategoryDialog() {
@@ -3283,13 +3396,13 @@ let h = class extends N {
       this._error = 'Pick at least one chore, or choose "All requested chores".';
       return;
     }
-    const o = this._linkedMode === "all" ? "" : e.linkedChores.join(",");
+    const s = this._linkedMode === "all" ? "" : e.linkedChores.join(",");
     (t.original ? await this._call(m, "update_privilege", {
       slug: t.original,
       name: e.name,
       icon: e.icon || U,
       behavior: e.behavior,
-      linked_chores: o,
+      linked_chores: s,
       assignees: i,
       ...this._renameField(t.original, e.slug || e.name)
     }) : await this._call(m, "create_privilege", {
@@ -3297,7 +3410,7 @@ let h = class extends N {
       slug: w(e.slug || e.name),
       icon: e.icon || U,
       behavior: e.behavior,
-      linked_chores: o,
+      linked_chores: s,
       assignees: i
     })) && (this._dialog = null);
   }
@@ -4147,9 +4260,13 @@ h.styles = ve`
       margin-top: -6px;
     }
 
+    /* The list owns the column tracks and every row borrows them (subgrid),
+       so a wide cell in one row can't shift that row out of alignment. */
     .history-list {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 1.2fr 1.5fr 0.9fr auto 0.8fr 0.7fr auto;
+      column-gap: 8px;
+      align-content: start;
       background: var(--card-background-color, #fff);
       border-radius: 12px;
       box-shadow: var(--ha-card-box-shadow, 0 2px 4px rgba(0, 0, 0, 0.1));
@@ -4157,8 +4274,8 @@ h.styles = ve`
     }
     .history-row {
       display: grid;
-      grid-template-columns: 1.2fr 1.5fr 0.9fr 0.8fr 0.8fr 0.7fr 0.9fr;
-      gap: 8px;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
       align-items: center;
       padding: 10px 14px;
       border-bottom: 1px solid var(--divider-color, #e0e0e0);
@@ -4182,6 +4299,9 @@ h.styles = ve`
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
       background: rgba(0, 0, 0, 0.03);
+    }
+    .history-time {
+      white-space: nowrap;
     }
     .history-cell.history-chore .name {
       font-weight: 500;
@@ -4240,13 +4360,33 @@ h.styles = ve`
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .user-points-total {
+    .user-points-total,
+    .user-goal {
+      width: 5em;
+    }
+    .user-totals {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
+      gap: 20px;
       flex-shrink: 0;
     }
-    .user-points-value {
+    .user-points-total,
+    .user-goal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font: inherit;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .user-points-total:hover .user-points-value,
+    .user-goal:hover .user-goal-value {
+      text-decoration: underline;
+    }
+    .user-points-value,
+    .user-goal-value {
       font-size: 28px;
       font-weight: 600;
       line-height: 1.1;
@@ -4283,58 +4423,6 @@ h.styles = ve`
       font-size: 11px;
       color: var(--secondary-text-color, #727272);
       text-align: center;
-    }
-
-    .user-goal-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--divider-color, #e0e0e0);
-    }
-    .user-goal-label {
-      font-size: 13px;
-      color: var(--secondary-text-color, #727272);
-    }
-    .user-goal-input {
-      width: 90px;
-      font: inherit;
-      font-size: 14px;
-      color: var(--primary-text-color, #212121);
-      background: var(--card-background-color, #fff);
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .user-adjust-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--divider-color, #e0e0e0);
-    }
-    .user-adjust-input {
-      width: 90px;
-      font: inherit;
-      font-size: 14px;
-      color: var(--primary-text-color, #212121);
-      background: var(--card-background-color, #fff);
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .user-adjust-reason-input {
-      flex: 1;
-      min-width: 0;
-      font: inherit;
-      font-size: 14px;
-      color: var(--primary-text-color, #212121);
-      background: var(--card-background-color, #fff);
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 8px 10px;
     }
 
     .points-override-list {
@@ -4456,13 +4544,13 @@ u([
 ], h.prototype, "_startDialog", 2);
 u([
   p()
+], h.prototype, "_goalDialog", 2);
+u([
+  p()
+], h.prototype, "_adjustDialog", 2);
+u([
+  p()
 ], h.prototype, "_now", 2);
-u([
-  p()
-], h.prototype, "_userAdjustInput", 2);
-u([
-  p()
-], h.prototype, "_userAdjustReasonInput", 2);
 u([
   p()
 ], h.prototype, "_untilFlash", 2);

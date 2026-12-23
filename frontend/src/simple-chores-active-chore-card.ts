@@ -13,6 +13,7 @@ import {
 // <simple-chores-active-chore-card-editor> - imported for side effects.
 import "./simple-chores-chore-card";
 import "./simple-chores-active-chore-card-editor";
+import { AssigneeNames } from "./assignee-names";
 
 export interface ActiveChoreCardConfig extends ChoreCardOptions {
   type: string;
@@ -86,6 +87,7 @@ export class SimpleChoresActiveChoreCard extends LitElement {
   private _card?: SimpleChoresChoreCard;
   private _cardKey?: string;
 
+  private _names = new AssigneeNames(this);
   setConfig(config: ActiveChoreCardConfig): void {
     if (!config.assignee) {
       throw new Error("simple-chores-active-chore-card: 'assignee' is required");
@@ -145,7 +147,7 @@ export class SimpleChoresActiveChoreCard extends LitElement {
   protected render() {
     if (!this._config || !this.hass) return nothing;
     if (!this._card) {
-      return html`<ha-card class="empty">No active chore for ${this._config.assignee}</ha-card>`;
+      return html`<ha-card class="empty">No active chore for ${this._names.name(this._config.assignee)}</ha-card>`;
     }
     return html`${this._card}`;
   }

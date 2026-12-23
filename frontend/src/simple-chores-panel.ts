@@ -116,6 +116,22 @@ interface StartChoreDraft {
   timerMinutes: string;
 }
 
+/** Draft backing the Users tab's "edit point goal" dialog. */
+interface PointGoalDraft {
+  entityId: string;
+  assignee: string;
+  /** Raw input text. */
+  value: string;
+}
+
+/** Draft backing the Users tab's "adjust points" dialog. */
+interface AdjustPointsDraft {
+  assignee: string;
+  /** Raw input text. */
+  adjustment: string;
+  reason: string;
+}
+
 /** Draft backing the History tab's "undo completion" dialog. */
 interface UndoCompletionDraft {
   entryId: string;
@@ -156,6 +172,8 @@ export class SimpleChoresPanel extends LitElement {
   @state() private _resetPointsDialog: ResetPointsDraft | null = null;
   @state() private _undoDialog: UndoCompletionDraft | null = null;
   @state() private _startDialog: StartChoreDraft | null = null;
+  @state() private _goalDialog: PointGoalDraft | null = null;
+  @state() private _adjustDialog: AdjustPointsDraft | null = null;
   /**
    * Wall-clock time (ms) used to render Active chores' running clocks. Ticks
    * once a second, but only while some chore is Active (see _hasActiveChore),
@@ -164,8 +182,6 @@ export class SimpleChoresPanel extends LitElement {
   @state() private _now = Date.now();
   private _hasActiveChore = false;
   private _clockInterval: number | undefined;
-  @state() private _userAdjustInput: Record<string, string> = {};
-  @state() private _userAdjustReasonInput: Record<string, string> = {};
   /**
    * Rows (keyed by `${slug}:${assignee}`) whose temporary-block "until" time
    * just changed server-side, so the date should flash briefly. Populated by
@@ -361,6 +377,8 @@ export class SimpleChoresPanel extends LitElement {
       ${this._resetPointsDialog ? this._renderResetPointsDialog(assignees) : nothing}
       ${this._undoDialog ? this._renderUndoDialog() : nothing}
       ${this._startDialog ? this._renderStartDialog() : nothing}
+      ${this._goalDialog ? this._renderGoalDialog() : nothing}
+      ${this._adjustDialog ? this._renderAdjustDialog() : nothing}
       ${this._toast
         ? html`<div class="toast" role="status">${this._toast}</div>`
         : nothing}
@@ -948,13 +966,13 @@ export class SimpleChoresPanel extends LitElement {
         ? privilegeProgress(privilege, a.assignee, chores)
         : null;
 
+    const blockNote = isTemp
+      ? [a.disableUntil ? formatUntil(a.disableUntil) : "", a.disableReason]
+          .filter(Boolean)
+          .join(": ")
+      : "";
     const pill = isTemp
-      ? html`<ha-icon icon="mdi:cancel"></ha-icon>Blocked${a.disableUntil
-          ? html` <span
-              class="until-date ${this._untilFlash[reasonKey] ? "until-flash" : ""}"
-              >${formatUntil(a.disableUntil)}</span
-            >`
-          : nothing}${a.disableReason ? html`: ${a.disableReason}` : nothing}`
+      ? html`<ha-icon icon="mdi:cancel"></ha-icon>Blocked`
       : a.state === "Enabled"
         ? html`<ha-icon icon="mdi:check-circle-outline"></ha-icon>Allowed`
         : manual
@@ -968,6 +986,12 @@ export class SimpleChoresPanel extends LitElement {
           <span class="state-chip with-icon ${this._privilegeStateClass(a.state)}"
             >${pill}</span
           >
+          ${blockNote
+            ? html`<span
+                class="progress-text until-date ${this._untilFlash[reasonKey] ? "until-flash" : ""}"
+                >${blockNote}</span
+              >`
+            : nothing}
           ${progress
             ? html`<span class="progress-text"
                 >${progress.done} of ${progress.total} chore${progress.total === 1
@@ -1446,9 +1470,25 @@ export class SimpleChoresPanel extends LitElement {
             <ha-icon icon="mdi:account-outline"></ha-icon>
             <span class="name">${this._displayName(assignee)}</span>
           </div>
-          <div class="user-points-total" title="Lifetime total points">
-            <span class="user-points-value">${totalPoints}</span>
-            <span class="user-points-label">points</span>
+          <div class="user-totals">
+            <button
+              class="user-points-total"
+              title="Lifetime total points - click to adjust"
+              @click=${() => this._openAdjustDialog(assignee)}
+            >
+              <span class="user-points-label">points</span>
+              <span class="user-points-value">${totalPoints}</span>
+            </button>
+            ${pointGoal
+              ? html`<button
+                  class="user-goal"
+                  title="Edit point goal"
+                  @click=${() => this._openGoalDialog(assignee, pointGoal)}
+                >
+                  <span class="user-points-label">goal</span>
+                  <span class="user-goal-value">${pointGoal.value}</span>
+                </button>`
+              : nothing}
           </div>
         </div>
         <div class="points-stats">
@@ -1465,83 +1505,166 @@ export class SimpleChoresPanel extends LitElement {
             <span class="points-stat-label">possible today</span>
           </div>
         </div>
-        ${pointGoal
-          ? html`
-              <div class="user-goal-row">
-                <span class="user-goal-label">Point goal</span>
-                <input
-                  type="number"
-                  min="0"
-                  class="user-goal-input"
-                  .value=${String(pointGoal.value)}
-                  @change=${(e: Event) =>
-                    this._setPointGoal(
-                      pointGoal.entityId,
-                      (e.target as HTMLInputElement).value
-                    )}
-                />
-              </div>
-            `
-          : nothing}
-        <div class="user-adjust-row">
-          <input
-            type="number"
-            class="user-adjust-input"
-            placeholder="±points"
-            .value=${this._userAdjustInput[assignee] ?? ""}
-            @input=${(e: Event) => {
-              this._userAdjustInput = {
-                ...this._userAdjustInput,
-                [assignee]: (e.target as HTMLInputElement).value,
-              };
-            }}
-          />
-          <input
-            type="text"
-            class="user-adjust-reason-input"
-            placeholder="Reason (optional)"
-            .value=${this._userAdjustReasonInput[assignee] ?? ""}
-            @input=${(e: Event) => {
-              this._userAdjustReasonInput = {
-                ...this._userAdjustReasonInput,
-                [assignee]: (e.target as HTMLInputElement).value,
-              };
-            }}
-          />
-          <button @click=${() => this._applyPointsAdjustment(assignee)}>
-            Apply adjustment
-          </button>
+      </div>
+    `;
+  }
+
+  private _openGoalDialog(assignee: string, pointGoal: PointGoalDefinition) {
+    this._error = null;
+    this._goalDialog = {
+      entityId: pointGoal.entityId,
+      assignee,
+      value: String(pointGoal.value),
+    };
+  }
+
+  private _renderGoalDialog() {
+    const draft = this._goalDialog;
+    if (!draft) return nothing;
+    const close = () => (this._goalDialog = null);
+
+    return html`
+      <div
+        class="overlay"
+        @click=${(e: MouseEvent) => {
+          if (e.target === e.currentTarget) close();
+        }}
+      >
+        <div class="dialog" role="dialog" aria-modal="true">
+          <div class="dialog-header">
+            <h2>Point goal for ${this._displayName(draft.assignee)}</h2>
+            <button class="icon-button" @click=${close}>
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+          <div class="dialog-body">
+            <label>
+              Point goal
+              <input
+                type="number"
+                min="0"
+                class="goal-input"
+                .value=${draft.value}
+                @input=${(e: Event) => {
+                  draft.value = (e.target as HTMLInputElement).value;
+                  this.requestUpdate();
+                }}
+                @keydown=${(e: KeyboardEvent) => {
+                  if (e.key === "Enter") this._saveGoal();
+                }}
+              />
+            </label>
+          </div>
+          <div class="dialog-footer">
+            <button @click=${close}>Cancel</button>
+            <button
+              class="primary"
+              ?disabled=${this._busy || !draft.value.trim()}
+              @click=${() => this._saveGoal()}
+            >
+              Save
+            </button>
+          </div>
         </div>
       </div>
     `;
   }
 
-  /** Save an edited point goal via the standard `number.set_value` service. */
-  private async _setPointGoal(entityId: string, rawValue: string) {
-    const value = Math.max(0, Math.round(Number(rawValue) || 0));
-    await this._call("number", "set_value", { entity_id: entityId, value });
+  /** Save the edited point goal via the standard `number.set_value` service. */
+  private async _saveGoal() {
+    const draft = this._goalDialog;
+    if (!draft || !draft.value.trim()) return;
+
+    const value = Math.max(0, Math.round(Number(draft.value) || 0));
+    const ok = await this._call("number", "set_value", {
+      entity_id: draft.entityId,
+      value,
+    });
+    if (ok) this._goalDialog = null;
   }
 
-  private async _applyPointsAdjustment(assignee: string) {
-    const raw = this._userAdjustInput[assignee];
-    const adjustment = Number(raw);
-    if (!raw || Number.isNaN(adjustment) || adjustment === 0) {
-      this._error = "Enter a non-zero point adjustment first.";
-      return;
-    }
+  private _openAdjustDialog(assignee: string) {
+    this._error = null;
+    this._adjustDialog = { assignee, adjustment: "", reason: "" };
+  }
 
-    const reason = this._userAdjustReasonInput[assignee]?.trim();
+  private _renderAdjustDialog() {
+    const draft = this._adjustDialog;
+    if (!draft) return nothing;
+    const close = () => (this._adjustDialog = null);
+    const onEnter = (e: KeyboardEvent) => {
+      if (e.key === "Enter") this._applyPointsAdjustment();
+    };
 
+    return html`
+      <div
+        class="overlay"
+        @click=${(e: MouseEvent) => {
+          if (e.target === e.currentTarget) close();
+        }}
+      >
+        <div class="dialog" role="dialog" aria-modal="true">
+          <div class="dialog-header">
+            <h2>Adjust points for ${this._displayName(draft.assignee)}</h2>
+            <button class="icon-button" @click=${close}>
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+          <div class="dialog-body">
+            <label>
+              Points to add (negative to subtract)
+              <input
+                type="number"
+                class="adjust-input"
+                placeholder="±points"
+                .value=${draft.adjustment}
+                @input=${(e: Event) => {
+                  draft.adjustment = (e.target as HTMLInputElement).value;
+                  this.requestUpdate();
+                }}
+                @keydown=${onEnter}
+              />
+            </label>
+            <label>
+              Reason (optional)
+              <input
+                type="text"
+                class="adjust-reason-input"
+                .value=${draft.reason}
+                @input=${(e: Event) => {
+                  draft.reason = (e.target as HTMLInputElement).value;
+                }}
+                @keydown=${onEnter}
+              />
+            </label>
+          </div>
+          <div class="dialog-footer">
+            <button @click=${close}>Cancel</button>
+            <button
+              class="primary"
+              ?disabled=${this._busy || !Number(draft.adjustment)}
+              @click=${() => this._applyPointsAdjustment()}
+            >
+              Apply adjustment
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  private async _applyPointsAdjustment() {
+    const draft = this._adjustDialog;
+    const adjustment = Number(draft?.adjustment);
+    if (!draft || !adjustment) return;
+
+    const reason = draft.reason.trim();
     const ok = await this._call(SERVICE_DOMAIN, "adjust_points", {
-      user: assignee,
+      user: draft.assignee,
       adjustment,
       ...(reason ? { reason } : {}),
     });
-
-    if (ok) {
-      this._userAdjustInput = { ...this._userAdjustInput, [assignee]: "" };
-      this._userAdjustReasonInput = { ...this._userAdjustReasonInput, [assignee]: "" };
-    }
+    if (ok) this._adjustDialog = null;
   }
 
   // --- History tab -----------------------------------------------------
@@ -3677,9 +3800,13 @@ export class SimpleChoresPanel extends LitElement {
       margin-top: -6px;
     }
 
+    /* The list owns the column tracks and every row borrows them (subgrid),
+       so a wide cell in one row can't shift that row out of alignment. */
     .history-list {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 1.2fr 1.5fr 0.9fr auto 0.8fr 0.7fr auto;
+      column-gap: 8px;
+      align-content: start;
       background: var(--card-background-color, #fff);
       border-radius: 12px;
       box-shadow: var(--ha-card-box-shadow, 0 2px 4px rgba(0, 0, 0, 0.1));
@@ -3687,8 +3814,8 @@ export class SimpleChoresPanel extends LitElement {
     }
     .history-row {
       display: grid;
-      grid-template-columns: 1.2fr 1.5fr 0.9fr 0.8fr 0.8fr 0.7fr 0.9fr;
-      gap: 8px;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
       align-items: center;
       padding: 10px 14px;
       border-bottom: 1px solid var(--divider-color, #e0e0e0);
@@ -3712,6 +3839,9 @@ export class SimpleChoresPanel extends LitElement {
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
       background: rgba(0, 0, 0, 0.03);
+    }
+    .history-time {
+      white-space: nowrap;
     }
     .history-cell.history-chore .name {
       font-weight: 500;
@@ -3770,13 +3900,33 @@ export class SimpleChoresPanel extends LitElement {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .user-points-total {
+    .user-points-total,
+    .user-goal {
+      width: 5em;
+    }
+    .user-totals {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
+      gap: 20px;
       flex-shrink: 0;
     }
-    .user-points-value {
+    .user-points-total,
+    .user-goal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font: inherit;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .user-points-total:hover .user-points-value,
+    .user-goal:hover .user-goal-value {
+      text-decoration: underline;
+    }
+    .user-points-value,
+    .user-goal-value {
       font-size: 28px;
       font-weight: 600;
       line-height: 1.1;
@@ -3813,58 +3963,6 @@ export class SimpleChoresPanel extends LitElement {
       font-size: 11px;
       color: var(--secondary-text-color, #727272);
       text-align: center;
-    }
-
-    .user-goal-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--divider-color, #e0e0e0);
-    }
-    .user-goal-label {
-      font-size: 13px;
-      color: var(--secondary-text-color, #727272);
-    }
-    .user-goal-input {
-      width: 90px;
-      font: inherit;
-      font-size: 14px;
-      color: var(--primary-text-color, #212121);
-      background: var(--card-background-color, #fff);
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .user-adjust-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--divider-color, #e0e0e0);
-    }
-    .user-adjust-input {
-      width: 90px;
-      font: inherit;
-      font-size: 14px;
-      color: var(--primary-text-color, #212121);
-      background: var(--card-background-color, #fff);
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .user-adjust-reason-input {
-      flex: 1;
-      min-width: 0;
-      font: inherit;
-      font-size: 14px;
-      color: var(--primary-text-color, #212121);
-      background: var(--card-background-color, #fff);
-      border: 1px solid var(--divider-color, #e0e0e0);
-      border-radius: 8px;
-      padding: 8px 10px;
     }
 
     .points-override-list {

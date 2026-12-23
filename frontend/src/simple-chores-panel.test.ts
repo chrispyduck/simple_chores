@@ -238,6 +238,72 @@ describe("simple-chores-panel", () => {
     expect(el.shadowRoot!.querySelector(".user-points-value")?.textContent).toBe("42");
   });
 
+  it("edits a user's point goal in a dialog", async () => {
+    const states: Record<string, HassEntity> = {
+      "sensor.simple_chore_alice_dishes": {
+        entity_id: "sensor.simple_chore_alice_dishes",
+        state: "Pending",
+        attributes: { chore_slug: "dishes", assignee: "alice" },
+      },
+      "number.simple_chore_meta_alice_point_goal": {
+        entity_id: "number.simple_chore_meta_alice_point_goal",
+        state: "50",
+        attributes: { assignee: "alice" },
+      },
+    };
+    const callService = vi.fn().mockResolvedValue(undefined);
+    const el = await mountPanel(makeHass({ states, callService }));
+    tabButtons(el).find((t) => t.textContent?.trim() === "Users")!.click();
+    await el.updateComplete;
+
+    el.shadowRoot!.querySelector<HTMLButtonElement>(".user-goal")!.click();
+    await el.updateComplete;
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>(".goal-input")!;
+    expect(input.value).toBe("50");
+    input.value = "75";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    el.shadowRoot!.querySelector<HTMLButtonElement>(".dialog-footer .primary")!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+
+    expect(callService).toHaveBeenCalledWith("number", "set_value", {
+      entity_id: "number.simple_chore_meta_alice_point_goal",
+      value: 75,
+    });
+    expect(el.shadowRoot!.querySelector(".dialog")).toBeNull();
+  });
+
+  it("adjusts a user's points in a dialog opened from the total", async () => {
+    const states: Record<string, HassEntity> = {
+      "sensor.simple_chore_alice_dishes": {
+        entity_id: "sensor.simple_chore_alice_dishes",
+        state: "Pending",
+        attributes: { chore_slug: "dishes", assignee: "alice" },
+      },
+    };
+    const callService = vi.fn().mockResolvedValue(undefined);
+    const el = await mountPanel(makeHass({ states, callService }));
+    tabButtons(el).find((t) => t.textContent?.trim() === "Users")!.click();
+    await el.updateComplete;
+
+    el.shadowRoot!.querySelector<HTMLButtonElement>(".user-points-total")!.click();
+    await el.updateComplete;
+    const input = el.shadowRoot!.querySelector<HTMLInputElement>(".adjust-input")!;
+    input.value = "-5";
+    input.dispatchEvent(new Event("input"));
+    await el.updateComplete;
+    el.shadowRoot!.querySelector<HTMLButtonElement>(".dialog-footer .primary")!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    await el.updateComplete;
+
+    expect(callService).toHaveBeenCalledWith("simple_chores", "adjust_points", {
+      user: "alice",
+      adjustment: -5,
+    });
+    expect(el.shadowRoot!.querySelector(".dialog")).toBeNull();
+  });
+
   it("loads and renders history entries when the History tab is opened", async () => {
     const callWS = vi.fn().mockResolvedValue({
       response: {
@@ -582,8 +648,9 @@ describe("simple-chores-panel", () => {
       );
       await click(el, ".tab:nth-child(2)");
 
-      expect(q(el, ".state-chip")?.textContent?.replace(/\s+/g, " ").trim()).toMatch(
-        /^Blocked until .+: Fighting$/
+      expect(q(el, ".state-chip")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Blocked");
+      expect(q(el, ".progress-text")?.textContent?.replace(/\s+/g, " ").trim()).toMatch(
+        /^until .+: Fighting$/
       );
       const rowButtons = [
         ...el.shadowRoot!.querySelectorAll<HTMLElement>(".privilege-row .row-actions button"),

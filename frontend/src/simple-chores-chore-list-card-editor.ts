@@ -3,14 +3,13 @@ import { state } from "lit/decorators.js";
 import { customElementOnce } from "./define-once";
 
 import { knownAssignees, parseChores } from "./types";
+import { assigneeSelect } from "./assignee-names";
 import {
   SimpleChoresChoreCardEditor,
   type ChoreOptionsEditorConfig,
   type FormSchema,
 } from "./simple-chores-chore-card-editor";
 import { DEFAULT_HIDE_COMPLETED_AFTER } from "./simple-chores-chore-list-card";
-
-const DATALIST_ID = "simple-chores-chore-list-card-editor-assignees";
 
 const LABELS: Record<string, string> = {
   assignee: "Assignee",
@@ -52,7 +51,7 @@ export class SimpleChoresChoreListCardEditor extends SimpleChoresChoreCardEditor
         required: true,
         selector: {
           select: {
-            options: this._assignees(),
+            options: this._assignees().map((a) => ({ value: a, label: this._names.name(a) })),
             custom_value: true,
             mode: "dropdown",
           },
@@ -65,18 +64,13 @@ export class SimpleChoresChoreListCardEditor extends SimpleChoresChoreCardEditor
     return html`
       <label>
         Assignee
-        <input
-          type="text"
-          list=${DATALIST_ID}
-          placeholder="username"
-          .value=${(this._config.assignee as string | undefined) ?? ""}
-          @input=${(e: Event) =>
-            this._update({ assignee: (e.target as HTMLInputElement).value })}
-        />
+        ${assigneeSelect(
+          this._assignees(),
+          (this._config.assignee as string | undefined) ?? "",
+          this._names,
+          (assignee) => this._update({ assignee })
+        )}
       </label>
-      <datalist id=${DATALIST_ID}>
-        ${this._assignees().map((a) => html`<option value=${a}></option>`)}
-      </datalist>
     `;
   }
 

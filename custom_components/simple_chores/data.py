@@ -66,6 +66,10 @@ class PointsStorage:
         # down) can still finalize a chore at the right time instead of
         # losing track of it - see services.py's auto-finalize helpers.
         self._chore_completed_at: dict[str, str] = {}
+        # Entity ids of daily/weekly chores that were completed and then
+        # finalized (Not Requested), so their next scheduled reset still
+        # knows to bring them back to Pending.
+        self._chores_returning_at_reset: set[str] = set()
         # Per-assignee point goal, set via the number.simple_chore_meta_*
         # _point_goal entity (see number.py): {assignee: goal}.
         self._point_goals: dict[str, int] = {}
@@ -97,6 +101,9 @@ class PointsStorage:
                     "privilege_disable_reason", {}
                 )
                 self._chore_completed_at = data.get("chore_completed_at", {})
+                self._chores_returning_at_reset = set(
+                    data.get("chores_returning_at_reset", [])
+                )
                 self._point_goals = data.get("point_goals", {})
             self._loaded = True
 
@@ -113,6 +120,7 @@ class PointsStorage:
                 "privilege_pre_block_state": self._privilege_pre_block_state,
                 "privilege_disable_reason": self._privilege_disable_reason,
                 "chore_completed_at": self._chore_completed_at,
+                "chores_returning_at_reset": sorted(self._chores_returning_at_reset),
                 "point_goals": self._point_goals,
             }
         )
@@ -296,6 +304,22 @@ class PointsStorage:
             self._chore_completed_at.pop(entity_id, None)
         else:
             self._chore_completed_at[entity_id] = when.isoformat()
+        await self.async_save()
+
+    def get_chore_returns_at_reset(self, entity_id: str) -> bool:
+        """Whether a finalized chore is due to return at its next reset."""
+        return entity_id in self._chores_returning_at_reset
+
+    async def set_chore_returns_at_reset(
+        self, entity_id: str, *, returns: bool
+    ) -> None:
+        """Set whether a finalized chore returns at its next scheduled reset."""
+        if returns == (entity_id in self._chores_returning_at_reset):
+            return
+        if returns:
+            self._chores_returning_at_reset.add(entity_id)
+        else:
+            self._chores_returning_at_reset.discard(entity_id)
         await self.async_save()
 
     async def clear_privilege_data(self, assignee: str, privilege_slug: str) -> None:

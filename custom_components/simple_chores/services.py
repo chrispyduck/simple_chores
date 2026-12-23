@@ -347,6 +347,28 @@ async def _clear_completion_tracking(hass: HomeAssistant, sensor: ChoreSensor) -
         await points_storage.set_chore_completed_at(sensor.entity_id, None)
 
 
+# Frequencies with a scheduled reset that re-requests completed chores.
+_SCHEDULED_RESET_FREQUENCIES = frozenset({ChoreFrequency.DAILY, ChoreFrequency.WEEKLY})
+
+
+async def _set_returns_at_reset(
+    hass: HomeAssistant, sensor: ChoreSensor, *, returns: bool
+) -> None:
+    """
+    Remember (or forget) that a finalized chore is due back at its next reset.
+
+    Finalizing moves a completed chore to Not Requested, which on its own is
+    indistinguishable from a chore nobody asked for. Only daily and weekly
+    chores have a scheduled reset, so only they are ever remembered.
+    """
+    points_storage = hass.data[DOMAIN].get("points_storage")
+    if not points_storage:
+        return
+    if returns and sensor.chore.frequency not in _SCHEDULED_RESET_FREQUENCIES:
+        return
+    await points_storage.set_chore_returns_at_reset(sensor.entity_id, returns=returns)
+
+
 async def _finalize_sensor(hass: HomeAssistant, sensor: ChoreSensor) -> None:
     """
     Reset a Complete chore sensor to Not Requested, forgetting its tracked completion.
@@ -358,6 +380,7 @@ async def _finalize_sensor(hass: HomeAssistant, sensor: ChoreSensor) -> None:
     """
     await _clear_completion_tracking(hass, sensor)
     sensor.set_state(ChoreState.NOT_REQUESTED.value)
+    await _set_returns_at_reset(hass, sensor, returns=True)
     await sensor.async_update_ha_state(force_refresh=True)
     LOGGER.info(
         "Finalized %s's completed chore '%s'",
@@ -1089,6 +1112,7 @@ async def handle_mark_not_requested(hass: HomeAssistant, call: ServiceCall) -> N
         state_update_tasks.append(sensor.async_update_ha_state(force_refresh=True))
         affected_users.add(sensor.assignee)
         await _clear_completion_tracking(hass, sensor)
+        await _set_returns_at_reset(hass, sensor, returns=False)
 
         # Audit log: chore marked not requested
         LOGGER.info(
@@ -1210,6 +1234,7 @@ async def handle_reset_completed(hass: HomeAssistant, call: ServiceCall) -> None
             affected_users.add(sensor.assignee)
             reset_count += 1
             await _clear_completion_tracking(hass, sensor)
+            await _set_returns_at_reset(hass, sensor, returns=True)
             await _record_history(hass, sensor, "reset")
 
             # Audit log: chore reset
@@ -1406,7 +1431,10 @@ async def _apply_frequency_reset(
     hass: HomeAssistant, frequency: ChoreFrequency
 ) -> None:
     """
-    Reset every Complete chore of `frequency` back to Pending.
+    Reset every completed chore of `frequency` back to Pending.
+
+    That covers chores still Complete and ones already finalized to Not
+    Requested since their last reset (see _set_returns_at_reset).
 
     Tallies missed points for any chore of that frequency still Pending
     first (points are already awarded on complete, so completed chores need
@@ -1436,6 +1464,29 @@ async def _apply_frequency_reset(
         if sensor.chore.frequency == frequency
         and sensor.get_state() == ChoreState.COMPLETE.value
     ]
+    # Finalized chores have to be collected after the missed tally above, so
+    # one that was completed this period isn't counted as missed on its way
+    # back. The flag is used up by this reset whatever state the chore is in.
+    points_storage = hass.data[DOMAIN].get("points_storage")
+    returning = []
+    for sensor in sensors.values():
+        if sensor.chore.frequency != frequency or not points_storage:
+            continue
+        if not points_storage.get_chore_returns_at_reset(sensor.entity_id):
+            continue
+        await _set_returns_at_reset(hass, sensor, returns=False)
+        if sensor.get_state() == ChoreState.NOT_REQUESTED.value:
+            returning.append(sensor)
+
+    for sensor in returning:
+        sensor.set_state(ChoreState.PENDING.value)
+        LOGGER.info(
+            "New %s: %s's finalized chore '%s' reset to pending",
+            frequency.value,
+            sensor.assignee,
+            sensor.chore.name,
+        )
+
     for sensor in to_reset:
         await _clear_completion_tracking(hass, sensor)
         await _record_history(hass, sensor, "reset")
@@ -1459,18 +1510,16 @@ async def _apply_frequency_reset(
     for sensor in to_deactivate:
         sensor.set_state(ChoreState.PENDING.value)
 
-    if to_reset or to_deactivate:
+    changed = [*to_reset, *returning, *to_deactivate]
+    if changed:
         await asyncio.gather(
-            *(
-                sensor.async_update_ha_state(force_refresh=True)
-                for sensor in [*to_reset, *to_deactivate]
-            )
+            *(sensor.async_update_ha_state(force_refresh=True) for sensor in changed)
         )
 
     LOGGER.info(
         "%s reset: %d completed chore(s) reset to pending",
         frequency.value.capitalize(),
-        len(to_reset),
+        len(to_reset) + len(returning),
     )
 
     # Update sensors for all users - points_missed may have changed above
@@ -1805,6 +1854,9 @@ async def _set_chore_sensors_state_by_category(
             await _record_completion_and_schedule(hass, sensor)
         elif was_complete and new_state != ChoreState.COMPLETE:
             await _clear_completion_tracking(hass, sensor)
+
+        if new_state == ChoreState.NOT_REQUESTED:
+            await _set_returns_at_reset(hass, sensor, returns=False)
 
         chore_points = sensor.chore.points_for(sensor.assignee)
         if points_storage and new_state == ChoreState.COMPLETE and not was_complete:

@@ -1,7 +1,7 @@
 # Simple Chores frontend
 
 Source for two bundles, both [Lit](https://lit.dev/) custom elements with no
-dedicated backend API beyond the integration's existing services:
+dedicated backend API beyond the integration's services and one websocket command:
 
 - The "Chores" admin sidebar panel (see
   [custom_components/simple_chores/panel.py](../custom_components/simple_chores/panel.py)),
@@ -112,6 +112,19 @@ dedicated backend API beyond the integration's existing services:
   a modal ([src/simple-chores-privilege-block-dialog.ts](src/simple-chores-privilege-block-dialog.ts))
   appended to `document.body`, so dashboard layouts can't clip it. Ships in the same bundle (see
   [src/simple-chores-privilege-card.ts](src/simple-chores-privilege-card.ts)).
+- A `simple-chores-chore-admin-card` (`type: custom:simple-chores-chore-admin-card`,
+  `chore: <chore_slug>`, optional `title` / `show_title`) listing each
+  assignee's status for one chore, with Request (`mark_pending`) and Reset
+  (`mark_not_requested`) buttons for administrators. It deliberately can't
+  edit or delete the chore. Has a GUI editor
+  ([src/simple-chores-chore-admin-card-editor.ts](src/simple-chores-chore-admin-card-editor.ts)).
+  Ships in the same bundle (see
+  [src/simple-chores-chore-admin-card.ts](src/simple-chores-chore-admin-card.ts)).
+
+Cards and editors show display names rather than usernames. They get them
+from the integration's `simple_chores/assignee_names` websocket command
+(see [src/assignee-names.ts](src/assignee-names.ts)), which any signed-in
+user can call, unlike the admin-only `config/auth/list` the panel uses.
 
 ## Building
 
