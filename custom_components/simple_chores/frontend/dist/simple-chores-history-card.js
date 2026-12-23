@@ -2970,7 +2970,7 @@ let b = class extends m {
       <div class="until">
         <ha-icon icon="mdi:cancel"></ha-icon>
         <span
-          >Blocked${t.disableUntil ? ` ${gt(t.disableUntil)}` : ""}</span
+          >Blocked${t.disableUntil ? ` ${gt(t.disableUntil).replace(/^Until/, "until")}` : ""}</span
         >
       </div>
       <div class="group-label">Change the time</div>

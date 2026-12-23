@@ -245,7 +245,9 @@ export class SimpleChoresPrivilegeBlockDialog extends LitElement {
       <div class="until">
         <ha-icon icon="mdi:cancel"></ha-icon>
         <span
-          >Blocked${status.disableUntil ? ` ${formatUntil(status.disableUntil)}` : ""}</span
+          >Blocked${status.disableUntil
+            ? ` ${formatUntil(status.disableUntil).replace(/^Until/, "until")}`
+            : ""}</span
         >
       </div>
       <div class="group-label">Change the time</div>
