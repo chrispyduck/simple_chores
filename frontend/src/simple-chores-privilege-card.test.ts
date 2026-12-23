@@ -218,7 +218,7 @@ describe("simple-chores-privilege-card", () => {
 
     expect(q(el, ".pill")?.textContent?.replace(/\s+/g, " ").trim()).toBe("Blocked");
     expect(q(el, ".progress")?.textContent?.replace(/\s+/g, " ").trim()).toMatch(
-      /^until .+: Homework$/
+      /^Until .+: Homework$/
     );
     expect(q(el, ".reason")).toBeNull();
     expect(buttonByText(el, "Block…")).toBeUndefined();
@@ -240,7 +240,7 @@ describe("simple-chores-privilege-card", () => {
     await settle(el);
     expect(mq("h2").textContent).toBe("TV is blocked");
     expect(mq(".until").textContent?.replace(/\s+/g, " ").trim()).toMatch(
-      /^Blocked until .+: Homework$/
+      /^Blocked Until [^:]+:\d\d( [AP]M)?$/
     );
 
     mButton("+ 1 day").click();
@@ -392,6 +392,6 @@ describe("privilege helpers", () => {
   });
 
   it("formats a same-day block as a bare time", () => {
-    expect(formatUntil(new Date().toISOString())).toMatch(/^until \d/);
+    expect(formatUntil(new Date().toISOString())).toMatch(/^Until \d/);
   });
 });
